@@ -1,0 +1,29 @@
+Created At: 2026-05-30T15:39:14Z
+Completed At: 2026-05-30T15:39:14Z
+File Path: `file:///d:/Proyectos/certificaciones/Dashboard/public/index.html`
+Total Lines: 1021
+Total Bytes: 59225
+Showing lines 370 to 390
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+370:             </div>
+371:         </div>
+372:     </div>
+373: 
+374:     <script>
+375:         const API_URL = (window.location.origin === 'null' || window.location.protocol === 'file:')
+376:             ? 'http://localhost:3000/api'
+377:             : '/api';
+378:         let chartTecnicosInstance = null;
+379:         const excelFileInput = document.getElementById('excelFile');
+380:         const importButton = document.getElementById('importButton');
+381:         const importMessage = document.getElementById('importMessage');
+382:         const logoutButton = document.getElementById('logoutButton');
+383:         const refreshButton = document.getElementById('refreshButton');
+384:         const userRoleLabel = document.getElementById('userRoleLabel');
+385:         const loginView = document.getElementById('loginView');
+386:         const dashboardView = document.getElementById('dashboardView');
+387:         const loginError = document.getElementById('loginError');
+388: 
+389:         async function apiRequest(path, options = {}) {
+390:             const opts = {
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.

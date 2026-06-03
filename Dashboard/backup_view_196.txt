@@ -1,0 +1,67 @@
+Created At: 2026-05-30T16:32:18Z
+Completed At: 2026-05-30T16:32:18Z
+File Path: `file:///d:/Proyectos/certificaciones/Dashboard/public/index.html`
+Total Lines: 1265
+Total Bytes: 73914
+Showing lines 1030 to 1100
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+1030:             document.getElementById('perfilEstado').innerHTML = '';
+1031:             document.getElementById('perfilAvatar').innerHTML = '';
+1032:             document.getElementById('perfilKpiRegistrados').innerText = '0';
+1033:             document.getElementById('perfilKpiCompletados').innerText = '0';
+1034:             document.getElementById('perfilKpiPromedio').innerText = '0%';
+1035:             document.getElementById('perfilTablaHistorial').innerHTML = `
+1036:                 <tr>
+1037:                     <td colspan="4" class="p-4 text-center text-slate-400">Cargando historial...</td>
+1038:                 </tr>
+1039:             `;
+1040: 
+1041:             // Ocultar cambiar foto si no es admin ni el propio técnico
+1042:             const overlay = document.getElementById('perfilAvatarOverlay');
+1043:             if (currentUser && (currentUser.role === 'admin' || currentUser.username === usuario)) {
+1044:                 overlay.classList.remove('pointer-events-none');
+1045:                 overlay.style.display = 'flex';
+1046:             } else {
+1047:                 overlay.classList.add('pointer-events-none');
+1048:                 overlay.style.display = 'none';
+1049:             }
+1050: 
+1051:             try {
+1052:                 const data = await apiRequest(`/tecnicos/${usuario}/perfil`);
+1053:                 const info = data.info;
+1054:                 const stats = data.stats;
+1055:                 const historial = data.historial;
+1056: 
+1057:                 // Cargar datos
+1058:                 document
+<truncated 1163 bytes>
+KpiCompletados').innerText = stats.completados;
+1073:                 document.getElementById('perfilKpiPromedio').innerText = `${stats.promedio}%`;
+1074: 
+1075:                 // Historial tabla
+1076:                 const tbody = document.getElementById('perfilTablaHistorial');
+1077:                 if (!historial.length) {
+1078:                     tbody.innerHTML = `
+1079:                         <tr>
+1080:                             <td colspan="4" class="p-4 text-center text-slate-400">No registra historial de capacitaciones.</td>
+1081:                         </tr>
+1082:                     `;
+1083:                     return;
+1084:                 }
+1085: 
+1086:                 const htmlRows = [];
+1087:                 historial.forEach(h => {
+1088:                     const badge = h.estado === 'COMPLETADO'
+1089:                         ? '<span class="px-1.5 py-0.5 bg-green-100 text-green-700 text-xxs font-bold rounded">Completado</span>'
+1090:                         : '<span class="px-1.5 py-0.5 bg-amber-100 text-amber-700 text-xxs font-bold rounded">En Curso</span>';
+1091:                     const score = h.puntaje !== null ? h.puntaje : '-';
+1092:                     const dateStr = h.fecha_finalizacion ? new Date(h.fecha_finalizacion).toLocaleDateString() : '-';
+1093: 
+1094:                     htmlRows.push(`
+1095:                         <tr class="hover:bg-slate-50 transition">
+1096:                             <td class="p-3 font-medium text-slate-800">${h.nombre_curso}</td>
+1097:                             <td class="p-3 text-center">${badge}</td>
+1098:                             <td class="p-3 text-center font-semibold text-slate-700">${score}</td>
+1099:                             <td class="p-3 text-center text-slate-400">${dateStr}</td>
+1100:                         </tr>
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.

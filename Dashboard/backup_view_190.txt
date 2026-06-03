@@ -1,0 +1,39 @@
+Created At: 2026-05-30T16:31:54Z
+Completed At: 2026-05-30T16:31:54Z
+File Path: `file:///d:/Proyectos/certificaciones/Dashboard/public/index.html`
+Total Lines: 1265
+Total Bytes: 73914
+Showing lines 450 to 480
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+450:                                 </tr>
+451:                             </thead>
+452:                             <tbody id="perfilTablaHistorial" class="divide-y divide-slate-50 text-xs text-slate-700">
+453:                                 <tr>
+454:                                     <td colspan="4" class="p-4 text-center text-slate-400">Cargando historial...</td>
+455:                                 </tr>
+456:                             </tbody>
+457:                         </table>
+458:                     </div>
+459:                 </div>
+460: 
+461:                 <!-- Footer del Modal -->
+462:                 <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
+463:                     <button id="modalPerfilCloseBtn" class="rounded-xl border border-slate-200 text-slate-700 px-5 py-2.5 font-semibold hover:bg-slate-50 transition">Cerrar</button>
+464:                 </div>
+465:             </div>
+466:         </div>
+467:     </div>
+468: 
+469:     <script>
+470:         const API_URL = (window.location.origin === 'null' || window.location.protocol === 'file:')
+471:             ? 'http://localhost:3000/api'
+472:             : '/api';
+473:         let chartTecnicosInstance = null;
+474:         let chartTiposInstance = null;
+475:         const excelFileInput = document.getElementById('excelFile');
+476:         const importButton = document.getElementById('importButton');
+477:         const importMessage = document.getElementById('importMessage');
+478:         const logoutButton = document.getElementById('logoutButton');
+479:         const refreshButton = document.getElementById('refreshButton');
+480:         const userRoleLabel = document.getElementById('userRoleLabel');
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.

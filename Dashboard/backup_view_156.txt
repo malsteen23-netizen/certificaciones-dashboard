@@ -1,0 +1,30 @@
+Created At: 2026-05-30T16:14:36Z
+Completed At: 2026-05-30T16:14:36Z
+File Path: `file:///C:/Users/Jhon%20Atocha/.gemini/antigravity/brain/3a3f71cf-a451-4a5a-bc42-cbed5b137589/walkthrough.md`
+Total Lines: 61
+Total Bytes: 3221
+Showing lines 40 to 61
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+40: #### Frontend
+41: - **[index.html](file:///d:/Proyectos/certificaciones/Dashboard/public/index.html)**:
+42:   - Added a "Registrar Curso Tomado" card, visible for `tecnico` and `admin` roles in the main view.
+43:   - Added `modalRegistrarCurso` containing a form for entering the course code and metrics.
+44:   - Added JavaScript logic to check the server response. If the server returns status `202`, it reveals the hidden course details inputs (Name, Type, Model, Credits), prompting the user to fill them. On a second submit, it registers the course and training successfully.
+45: 
+46: ---
+47: 
+48: ## Verification
+49: 
+50: ### Automated API Tests
+51: - Verified using a test script that:
+52:   - Assigning an existing course returns status `200` (success).
+53:   - Assigning a new course first returns status `202` (details required).
+54:   - Submitting again with details returns status `200` (success) and successfully updates both the course catalog and the user's history.
+55: 
+56: ### Manual Verification
+57: 1. Restarted the node server by executing `node server.js`.
+58: 2. Verified the server initialized and listens on [http://localhost:3000](http://localhost:3000).
+59: 3. The layout was successfully updated to hold the bar chart side-by-side with the new circular doughnut chart.
+60: 4. Logging in as `tecnico` (password: `tecnico123`) shows the new "Registrar Curso" card.
+61: 
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.

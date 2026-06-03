@@ -1,0 +1,34 @@
+Created At: 2026-05-30T16:00:56Z
+Completed At: 2026-05-30T16:00:56Z
+File Path: `file:///d:/Proyectos/certificaciones/Dashboard/public/index.html`
+Total Lines: 1071
+Total Bytes: 61599
+Showing lines 70 to 95
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+70:                         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+71:                             <p class="text-gray-400 text-sm font-medium uppercase">Promedio Score</p>
+72:                             <p id="kpi-promedio" class="text-3xl font-bold text-blue-600">0%</p>
+73:                         </div>
+74:                     </div>
+75: 
+76:                     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+77:                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+78:                             <div>
+79:                                 <h3 class="text-lg font-bold text-gray-800">Importar desde Excel</h3>
+80:                                 <p class="text-sm text-gray-500">Carga un archivo con los registros de capacitación.</p>
+81:                             </div>
+82:                             <div class="flex items-center gap-3">
+83:                                 <input id="excelFile" type="file" accept=".xlsx,.xls" class="block text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-slate-200 file:text-slate-700" />
+84:                                 <button id="importButton" type="button" class="rounded-xl bg-blue-600 text-white px-4 py-2 hover:bg-blue-700 transition">Importar Excel</button>
+85:                             </div>
+86:                         </div>
+87:                         <p id="importMessage" class="mt-4 text-sm text-slate-600"></p>
+88:                     </div>
+89: 
+90:                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+91:                         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+92:                             <h3 class="text-lg font-bold text-gray-800 mb-4">Cursos Completados por Técnico</h3>
+93:                             <canvas id="chartTecnicos"></canvas>
+94:                         </div>
+95:                         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.

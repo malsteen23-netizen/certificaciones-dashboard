@@ -1,0 +1,44 @@
+Created At: 2026-05-30T16:32:01Z
+Completed At: 2026-05-30T16:32:01Z
+File Path: `file:///d:/Proyectos/certificaciones/Dashboard/public/index.html`
+Total Lines: 1265
+Total Bytes: 73914
+Showing lines 415 to 450
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+415:                         </div>
+416:                         <div>
+417:                             <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Correo Electrónico</span>
+418:                             <p id="perfilEmail" class="text-sm text-slate-600">-</p>
+419:                         </div>
+420:                     </div>
+421:                 </div>
+422: 
+423:                 <!-- KPIs -->
+424:                 <div class="grid grid-cols-3 gap-4 mb-6">
+425:                     <div class="bg-blue-50 p-4 rounded-2xl text-center">
+426:                         <span class="text-xs font-medium text-blue-600 uppercase tracking-wider">Registrados</span>
+427:                         <p id="perfilKpiRegistrados" class="text-2xl font-bold text-blue-800">0</p>
+428:                     </div>
+429:                     <div class="bg-green-50 p-4 rounded-2xl text-center">
+430:                         <span class="text-xs font-medium text-green-600 uppercase tracking-wider">Completados</span>
+431:                         <p id="perfilKpiCompletados" class="text-2xl font-bold text-green-800">0</p>
+432:                     </div>
+433:                     <div class="bg-amber-50 p-4 rounded-2xl text-center">
+434:                         <span class="text-xs font-medium text-amber-600 uppercase tracking-wider">Promedio</span>
+435:                         <p id="perfilKpiPromedio" class="text-2xl font-bold text-amber-800">0%</p>
+436:                     </div>
+437:                 </div>
+438: 
+439:                 <!-- Tabla de Historial del Técnico -->
+440:                 <div>
+441:                     <h4 class="text-sm font-bold text-slate-800 mb-2 uppercase tracking-wider text-slate-400">Historial de Capacitaciones</h4>
+442:                     <div class="max-h-48 overflow-y-auto border border-slate-100 rounded-xl">
+443:                         <table class="w-full text-left border-collapse">
+444:                             <thead>
+445:                                 <tr class="bg-slate-50 text-slate-500 uppercase text-xs font-semibold border-b border-slate-100">
+446:                                     <th class="p-3">Curso</th>
+447:                                     <th class="p-3 text-center">Estado</th>
+448:                                     <th class="p-3 text-center">Puntaje</th>
+449:                                     <th class="p-3 text-center">Fecha</th>
+450:                                 </tr>
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.

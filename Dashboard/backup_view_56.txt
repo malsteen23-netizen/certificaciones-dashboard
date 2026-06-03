@@ -1,0 +1,44 @@
+Created At: 2026-05-30T15:39:22Z
+Completed At: 2026-05-30T15:39:22Z
+File Path: `file:///d:/Proyectos/certificaciones/Dashboard/public/index.html`
+Total Lines: 1021
+Total Bytes: 59225
+Showing lines 770 to 805
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+770: 
+771:                 const resGrafico = await apiRequest('/grafico-tecnicos');
+772:                 const usuarios = resGrafico.map(d => d.usuario);
+773:                 const totales = resGrafico.map(d => d.cursos_completados);
+774:                 const ctx = document.getElementById('chartTecnicos').getContext('2d');
+775:                 if (chartTecnicosInstance) {
+776:                     chartTecnicosInstance.destroy();
+777:                 }
+778:                 chartTecnicosInstance = new Chart(ctx, {
+779:                     type: 'bar',
+780:                     data: {
+781:                         labels: usuarios,
+782:                         datasets: [{
+783:                             label: 'Cantidad de Cursos',
+784:                             data: totales,
+785:                             backgroundColor: '#3b82f6',
+786:                             borderRadius: 6,
+787:                         }],
+788:                     },
+789:                     options: {
+790:                         responsive: true,
+791:                         scales: {
+792:                             y: { beginAtZero: true, ticks: { stepSize: 1 } },
+793:                         },
+794:                     },
+795:                 });
+796:             } catch (error) {
+797:                 console.error('Error cargando los datos:', error);
+798:                 importMessage.innerText = 'No se pudieron cargar los datos del dashboard.';
+799:                 importMessage.className = 'mt-4 text-sm text-red-600';
+800:             }
+801:         }
+802: 
+803:         async function checkSession() {
+804:             try {
+805:                 const user = await apiRequest('/me');
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.

@@ -1,0 +1,78 @@
+Created At: 2026-05-30T16:32:10Z
+Completed At: 2026-05-30T16:32:10Z
+File Path: `file:///d:/Proyectos/certificaciones/Dashboard/public/index.html`
+Total Lines: 1265
+Total Bytes: 73914
+Showing lines 940 to 1030
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+940:                         responsive: true,
+941:                         maintainAspectRatio: false,
+942:                         plugins: {
+943:                             legend: {
+944:                                 position: 'bottom',
+945:                             }
+946:                         }
+947:                     },
+948:                 });
+949:             } catch (error) {
+950:                 console.error('Error cargando los datos:', error);
+951:                 importMessage.innerText = 'No se pudieron cargar los datos del dashboard.';
+952:                 importMessage.className = 'mt-4 text-sm text-red-600';
+953:             }
+954:         }
+955: 
+956:         async function checkSession() {
+957:             try {
+958:                 const user = await apiRequest('/me');
+959:                 showDashboard(user);
+960:             } catch (_) {
+961:                 showLogin();
+962:             }
+963:         }
+964: 
+965:         async function handleLogin() {
+966:             const username = document.getElementById('username').value.trim();
+967:             const password = document.getElementById('password').value.trim();
+968:             if (!username || !password) {
+969:                 showLogin('Debe ingresar usuario y contraseña.');
+970:                 return;
+971:             }
+972:             try {
+973:                 const user = await apiRequest('/login', { method: 'POST', body: { username, password } });
+974:                 showDashboard(user);
+975:             } catch (error) {
+976:         
+<truncated 1021 bytes>
+';
+1000:             try {
+1001:                 const result = await apiFileRequest('/import-excel', formData);
+1002:                 importMessage.innerText = `Importación completa: ${result.imported} registros agregados.`;
+1003:                 importMessage.className = 'mt-4 text-sm text-green-600';
+1004:                 await cargarDashboard();
+1005:             } catch (error) {
+1006:                 importMessage.innerText = error.message || 'Error importando el archivo.';
+1007:                 importMessage.className = 'mt-4 text-sm text-red-600';
+1008:             }
+1009:         }
+1010: 
+1011:         // Funciones para el Modal de Perfil de Técnico
+1012:         const modalPerfil = document.getElementById('modalPerfilTecnico');
+1013:         const modalPerfilContent = document.getElementById('modalPerfilContent');
+1014:         const perfilFotoInput = document.getElementById('perfilFotoInput');
+1015:         let perfilUsuarioActivo = null;
+1016: 
+1017:         async function verPerfilTecnico(usuario) {
+1018:             perfilUsuarioActivo = usuario;
+1019:             modalPerfil.classList.remove('hidden');
+1020:             setTimeout(() => {
+1021:                 modalPerfilContent.classList.remove('scale-95', 'opacity-0');
+1022:                 modalPerfilContent.classList.add('scale-100', 'opacity-100');
+1023:             }, 10);
+1024: 
+1025:             // Resetear interfaz a "Cargando..."
+1026:             document.getElementById('perfilNombre').innerText = 'Cargando...';
+1027:             document.getElementById('perfilUsuario').innerText = `@${usuario}`;
+1028:             document.getElementById('perfilEspecialidad').innerText = '-';
+1029:             document.getElementById('perfilEmail').innerText = '-';
+1030:             document.getElementById('perfilEstado').innerHTML = '';
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.

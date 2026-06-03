@@ -1,0 +1,39 @@
+Created At: 2026-05-30T16:32:25Z
+Completed At: 2026-05-30T16:32:25Z
+File Path: `file:///d:/Proyectos/certificaciones/Dashboard/public/index.html`
+Total Lines: 1265
+Total Bytes: 73914
+Showing lines 1100 to 1130
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+1100:                         </tr>
+1101:                     `);
+1102:                 });
+1103:                 tbody.innerHTML = htmlRows.join('');
+1104:             } catch (error) {
+1105:                 console.error('Error cargando perfil:', error);
+1106:                 document.getElementById('perfilNombre').innerText = 'Error al cargar perfil';
+1107:             }
+1108:         }
+1109: 
+1110:         function cerrarPerfil() {
+1111:             modalPerfilContent.classList.remove('scale-100', 'opacity-100');
+1112:             modalPerfilContent.classList.add('scale-95', 'opacity-0');
+1113:             setTimeout(() => {
+1114:                 modalPerfil.classList.add('hidden');
+1115:             }, 300);
+1116:             perfilUsuarioActivo = null;
+1117:         }
+1118: 
+1119:         async function handlePerfilFotoChange(e) {
+1120:             const file = e.target.files[0];
+1121:             if (!file || !perfilUsuarioActivo) return;
+1122: 
+1123:             const formData = new FormData();
+1124:             formData.append('foto', file);
+1125: 
+1126:             try {
+1127:                 const res = await apiFileRequest(`/tecnicos/${perfilUsuarioActivo}/foto`, formData);
+1128:                 document.getElementById('perfilAvatar').innerHTML = renderAvatar(res.foto_url, perfilUsuarioActivo, document.getElementById('perfilNombre').innerText, 'w-24 h-24 text-2xl');
+1129:                 await cargarTecnicos();
+1130:             } catch (error) {
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.

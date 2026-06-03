@@ -1,0 +1,1049 @@
+const express = require('express');
+const cors = require('cors');
+const path = require('path');
+const crypto = require('crypto');
+const multer = require('multer');
+const xlsx = require('xlsx');
+
+function parseSpanishDate(dateStr) {
+    if (!dateStr) return null;
+    
+    const num = Number(dateStr);
+    if (!isNaN(num) && num > 10000 && num < 100000) {
+        return new Date(Math.round((num - 25569) * 86400 * 1000));
+    }
+    
+    const str = String(dateStr).trim().toLowerCase();
+    const parsed = new Date(str);
+    if (!isNaN(parsed.getTime())) return parsed;
+
+    const months = {
+        ene: 0, feb: 1, mar: 2, abr: 3, may: 4, jun: 5,
+        jul: 6, ago: 7, sep: 8, oct: 9, nov: 10, dic: 11
+    };
+    
+    const parts = str.split(/[-/\s]+/);
+    if (parts.length === 3) {
+        const day = parseInt(parts[0], 10);
+        const monthStr = parts[1].substring(0, 3);
+        const year = parseInt(parts[2], 10);
+        
+        if (months[monthStr] !== undefined && !isNaN(day) && !isNaN(year)) {
+            return new Date(year, months[monthStr], day);
+        }
+    }
+    return null;
+}
+
+function parseDurationToTime(timeStr) {
+    if (!timeStr) return null;
+    timeStr = String(timeStr).trim().toLowerCase();
+    if (timeStr === '') return null;
+
+    if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(timeStr)) {
+        const parts = timeStr.split(':');
+        const h = parts[0].padStart(2, '0');
+        const m = parts[1].padStart(2, '0');
+        const s = (parts[2] || '00').padStart(2, '0');
+        return `${h}:${m}:${s}`;
+    }
+
+    let hours = 0;
+    let minutes = 0;
+    let seconds = 0;
+
+    const hourMatch = timeStr.match(/(\d+)\s*h/);
+    if (hourMatch) hours = parseInt(hourMatch[1], 10);
+
+    const minMatch = timeStr.match(/(\d+)\s*(m|min|minutos)/);
+    if (minMatch) minutes = parseInt(minMatch[1], 10);
+
+    const secMatch = timeStr.match(/(\d+)\s*(s|seg|segundos)/);
+    if (secMatch) seconds = parseInt(secMatch[1], 10);
+
+    if (hourMatch || minMatch || secMatch) {
+        return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    }
+
+    const rawNum = Number(timeStr);
+    if (!isNaN(rawNum) && rawNum > 0) {
+        if (rawNum < 1) {
+            const totalSeconds = Math.round(rawNum * 24 * 60 * 60);
+            const h = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+            const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+            const s = String(totalSeconds % 60).padStart(2, '0');
+            return `${h}:${m}:${s}`;
+        } else {
+            const h = String(Math.floor(rawNum / 60)).padStart(2, '0');
+            const m = String(Math.floor(rawNum % 60)).padStart(2, '0');
+            return `${h}:${m}:00`;
+        }
+    }
+
+    return null;
+}
+
+function removeAccents(str) {
+    if (!str) return '';
+    return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function findMatchingTechnician(excelUser, existingTechs) {
+    const normalizedExcel = removeAccents(excelUser.trim().toLowerCase());
+    if (!normalizedExcel) return null;
+
+    // Rule 1: Exact match (case insensitive)
+    for (const tech of existingTechs) {
+        const normalizedTechUser = removeAccents(tech.usuario.trim().toLowerCase());
+        if (normalizedTechUser === normalizedExcel) {
+            return tech.usuario;
+        }
+    }
+
+    // Rule 2: Suffix match (e.g. "Gvalverde" ends with "valverde", minimum 3 characters)
+    if (normalizedExcel.length >= 3) {
+        for (const tech of existingTechs) {
+            const normalizedTechUser = removeAccents(tech.usuario.trim().toLowerCase());
+            if (normalizedTechUser.endsWith(normalizedExcel)) {
+                return tech.usuario;
+            }
+        }
+    }
+
+    // Rule 3: Full name contains the excel user as a word (case and accent insensitive)
+    for (const tech of existingTechs) {
+        if (tech.nombre_completo) {
+            const normalizedFullName = removeAccents(tech.nombre_completo.trim().toLowerCase());
+            const words = normalizedFullName.split(/\s+/);
+            if (words.includes(normalizedExcel)) {
+                return tech.usuario;
+            }
+        }
+    }
+
+    return null;
+}
+
+const app = express();
+console.log('SERVER: express inicializado');
+app.use(cors({
+    origin: true,
+    credentials: true
+}));
+app.use(express.json());
+
+const upload = multer({ storage: multer.memoryStorage() });
+const sessions = new Map();
+const SESSION_TTL = 1000 * 60 * 60 * 4; // 4 horas
+
+function hashPassword(password) {
+    return crypto.createHash('sha256').update(password).digest('hex');
+}
+
+function createSession(user) {
+    const token = crypto.randomBytes(32).toString('hex');
+    const expires = Date.now() + SESSION_TTL;
+    sessions.set(token, { id: user.id, username: user.username, role: user.role, expires });
+    return token;
+}
+
+function parseCookies(cookieHeader) {
+    if (!cookieHeader) return {};
+    return cookieHeader.split(';').reduce((cookies, pair) => {
+        const [name, ...rest] = pair.trim().split('=');
+        cookies[name] = rest.join('=');
+        return cookies;
+    }, {});
+}
+
+function getSession(req) {
+    const cookies = parseCookies(req.headers.cookie);
+    const token = cookies.auth_token;
+    if (!token) return null;
+    const session = sessions.get(token);
+    if (!session) return null;
+    if (session.expires < Date.now()) {
+        sessions.delete(token);
+        return null;
+    }
+    session.expires = Date.now() + SESSION_TTL;
+    return session;
+}
+
+function requireLogin(req, res, next) {
+    const session = getSession(req);
+    if (!session) {
+        return res.status(401).json({ error: 'No autorizado' });
+    }
+    req.session = session;
+    next();
+}
+
+function requireRole(allowedRoles) {
+    return (req, res, next) => {
+        const session = getSession(req);
+        if (!session) {
+            return res.status(401).json({ error: 'No autorizado' });
+        }
+        if (!allowedRoles.includes(session.role)) {
+            return res.status(403).json({ error: 'Acceso denegado' });
+        }
+        req.session = session;
+        next();
+    };
+}
+
+// Servir archivos estáticos desde la carpeta 'public' (deshabilitando caché para index.html para evitar código desactualizado)
+app.use(express.static(path.join(__dirname, 'public'), {
+    setHeaders: (res, filepath) => {
+        if (path.basename(filepath) === 'index.html') {
+            res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+        }
+    }
+}));
+
+// Asegurar que exista la carpeta de subidas para fotos de perfil
+const fs = require('fs');
+const uploadsDir = path.join(__dirname, 'public', 'uploads');
+if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
+// Configuración de la conexión a Supabase (PostgreSQL)
+const { Pool } = require('pg');
+const format = require('pg-format');
+
+const pgPool = new Pool({
+    connectionString: 'postgresql://postgres.xbzjncyidoomhpyojnnc:Destrukjhon23.@aws-1-us-west-2.pooler.supabase.com:5432/postgres',
+    ssl: { rejectUnauthorized: false }
+});
+
+// Proxy para adaptar la sintaxis de mysql2 a pg sin modificar las consultas en el resto del archivo
+const db = {
+    query: function(sql, params, callback) {
+        if (typeof params === 'function') {
+            callback = params;
+            params = [];
+        }
+
+        let pgSql = sql;
+        let pgParams = params;
+
+        // 1. Eliminar FORCE INDEX
+        pgSql = pgSql.replace(/FORCE INDEX \([a-zA-Z0-9_]+\)/g, '');
+
+        // 2. Manejar INSERT IGNORE
+        let isInsertIgnore = false;
+        if (pgSql.includes('INSERT IGNORE')) {
+            isInsertIgnore = true;
+            pgSql = pgSql.replace(/INSERT IGNORE INTO/gi, 'INSERT INTO');
+        }
+
+        // 3. Manejar VALUES ? (Bulk inserts)
+        if (pgSql.includes('VALUES ?')) {
+            pgSql = format(pgSql.replace('VALUES ?', 'VALUES %L'), params[0]);
+            pgParams = [];
+        } else {
+            // Reemplazar ? por $1, $2, etc. (solo si no es VALUES ?)
+            let i = 1;
+            // No reemplazamos si están dentro de comillas simples, pero para este caso simple funcionará
+            pgSql = pgSql.replace(/\?/g, () => `$${i++}`);
+        }
+
+        // 4. Agregar ON CONFLICT para INSERT IGNORE (Aproximación por tabla)
+        if (isInsertIgnore) {
+            if (pgSql.toLowerCase().includes('into tecnicos')) {
+                pgSql += ' ON CONFLICT (usuario) DO NOTHING';
+            } else if (pgSql.toLowerCase().includes('into cursos')) {
+                pgSql += ' ON CONFLICT (codigo_curso) DO NOTHING';
+            } else if (pgSql.toLowerCase().includes('into usuarios')) {
+                pgSql += ' ON CONFLICT (username) DO NOTHING';
+            }
+        }
+
+        // 5. Manejar ON DUPLICATE KEY UPDATE (Aproximación para Cursos)
+        if (pgSql.includes('ON DUPLICATE KEY UPDATE')) {
+            pgSql = pgSql.replace(/ON DUPLICATE KEY UPDATE[\s\S]*/, 
+                'ON CONFLICT (codigo_curso) DO UPDATE SET nombre_curso = EXCLUDED.nombre_curso, tipo = EXCLUDED.tipo, modelo_asunto = EXCLUDED.modelo_asunto, creditos_ceu = EXCLUDED.creditos_ceu');
+        }
+
+        // 6. Manejar Procedimientos Almacenados (CALL -> SELECT * FROM)
+        if (pgSql.startsWith('CALL sp_get_perfil_tecnico')) {
+            // Este caso especial devuelve múltiples result sets en MySQL
+            const usuario = pgParams[0];
+            Promise.all([
+                pgPool.query('SELECT * FROM v_perfil_tecnico_stats WHERE usuario = $1', [usuario]),
+                pgPool.query('SELECT * FROM v_historial_reciente WHERE usuario = $1', [usuario])
+            ]).then(([statsRes, histRes]) => {
+                callback(null, [statsRes.rows, histRes.rows]);
+            }).catch(err => callback(err));
+            return;
+        }
+
+        pgSql = pgSql.replace(/CALL sp_get_historial_reciente\((.*?)\)/, 'SELECT * FROM sp_get_historial_reciente($1)');
+        pgSql = pgSql.replace(/CALL sp_get_kpis\(\)/, 'SELECT * FROM sp_get_kpis()');
+        pgSql = pgSql.replace(/CALL sp_registrar_capacitacion\((.*?)\)/, 'SELECT * FROM sp_registrar_capacitacion($1)');
+
+        // Ejecutar consulta en PostgreSQL
+        pgPool.query(pgSql, pgParams, (err, res) => {
+            if (err) {
+                console.error('PG Proxy Error on query:', pgSql, err.message);
+                return callback(err);
+            }
+            // En SELECT, pg devuelve res.rows. En INSERT/UPDATE, devuelve res.rowCount
+            if (res.command === 'SELECT') {
+                callback(null, res.rows);
+            } else {
+                callback(null, { affectedRows: res.rowCount, insertId: 0 });
+            }
+        });
+    }
+};
+
+app.post('/api/login', (req, res) => {
+    const { username, password } = req.body;
+    if (!username || !password) {
+        return res.status(400).json({ error: 'Usuario y contraseña son requeridos' });
+    }
+
+    const query = 'SELECT id, username, password_hash, role FROM usuarios WHERE username = ? LIMIT 1';
+    db.query(query, [username], (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        if (!results.length) return res.status(401).json({ error: 'Credenciales inválidas' });
+
+        const user = results[0];
+        if (user.password_hash !== hashPassword(password)) {
+            return res.status(401).json({ error: 'Credenciales inválidas' });
+        }
+
+        const token = createSession(user);
+        res.setHeader('Set-Cookie', `auth_token=${token}; HttpOnly; Path=/; Max-Age=${SESSION_TTL / 1000}`);
+        return res.json({ id: user.id, username: user.username, role: user.role });
+    });
+});
+
+app.use('/api', requireLogin);
+
+app.post('/api/logout', requireLogin, (req, res) => {
+    const cookies = parseCookies(req.headers.cookie);
+    if (cookies.auth_token) {
+        sessions.delete(cookies.auth_token);
+    }
+    res.setHeader('Set-Cookie', 'auth_token=; HttpOnly; Path=/; Max-Age=0');
+    res.json({ message: 'Sesión cerrada' });
+});
+
+app.get('/api/me', requireLogin, (req, res) => {
+    res.json({ id: req.session.id, username: req.session.username, role: req.session.role });
+});
+
+app.post('/api/change-password', requireLogin, (req, res) => {
+    const { currentPassword, newPassword } = req.body;
+    const username = req.session.username;
+
+    if (!currentPassword || !newPassword) {
+        return res.status(400).json({ error: 'La contraseña actual y la nueva contraseña son requeridas.' });
+    }
+
+    if (newPassword.length < 6) {
+        return res.status(400).json({ error: 'La nueva contraseña debe tener al menos 6 caracteres.' });
+    }
+
+    const querySelect = 'SELECT password_hash FROM usuarios WHERE username = ? LIMIT 1';
+    db.query(querySelect, [username], (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        if (!results.length) return res.status(404).json({ error: 'Usuario no encontrado.' });
+
+        const user = results[0];
+        if (user.password_hash !== hashPassword(currentPassword)) {
+            return res.status(400).json({ error: 'La contraseña actual es incorrecta.' });
+        }
+
+        const newHash = hashPassword(newPassword);
+        const queryUpdate = 'UPDATE usuarios SET password_hash = ? WHERE username = ?';
+        db.query(queryUpdate, [newHash, username], (errUpdate) => {
+            if (errUpdate) return res.status(500).json({ error: errUpdate.message });
+            res.json({ message: 'Contraseña actualizada con éxito.' });
+        });
+    });
+});
+
+
+app.post('/api/import-excel', requireRole(['admin','tecnico']), upload.single('file'), (req, res) => {
+    if (!req.file) {
+        return res.status(400).json({ error: 'Archivo Excel requerido' });
+    }
+
+    // Query existing technicians to map imported usernames to registered ones
+    db.query('SELECT usuario, nombre_completo FROM tecnicos', (errTechs, existingTechs) => {
+        if (errTechs) return res.status(500).json({ error: errTechs.message });
+
+        try {
+            const workbook = xlsx.read(req.file.buffer, { type: 'buffer' });
+            const sheet = workbook.Sheets[workbook.SheetNames[0]];
+            if (!sheet) {
+                return res.status(400).json({ error: 'Hoja de cálculo vacía' });
+            }
+
+            const rows = xlsx.utils.sheet_to_json(sheet, { defval: '' });
+            const historyRows = [];
+            const courseRowsMap = new Map();
+            const unknownTechSet = new Set();
+
+            rows.forEach(row => {
+                const rawUsuario = String(row.USUARIO || row.Usuario || row.usuario || '').trim();
+                const codigo = String(row.CODIGO || row.Codigo || row.codigo || row.codigo_curso || row.Codigo_Curso || '').trim();
+                
+                if (!rawUsuario || !codigo) return;
+
+                const matchedUser = findMatchingTechnician(rawUsuario, existingTechs);
+                const usuario = matchedUser || rawUsuario;
+
+                const nombreRaw = String(row['NOMBRE DEL CURSO'] || row['Nombre del Curso'] || row.nombre_curso || row.Nombre_Curso || row.nombre || row.Curso || '').trim();
+                const nombre = nombreRaw || codigo;
+
+                const tipoRaw = String(row.TYPE || row.Type || row.tipo || row.Tipo || '').trim();
+                const tipo = tipoRaw || null;
+
+                const modeloRaw = String(row['MODELO/ASUNTO'] || row['Modelo/Asunto'] || row.modelo_asunto || row.Modelo_Asunto || row.modelo || row.Modelo || '').trim();
+                const modelo = modeloRaw || null;
+
+                const creditosRaw = String(row['CRÉDITOS (CEU)'] || row['Creditos (CEU)'] || row.creditos_ceu || row.Creditos_CEU || row.creditos || row.Creditos || '').trim();
+                const creditos = creditosRaw || null;
+
+                const estadoRaw = String(row.ESTADO || row.Estado || row.estado || '').trim();
+                const estado = estadoRaw || null;
+
+                const puntajeRaw = row.PUNTAJE ?? row.Puntaje ?? row.puntaje;
+                let puntaje = (puntajeRaw !== undefined && puntajeRaw !== '') ? Number(puntajeRaw) : null;
+                if (puntaje !== null && isNaN(puntaje)) {
+                    puntaje = null;
+                }
+
+                const tiempoRaw = String(row['TIEMPO TOTAL'] || row['Tiempo Total'] || row.tiempo_total || row.tiempo || '').trim();
+                const tiempo_total = parseDurationToTime(tiempoRaw);
+
+                const fechaRaw = row['FINALIZACIÓN'] || row['Finalización'] || row.fecha_finalizacion || row.Fecha_Finalizacion || row.fecha || row.Fecha || '';
+                const fechaObj = parseSpanishDate(fechaRaw);
+                const fecha_finalizacion = fechaObj && !isNaN(fechaObj.getTime()) ? fechaObj.toISOString().slice(0, 10) : null;
+
+                courseRowsMap.set(codigo, [codigo, nombre, tipo, modelo, creditos]);
+                if (!matchedUser) {
+                    unknownTechSet.add(usuario);
+                }
+                historyRows.push([usuario, codigo, estado, puntaje, tiempo_total, fecha_finalizacion]);
+            });
+
+            if (!historyRows.length) {
+                return res.status(400).json({ error: 'No se encontraron filas válidas en el archivo' });
+            }
+
+            const courseRows = Array.from(courseRowsMap.values());
+            const techRows = Array.from(unknownTechSet).map(u => [u, u]);
+
+            const insertCourses = 'INSERT IGNORE INTO Cursos (codigo_curso, nombre_curso, tipo, modelo_asunto, creditos_ceu) VALUES ?';
+            const insertTechs = 'INSERT IGNORE INTO tecnicos (usuario, nombre_completo) VALUES ?';
+            const insertHistory = 'INSERT INTO Historial_Capacitaciones (usuario, codigo_curso, estado, puntaje, tiempo_total, fecha_finalizacion) VALUES ?';
+
+            function step1_Courses(cb) {
+                if (courseRows.length === 0) return cb();
+                db.query(insertCourses, [courseRows], cb);
+            }
+
+            function step2_Techs(cb) {
+                if (techRows.length === 0) return cb();
+                db.query(insertTechs, [techRows], cb);
+            }
+
+            function step3_History(cb) {
+                if (historyRows.length === 0) return cb();
+
+                // Obtener todos los usuarios del lote actual
+                const usersInBatch = [...new Set(historyRows.map(row => row[0]))];
+                if (usersInBatch.length === 0) return cb();
+
+                // Consultar capacitaciones existentes para estos usuarios
+                db.query('SELECT usuario, codigo_curso FROM Historial_Capacitaciones WHERE usuario IN (?)', [usersInBatch], (err, existing) => {
+                    if (err) return cb(err);
+
+                    // Crear un Set con los registros que ya existen en la base de datos
+                    const existingSet = new Set(existing.map(e => e.usuario + '|' + e.codigo_curso));
+                    
+                    const uniqueHistoryRows = [];
+                    const addedToThisBatch = new Set(); // Para evitar duplicados dentro del mismo archivo excel
+
+                    historyRows.forEach(row => {
+                        const key = row[0] + '|' + row[1]; // usuario|codigo_curso
+                        if (!existingSet.has(key) && !addedToThisBatch.has(key)) {
+                            uniqueHistoryRows.push(row);
+                            addedToThisBatch.add(key);
+                        }
+                    });
+
+                    // Si todos eran duplicados, terminar sin insertar
+                    if (uniqueHistoryRows.length === 0) return cb();
+
+                    db.query(insertHistory, [uniqueHistoryRows], cb);
+                });
+            }
+
+            step1_Courses((err) => {
+                if (err) return res.status(500).json({ error: err.message });
+
+                step2_Techs((err2) => {
+                    if (err2) return res.status(500).json({ error: err2.message });
+
+                    step3_History((err3) => {
+                        if (err3) return res.status(500).json({ error: err3.message });
+                        res.json({ imported: historyRows.length });
+                    });
+                });
+            });
+        } catch (error) {
+            res.status(500).json({ error: error.message });
+        }
+    });
+});
+
+// API endpoint: Exportar historial a Excel
+app.get('/api/export-excel', (req, res) => {
+    const query = `
+        SELECT 
+            h.usuario AS 'USUARIO',
+            c.codigo_curso AS 'CODIGO',
+            c.nombre_curso AS 'NOMBRE DEL CURSO',
+            c.tipo AS 'TYPE',
+            c.modelo_asunto AS 'MODELO/ASUNTO',
+            c.creditos_ceu AS 'CRÉDITOS (CEU)',
+            h.estado AS 'ESTADO',
+            h.puntaje AS 'PUNTAJE',
+            h.tiempo_total AS 'TIEMPO TOTAL',
+            DATE_FORMAT(h.fecha_finalizacion, '%Y-%m-%d') AS 'FINALIZACIÓN'
+        FROM Historial_Capacitaciones h
+        JOIN Cursos c ON h.codigo_curso = c.codigo_curso
+        ORDER BY h.fecha_finalizacion DESC
+    `;
+    db.query(query, (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        
+        try {
+            const worksheet = xlsx.utils.json_to_sheet(results);
+            const workbook = xlsx.utils.book_new();
+            xlsx.utils.book_append_sheet(workbook, worksheet, 'Historial');
+
+            const buffer = xlsx.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+
+            res.setHeader('Content-Disposition', 'attachment; filename="Historial_Capacitaciones.xlsx"');
+            res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            res.send(buffer);
+        } catch (error) {
+            res.status(500).json({ error: error.message });
+        }
+    });
+});
+
+app.get('/api/admin-data', requireRole(['admin']), (req, res) => {
+    res.json({ message: 'Acceso reservado a administradores' });
+});
+
+// API endpoint: Obtener todos los técnicos
+app.get('/api/tecnicos', (req, res) => {
+    // FORCE INDEX evita full-scan en tablas medianas y grandes
+    const query = "SELECT usuario, nombre_completo, email, especialidad, estado, foto_url FROM tecnicos FORCE INDEX (idx_tecnicos_nombre) WHERE estado = 'Activo' ORDER BY nombre_completo ASC";
+    db.query(query, (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(results);
+    });
+});
+
+// API endpoint: Subir foto de perfil de técnico
+app.post('/api/tecnicos/:usuario/foto', requireRole(['admin', 'tecnico']), upload.single('foto'), (req, res) => {
+    const { usuario } = req.params;
+    if (!req.file) {
+        return res.status(400).json({ error: 'Archivo de imagen requerido' });
+    }
+
+    if (!req.file.mimetype.startsWith('image/')) {
+        return res.status(400).json({ error: 'El archivo debe ser una imagen' });
+    }
+
+    const fileExt = path.extname(req.file.originalname) || '.png';
+    const fileName = `${usuario}_${Date.now()}${fileExt}`; // Timestamp para evitar cache del navegador
+    const filePath = path.join(uploadsDir, fileName);
+
+    try {
+        fs.writeFileSync(filePath, req.file.buffer);
+        const fotoUrl = `/uploads/${fileName}`;
+
+        db.query('UPDATE tecnicos SET foto_url = ? WHERE usuario = ?', [fotoUrl, usuario], (err) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json({ message: 'Foto actualizada con éxito', foto_url: fotoUrl });
+        });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// API endpoint: Obtener perfil detallado e historial de un técnico
+// Usa el stored procedure sp_get_perfil_tecnico → 1 round-trip, 2 result sets
+app.get('/api/tecnicos/:usuario/perfil', (req, res) => {
+    const { usuario } = req.params;
+
+    db.query('CALL sp_get_perfil_tecnico(?)', [usuario], (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+
+        // results[0] = array con 1 fila de stats del técnico
+        // results[1] = array con el historial
+        const statsRow = results[0] && results[0][0];
+        if (!statsRow) return res.status(404).json({ error: 'Técnico no encontrado' });
+
+        const historial = results[1] || [];
+
+        res.json({
+            info: {
+                usuario:          statsRow.usuario,
+                nombre_completo:  statsRow.nombre_completo,
+                email:            statsRow.email,
+                especialidad:     statsRow.especialidad,
+                estado:           statsRow.estado,
+                foto_url:         statsRow.foto_url
+            },
+            stats: {
+                total_cursos:   statsRow.total_cursos   || 0,
+                completados:    statsRow.completados     || 0,
+                promedio:       statsRow.promedio        || 0,
+                avance:         statsRow.avance_pct      || 0,
+                total_catalogo: statsRow.total_catalogo  || 0
+            },
+            historial
+        });
+    });
+});
+
+// API endpoint: Crear un técnico (solo Admin)
+app.post('/api/tecnicos', requireRole(['admin']), (req, res) => {
+    const { usuario, nombre_completo, email, especialidad, estado } = req.body;
+    if (!usuario || !nombre_completo) {
+        return res.status(400).json({ error: 'Usuario y nombre completo son requeridos' });
+    }
+    
+    const query = 'INSERT INTO tecnicos (usuario, nombre_completo, email, especialidad, estado) VALUES (?, ?, ?, ?, ?)';
+    db.query(query, [
+        usuario.trim(), 
+        nombre_completo.trim(), 
+        email ? email.trim() : null, 
+        especialidad ? especialidad.trim() : null, 
+        estado || 'Activo'
+    ], (err) => {
+        if (err) {
+            if (err.code === 'ER_DUP_ENTRY') {
+                return res.status(400).json({ error: 'El usuario ya existe' });
+            }
+            return res.status(500).json({ error: err.message });
+        }
+        res.json({ message: 'Técnico agregado con éxito', usuario });
+    });
+});
+
+// API endpoint: Editar un técnico (solo Admin)
+app.put('/api/tecnicos/:usuario', requireRole(['admin']), (req, res) => {
+    const { usuario } = req.params;
+    const { nombre_completo, email, especialidad, estado } = req.body;
+    if (!nombre_completo) {
+        return res.status(400).json({ error: 'El nombre completo es requerido' });
+    }
+    
+    const query = 'UPDATE tecnicos SET nombre_completo = ?, email = ?, especialidad = ?, estado = ? WHERE usuario = ?';
+    db.query(query, [
+        nombre_completo.trim(),
+        email ? email.trim() : null,
+        especialidad ? especialidad.trim() : null,
+        estado || 'Activo',
+        usuario
+    ], (err) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ message: 'Técnico actualizado con éxito', usuario });
+    });
+});
+
+// API endpoint: Eliminar un técnico (solo Admin)
+app.delete('/api/tecnicos/:usuario', requireRole(['admin']), (req, res) => {
+    const { usuario } = req.params;
+    db.query('DELETE FROM tecnicos WHERE usuario = ?', [usuario], (err) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ message: 'Técnico eliminado con éxito', usuario });
+    });
+});
+
+
+
+// API endpoint: Obtener todos los cursos
+app.get('/api/cursos', (req, res) => {
+    const { username, role } = req.session;
+
+    if (role === 'tecnico') {
+        const query = `
+            SELECT c.codigo_curso, c.nombre_curso, c.tipo, h.estado, h.puntaje, h.tiempo_total, h.fecha_finalizacion 
+            FROM cursos c
+            INNER JOIN historial_capacitaciones h ON c.codigo_curso = h.codigo_curso
+            WHERE h.usuario = ?
+            ORDER BY h.fecha_finalizacion DESC
+        `;
+        db.query(query, [username], (err, results) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json(results);
+        });
+    } else {
+        const query = 'SELECT codigo_curso, nombre_curso, tipo, modelo_asunto, creditos_ceu FROM cursos FORCE INDEX (idx_cursos_nombre) ORDER BY nombre_curso ASC';
+        db.query(query, (err, results) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json(results);
+        });
+    }
+});
+
+// API endpoint: Crear un curso manualmente (Admin y Tecnico)
+app.post('/api/cursos', requireRole(['admin', 'tecnico']), (req, res) => {
+    const { codigo_curso, nombre_curso, tipo, estado, puntaje, tiempo_total, fecha_finalizacion } = req.body;
+    const { username, role } = req.session;
+
+    if (!codigo_curso || !nombre_curso) {
+        return res.status(400).json({ error: 'Código y nombre de curso son requeridos' });
+    }
+
+    const cleanCodigo = codigo_curso.trim();
+
+    // Check if course already exists globally BEFORE adding
+    const checkCatalog = 'SELECT codigo_curso FROM Cursos WHERE codigo_curso = ? LIMIT 1';
+    db.query(checkCatalog, [cleanCodigo], (errCat, catResults) => {
+        if (errCat) return res.status(500).json({ error: errCat.message });
+        if (catResults.length > 0) {
+            return res.status(400).json({ error: 'El código de curso ya está registrado en el catálogo.' });
+        }
+
+        // Si es técnico, primero validar que no esté duplicado en su historial
+        if (role === 'tecnico') {
+            const queryDuplicate = 'SELECT id_capacitacion FROM Historial_Capacitaciones WHERE usuario = ? AND codigo_curso = ? LIMIT 1';
+            db.query(queryDuplicate, [username, cleanCodigo], (errDup, dupResults) => {
+                if (errDup) return res.status(500).json({ error: errDup.message });
+                if (dupResults.length > 0) {
+                    return res.status(400).json({ error: 'Ya has registrado este curso anteriormente.' });
+                }
+                saveCourseAndHistory();
+            });
+        } else {
+            saveCourseAndHistory();
+        }
+
+        function saveCourseAndHistory() {
+            const queryCourse = `
+                INSERT INTO Cursos (codigo_curso, nombre_curso, tipo, modelo_asunto, creditos_ceu)
+                VALUES (?, ?, ?, NULL, 'Aprobado')
+            `;
+            db.query(queryCourse, [cleanCodigo, nombre_curso.trim(), tipo ? tipo.trim() : null], (errCourse) => {
+                if (errCourse) return res.status(500).json({ error: errCourse.message });
+
+                if (role === 'tecnico') {
+                    // Asegurar técnico existe
+                    db.query('INSERT IGNORE INTO tecnicos (usuario, nombre_completo) VALUES (?, ?)', [username, username], (errTech) => {
+                        if (errTech) return res.status(500).json({ error: errTech.message });
+
+                        const queryHistory = `
+                            INSERT INTO Historial_Capacitaciones (usuario, codigo_curso, estado, puntaje, tiempo_total, fecha_finalizacion)
+                            VALUES (?, ?, ?, ?, ?, ?)
+                        `;
+                        db.query(queryHistory, [
+                            username,
+                            cleanCodigo,
+                            estado || 'COMPLETADO',
+                            puntaje !== undefined && puntaje !== '' ? Number(puntaje) : null,
+                            tiempo_total || null,
+                            fecha_finalizacion || null
+                        ], (errHist) => {
+                            if (errHist) return res.status(500).json({ error: errHist.message });
+                            res.json({ message: 'Curso creado y registrado en tu historial con éxito', codigo_curso: cleanCodigo });
+                        });
+                    });
+                } else {
+                    res.json({ message: 'Curso creado con éxito en el catálogo', codigo_curso: cleanCodigo });
+                }
+            });
+        }
+    });
+});
+
+// API endpoint: Editar un curso (Admin y Tecnico)
+app.put('/api/cursos/:codigo_curso', requireRole(['admin', 'tecnico']), (req, res) => {
+    const { codigo_curso } = req.params;
+    const { nombre_curso, tipo, estado, puntaje, tiempo_total, fecha_finalizacion } = req.body;
+    const { username, role } = req.session;
+
+    if (!nombre_curso) {
+        return res.status(400).json({ error: 'El nombre del curso es requerido' });
+    }
+    
+    // Primero actualizar la tabla cursos (nombre_curso y tipo, limpiar modelo y fijar crédito)
+    const queryCourse = 'UPDATE cursos SET nombre_curso = ?, tipo = ?, modelo_asunto = NULL, creditos_ceu = \'Aprobado\' WHERE codigo_curso = ?';
+    db.query(queryCourse, [
+        nombre_curso.trim(),
+        tipo ? tipo.trim() : null,
+        codigo_curso
+    ], (err) => {
+        if (err) return res.status(500).json({ error: err.message });
+        
+        if (role === 'tecnico') {
+            // Si es técnico, también actualizar historial_capacitaciones
+            const queryHistory = `
+                UPDATE Historial_Capacitaciones 
+                SET estado = ?, puntaje = ?, tiempo_total = ?, fecha_finalizacion = ? 
+                WHERE usuario = ? AND codigo_curso = ?
+            `;
+            db.query(queryHistory, [
+                estado || 'COMPLETADO',
+                puntaje !== undefined && puntaje !== '' ? Number(puntaje) : null,
+                tiempo_total || null,
+                fecha_finalizacion || null,
+                username,
+                codigo_curso
+            ], (errHist) => {
+                if (errHist) return res.status(500).json({ error: errHist.message });
+                res.json({ message: 'Curso e historial actualizados con éxito', codigo_curso });
+            });
+        } else {
+            res.json({ message: 'Curso de catálogo actualizado con éxito', codigo_curso });
+        }
+    });
+});
+
+// API endpoint: Eliminar un curso (Admin y Tecnico)
+app.delete('/api/cursos/:codigo_curso', requireRole(['admin', 'tecnico']), (req, res) => {
+    const { codigo_curso } = req.params;
+    const { username, role } = req.session;
+
+    if (role === 'tecnico') {
+        // El técnico elimina su asignación del historial
+        db.query('DELETE FROM Historial_Capacitaciones WHERE usuario = ? AND codigo_curso = ?', [username, codigo_curso], (err) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json({ message: 'Curso eliminado de tu historial con éxito', codigo_curso });
+        });
+    } else {
+        // El admin elimina el curso de forma global
+        db.query('DELETE FROM cursos WHERE codigo_curso = ?', [codigo_curso], (err) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json({ message: 'Curso eliminado del catálogo global con éxito', codigo_curso });
+        });
+    }
+});
+
+
+// API endpoint: Importar cursos desde Excel (Admin y Tecnico)
+app.post('/api/import-cursos', requireRole(['admin', 'tecnico']), upload.single('file'), (req, res) => {
+    if (!req.file) {
+        return res.status(400).json({ error: 'Archivo Excel requerido' });
+    }
+
+    try {
+        const workbook = xlsx.read(req.file.buffer, { type: 'buffer' });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        if (!sheet) {
+            return res.status(400).json({ error: 'Hoja de cálculo vacía' });
+        }
+
+        const rows = xlsx.utils.sheet_to_json(sheet, { defval: '' });
+        const courseRows = [];
+
+        rows.forEach(row => {
+            const codigo = String(row.codigo_curso || row.Codigo_Curso || row.codigo || row.Codigo || '').trim();
+            const nombre = String(row.nombre_curso || row.Nombre_Curso || row.nombre || row.Curso || row.Nombre || '').trim();
+            const tipo = String(row.tipo || row.Tipo || '').trim();
+            const modelo = String(row.modelo_asunto || row.Modelo_Asunto || row.modelo || row.Modelo || '').trim();
+            const creditos = String(row.creditos_ceu || row.Creditos_CEU || row.creditos || row.Creditos || '').trim();
+
+            if (!codigo || !nombre) return;
+
+            courseRows.push([codigo, nombre, tipo, modelo, creditos]);
+        });
+
+        if (!courseRows.length) {
+            return res.status(400).json({ error: 'No se encontraron cursos válidos en el archivo' });
+        }
+
+        const query = `
+            INSERT INTO Cursos (codigo_curso, nombre_curso, tipo, modelo_asunto, creditos_ceu) 
+            VALUES ? 
+            ON DUPLICATE KEY UPDATE 
+                nombre_curso = VALUES(nombre_curso), 
+                tipo = VALUES(tipo), 
+                modelo_asunto = VALUES(modelo_asunto), 
+                creditos_ceu = VALUES(creditos_ceu)
+        `;
+
+        db.query(query, [courseRows], (err) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json({ imported: courseRows.length });
+        });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+
+// API endpoint: Obtener métricas generales (usa vista para evitar full-scan repetido)
+app.get('/api/kpis', (req, res) => {
+    db.query('SELECT * FROM v_kpis_globales', (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(results[0]);
+    });
+});
+
+// API endpoint: Gráfico de barras (Cursos completados por Técnico)
+// Usa vista v_cursos_completados_por_tecnico con índice idx_estado_usuario
+app.get('/api/grafico-tecnicos', (req, res) => {
+    db.query('SELECT usuario, cursos_completados FROM v_cursos_completados_por_tecnico ORDER BY cursos_completados DESC', (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(results);
+    });
+});
+
+// API endpoint: Gráfico circular (Distribución por tipo de curso)
+// Usa vista v_cursos_por_tipo con índice idx_cursos_tipo
+app.get('/api/grafico-tipos', (req, res) => {
+    db.query('SELECT tipo, total AS count FROM v_cursos_por_tipo', (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(results);
+    });
+});
+
+// API endpoint: Gráfico circular (Distribución de cursos completados por año)
+app.get('/api/grafico-anos', (req, res) => {
+    const query = `
+        SELECT YEAR(fecha_finalizacion) AS anio, COUNT(*) AS total 
+        FROM historial_capacitaciones 
+        WHERE estado = 'COMPLETADO' AND fecha_finalizacion IS NOT NULL 
+        GROUP BY YEAR(fecha_finalizacion) 
+        ORDER BY anio ASC
+    `;
+    db.query(query, (err, results) => {
+        if (err) {
+            console.error('DATABASE ERROR in /api/grafico-anos:', err);
+            return res.status(500).json({ error: err.message });
+        }
+        res.json(results);
+    });
+});
+
+// API endpoint: Registrar capacitación propia (para Técnico y Admin)
+app.post('/api/mis-capacitaciones', requireRole(['tecnico', 'admin']), (req, res) => {
+    const usuario = req.session.username;
+    const {
+        codigo_curso,
+        estado,
+        puntaje,
+        tiempo_total,
+        fecha_finalizacion,
+        nombre_curso,
+        tipo,
+        modelo_asunto,
+        creditos_ceu
+    } = req.body;
+
+    if (!codigo_curso) {
+        return res.status(400).json({ error: 'El código del curso es requerido.' });
+    }
+
+    const cleanCodigo = codigo_curso.trim();
+
+    // Paso 0: Verificar si el técnico ya registró este curso para evitar duplicados
+    const queryDuplicate = 'SELECT id_capacitacion FROM Historial_Capacitaciones WHERE usuario = ? AND codigo_curso = ? LIMIT 1';
+    db.query(queryDuplicate, [usuario, cleanCodigo], (errDup, dupResults) => {
+        if (errDup) return res.status(500).json({ error: errDup.message });
+        if (dupResults.length > 0) {
+            return res.status(400).json({ error: 'Ya has registrado este curso anteriormente. No se permiten cursos duplicados.' });
+        }
+
+        // Paso 1: Verificar si el curso existe
+        db.query('SELECT codigo_curso FROM Cursos WHERE codigo_curso = ? LIMIT 1', [cleanCodigo], (err, courses) => {
+            if (err) return res.status(500).json({ error: err.message });
+
+            const saveHistory = () => {
+                // Paso 2: Asegurar que el técnico exista en la tabla tecnicos
+                db.query('INSERT IGNORE INTO tecnicos (usuario, nombre_completo) VALUES (?, ?)', [usuario, usuario], (errTech) => {
+                    if (errTech) return res.status(500).json({ error: errTech.message });
+
+                    // Paso 3: Registrar en Historial_Capacitaciones
+                    const queryHistory = `
+                        INSERT INTO Historial_Capacitaciones 
+                        (usuario, codigo_curso, estado, puntaje, tiempo_total, fecha_finalizacion)
+                        VALUES (?, ?, ?, ?, ?, ?)
+                    `;
+                    db.query(queryHistory, [
+                        usuario,
+                        cleanCodigo,
+                        estado || 'COMPLETADO',
+                        puntaje !== undefined && puntaje !== '' ? Number(puntaje) : null,
+                        tiempo_total || null,
+                        fecha_finalizacion || null
+                    ], (errHist) => {
+                        if (errHist) return res.status(500).json({ error: errHist.message });
+                        res.json({ message: 'Curso asignado con éxito', codigo_curso: cleanCodigo });
+                    });
+                });
+            };
+
+            if (courses.length > 0) {
+                saveHistory();
+            } else {
+                // Si el curso no existe, requerimos los detalles del mismo
+                if (!nombre_curso) {
+                    return res.status(202).json({ 
+                        needDetails: true, 
+                        message: 'El curso no existe. Por favor, proporcione los detalles del curso.' 
+                    });
+                }
+
+                // Crear el curso e insertar historial
+                const queryInsertCourse = `
+                    INSERT INTO Cursos (codigo_curso, nombre_curso, tipo, modelo_asunto, creditos_ceu)
+                    VALUES (?, ?, ?, ?, ?)
+                `;
+                db.query(queryInsertCourse, [
+                    cleanCodigo,
+                    nombre_curso.trim(),
+                    tipo ? tipo.trim() : null,
+                    modelo_asunto ? modelo_asunto.trim() : null,
+                    creditos_ceu ? creditos_ceu.trim() : null
+                ], (errInsert) => {
+                    if (errInsert) return res.status(500).json({ error: errInsert.message });
+                    saveHistory();
+                });
+            }
+        });
+    });
+});
+
+// API endpoint: Historial reciente (20 últimas filas, ordenado por fecha)
+// FORCE INDEX fuerza el índice cubriente idx_hist_fecha_usuario_curso
+app.get('/api/historial', (req, res) => {
+    const query = `
+        SELECT h.id_capacitacion, h.usuario, c.nombre_curso, c.tipo, h.estado, h.puntaje, h.tiempo_total, h.fecha_finalizacion
+        FROM historial_capacitaciones h FORCE INDEX (idx_hist_fecha_usuario_curso)
+        INNER JOIN cursos c ON h.codigo_curso = c.codigo_curso
+        ORDER BY h.fecha_finalizacion DESC
+        LIMIT 20
+    `;
+    db.query(query, (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(results);
+    });
+});
+
+// Iniciar servidor o exportar para Vercel
+const PORT = process.env.PORT || 3000;
+if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
+    console.log('SERVER: llamando a app.listen');
+    app.listen(PORT, () => {
+        console.log(`Servidor corriendo en http://localhost:${PORT}`);
+    });
+}
+
+module.exports = app;

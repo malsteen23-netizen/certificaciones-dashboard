@@ -1,0 +1,65 @@
+Created At: 2026-05-30T16:33:18Z
+Completed At: 2026-05-30T16:33:18Z
+File Path: `file:///d:/Proyectos/certificaciones/Dashboard/public/index.html`
+Total Lines: 558
+Total Bytes: 39027
+Showing lines 400 to 558
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+400:                         </div>
+401:                         <input id="perfilFotoInput" type="file" accept="image/*" class="hidden" />
+402:                         <span id="perfilUsuario" class="text-sm font-bold text-slate-500 mt-3">@usuario</span>
+403:                         <span id="perfilEstado" class="mt-1"></span>
+404:                     </div>
+405: 
+406:                     <!-- Datos Personales -->
+407:                     <div class="md:col-span-2 space-y-3">
+408:                         <div>
+409:                             <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Nombre Completo</span>
+410:                             <p id="perfilNombre" class="text-lg font-bold text-slate-800">-</p>
+411:                         </div>
+412:                         <div>
+413:                             <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Especialidad / Área</span>
+414:             if (!file || !perfilUsuarioActivo) return;
+415: 
+416:             const formData = new FormData();
+417:             formData.append('foto', file);
+418: 
+419:             try {
+420:                 const res = await apiFileRequest(`/tecnicos/${perfilUsuarioActivo}/foto`, formData);
+421:                 document.getElementById('perfilAvatar').innerHTML = renderAvatar(res.foto_url, perfilUsuarioActivo, document.getElementById('perfilNombre').innerText, 'w-24 h-24 text-2xl');
+422:                 await cargarTecnicos();
+423:             } catch (error) {
+424:                 alert(error.message ||
+<truncated 5824 bytes>
+handleAddTecnico);
+529: 
+530:             // Eventos de cursos
+531:             document.getElementById('importCursosButton').addEventListener('click', handleImportCursos);
+532:             document.getElementById('btnAgregarCurso').addEventListener('click', openModalCurso);
+533:             document.getElementById('modalCursoClose').addEventListener('click', closeModalCurso);
+534:             document.getElementById('modalCursoCancel').addEventListener('click', closeModalCurso);
+535:             formCurso.addEventListener('submit', handleAddCurso);
+536: 
+537:             // Eventos de modal de perfil
+538:             document.getElementById('modalPerfilClose').addEventListener('click', cerrarPerfil);
+539:             document.getElementById('modalPerfilCloseBtn').addEventListener('click', cerrarPerfil);
+540:             document.getElementById('perfilAvatarContainer').addEventListener('click', () => {
+541:                 if (currentUser && (currentUser.role === 'admin' || currentUser.username === perfilUsuarioActivo)) {
+542:                     perfilFotoInput.click();
+543:                 }
+544:             });
+545:             perfilFotoInput.addEventListener('change', handlePerfilFotoChange);
+546: 
+547:             // Eventos de registrar curso
+548:             document.getElementById('btnOpenRegistrarCurso').addEventListener('click', openModalRegistrarCurso);
+549:             document.getElementById('modalRegistrarCursoClose').addEventListener('click', closeModalRegistrarCurso);
+550:             document.getElementById('modalRegistrarCursoCancel').addEventListener('click', closeModalRegistrarCurso);
+551:             formRegistrarCurso.addEventListener('submit', handleRegistrarCursoSubmit);
+552:  
+553:             checkSession();
+554:         });
+555:     </script>
+556: </body>
+557: </html>
+558: 
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.

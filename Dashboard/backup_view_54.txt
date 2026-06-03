@@ -1,0 +1,29 @@
+Created At: 2026-05-30T15:39:18Z
+Completed At: 2026-05-30T15:39:18Z
+File Path: `file:///d:/Proyectos/certificaciones/Dashboard/public/index.html`
+Total Lines: 1021
+Total Bytes: 59225
+Showing lines 85 to 105
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+85:                             </div>
+86:                         </div>
+87:                         <p id="importMessage" class="mt-4 text-sm text-slate-600"></p>
+88:                     </div>
+89: 
+90:                     <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 max-w-2xl">
+91:                         <h3 class="text-lg font-bold text-gray-800 mb-4">Cursos Completados por Técnico</h3>
+92:                         <canvas id="chartTecnicos"></canvas>
+93:                     </div>
+94: 
+95:                     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+96:                         <div class="p-6 border-b border-gray-200 flex items-center justify-between">
+97:                             <h3 class="text-lg font-bold text-gray-800">Historial Reciente</h3>
+98:                             <button id="refreshButton" type="button" class="rounded-xl bg-slate-900 text-white px-4 py-2 hover:bg-slate-800 transition">Actualizar</button>
+99:                         </div>
+100:                         <div class="overflow-x-auto">
+101:                             <table class="w-full text-left border-collapse">
+102:                                 <thead>
+103:                                     <tr class="bg-gray-50 text-gray-500 uppercase text-xs font-semibold border-b border-gray-200">
+104:                                         <th class="p-4">Técnico</th>
+105:                                         <th class="p-4">Curso</th>
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.

@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Capacitaciones</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom scrollbar for premium touch */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans min-h-screen text-slate-800">
+    <div id="loginView" class="min-h-screen flex items-center justify-center p-6 bg-slate-900">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-800/20">
+            <div class="p-10">
+                <div class="flex justify-center mb-6">
+                    <img src="/cns_logo.svg" alt="CNS Logo" class="h-24" />
+                </div>
+                <h1 class="text-3xl font-bold text-slate-900 mb-2 text-center">Panel de Certificaciones</h1>
+                <p class="text-sm text-slate-500 mb-8 text-center">Ingresa con tu usuario y contraseña para ver el panel.</p>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-2 text-sm">Usuario</label>
+                        <input id="username" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all text-sm" placeholder="admin" />
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-2 text-sm">Contraseña</label>
+                        <input id="password" type="password" class="w-full rounded-xl border border-slate-200 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all text-sm" placeholder="admin123" />
+                    </div>
+                    <div id="loginError" class="text-sm text-red-600 hidden bg-red-50 p-3 rounded-xl border border-red-100"></div>
+                    <button id="loginButton" type="button" class="w-full rounded-xl bg-slate-900 text-white px-4 py-3 font-semibold hover:bg-slate-800 transition shadow-lg hover:shadow-slate-900/10">Ingresar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="dashboardView" class="hidden min-h-screen flex">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-slate-900 text-white min-h-screen p-6 shadow-xl flex flex-col justify-between shrink-0">
+            <div>
+                <div class="flex items-center gap-3 mb-10">
+                    <img src="/cns_logo.svg" alt="CNS Logo" class="h-8 invert opacity-95" />
+                    <h2 class="text-xl font-black tracking-tight text-white">CNS Dashboard</h2>
+                </div>
+                <div class="bg-slate-800/50 rounded-xl p-4 mb-8 border border-slate-800">
+                    <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1">Identidad</p>
+                    <p class="text-white font-medium text-sm truncate" id="userRoleLabel">-</p>
+                </div>
+                <nav class="space-y-2">
+                    <a href="#" id="tabLinkGeneral" class="flex items-center gap-3 py-3 px-4 rounded-xl font-medium transition-all duration-200">
+                        <span>🏠</span> Panel General
+                    </a>
+                    <a href="#" id="tabLinkTecnicos" class="flex items-center gap-3 py-3 px-4 rounded-xl font-medium transition-all duration-200 hover:bg-slate-800/80">
+                        <span>🔧</span> Técnicos
+                    </a>
+                    <a href="#" id="tabLinkCursos" class="flex items-center gap-3 py-3 px-4 rounded-xl font-medium transition-all duration-200 hover:bg-slate-800/80">
+                        <span>📚</span> Cursos
+                    </a>
+                </nav>
+            </div>
+            <div class="pt-6 border-t border-slate-800 space-y-2">
+                <button id="btnOpenChangePassword" type="button" class="w-full rounded-xl bg-slate-800/60 hover:bg-slate-850 text-slate-300 hover:text-white py-2.5 font-semibold transition-all duration-200 flex items-center justify-center gap-2 text-sm border border-slate-800 hover:border-transparent">
+                    <span>🔑</span> Cambiar Contraseña
+                </button>
+                <button id="logoutButton" type="button" class="w-full rounded-xl bg-red-600/10 hover:bg-red-600 text-red-400 hover:text-white py-3 font-semibold transition-all duration-200 flex items-center justify-center gap-2 text-sm border border-red-500/10 hover:border-transparent">
+                    <span>🚪</span> Cerrar sesión
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="flex-1 p-10 overflow-y-auto">
+            <div class="flex items-center justify-between mb-10 pb-6 border-b border-slate-200/80 gap-4">
+                <div>
+                    <h1 class="text-4xl font-extrabold tracking-tight text-slate-900" id="mainTitle">Control de Capacitaciones</h1>
+                    <p class="text-slate-500 mt-1" id="mainSubTitle">Monitoreo global y rendimiento por técnico</p>
+                </div>
+                
+                <!-- Middle Logo -->
+                <div class="flex justify-center items-center">
+                    <img src="/cns_logo.svg" alt="CNS Logo" class="h-12" />
+                </div>
+                
+                <button id="logoutButtonHeader" type="button"
+                    class="flex items-center gap-2 px-4 py-2 rounded-xl bg-red-50 hover:bg-red-600 text-red-500 hover:text-white border border-red-200 hover:border-transparent font-semibold text-sm transition-all duration-200 shrink-0">
+                    <span>🚪</span> Cerrar sesión
+                </button>
+            </div>
+
+            <!-- CONTENIDO PESTAÑA: PANEL GENERAL -->
+            <div id="tabContentGeneral" class="space-y-8">
+                <!-- KPI Section -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                        <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Técnicos Activos</span>
+                        <span id="kpi-tecnicos" class="text-4xl font-extrabold text-slate-950 mt-2">0</span>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                        <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Cursos en Catálogo</span>
+                        <span id="kpi-cursos" class="text-4xl font-extrabold text-slate-950 mt-2">0</span>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                        <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Capacitaciones Logradas</span>
+                        <span id="kpi-capacitaciones" class="text-4xl font-extrabold text-slate-950 mt-2">0</span>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                        <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Promedio Score</span>
+                        <span id="kpi-promedio" class="text-4xl font-extrabold text-blue-600 mt-2">0%</span>
+                    </div>
+                </div>
+
+                <!-- Excel Import/Export Card -->
+                <div id="importExcelCard" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 transition-all duration-300 hover:shadow-md">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">Registros de Capacitación</h3>
+                            <p class="text-sm text-slate-500">Importa o exporta los registros en formato Excel.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <input id="excelFile" type="file" accept=".xlsx,.xls" class="block text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 transition" />
+                            <button id="importButton" type="button" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-sm font-semibold transition shadow-sm hover:shadow-blue-500/10">Importar</button>
+                            <button id="exportButton" type="button" class="rounded-xl bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 text-sm font-semibold transition shadow-sm hover:shadow-green-500/10">Exportar Excel</button>
+                        </div>
+                    </div>
+                    <p id="importMessage" class="mt-4 text-sm font-medium"></p>
+                </div>
+
+                <!-- CARD: REGISTRAR CURSO (SOLO TÉCNICOS Y ADMINS) -->
+                <div id="registrarCursoCard" class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 hidden transition-all duration-300 hover:shadow-md">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">Registrar Curso Tomado</h3>
+                            <p class="text-sm text-slate-500">Asigna un curso finalizado o en curso a tu historial personal.</p>
+                        </div>
+                        <div>
+                            <button id="btnOpenRegistrarCurso" type="button" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition flex items-center gap-2 text-sm shadow-sm hover:shadow-blue-500/10">
+                                <span>✍️</span> Registrar Curso
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4">Cursos Completados por Técnico</h3>
+                        <div class="w-full">
+                            <canvas id="chartTecnicos"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4">Cursos Completados por Año</h3>
+                        <div class="relative w-full flex justify-center" style="max-height: 280px;">
+                            <canvas id="chartTipos"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent History Table -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex items-center justify-between gap-4">
+                        <h3 class="text-lg font-bold text-slate-800">Historial Reciente <span class="text-sm font-normal text-slate-400">(últimos 20)</span></h3>
+                        <button id="refreshButton" type="button" class="rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 text-sm font-semibold transition">Actualizar</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 uppercase text-xs font-bold border-b border-slate-100">
+                                    <th class="p-4">Técnico</th>
+                                    <th class="p-4">Curso</th>
+                                    <th class="p-4">Tipo</th>
+                                    <th class="p-4">Estado</th>
+                                    <th class="p-4">Puntaje</th>
+                                    <th class="p-4">Duración</th>
+                                    <th class="p-4">Finalización</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-historial" class="divide-y divide-slate-100 text-sm text-slate-700">
+                                <!-- Dynamic lines -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTENIDO PESTAÑA: TÉCNICOS -->
+            <div id="tabContentTecnicos" class="hidden space-y-8">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-white p-6 rounded-2xl shadow-sm border border-slate-100 gap-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">Catálogo de Técnicos</h3>
+                        <p class="text-sm text-slate-500">Listado oficial de personal técnico calificado.</p>
+                    </div>
+                    <div>
+                        <button id="btnAgregarTecnico" type="button" class="hidden rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-sm font-semibold transition flex items-center gap-2 shadow-sm hover:shadow-blue-500/10">
+                            <span>➕</span> Agregar Técnico
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="grid-tecnicos" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    <!-- Dynamic cards -->
+                </div>
+            </div>
+
+            <!-- CONTENIDO PESTAÑA: CURSOS -->
+            <div id="tabContentCursos" class="hidden space-y-8">
+                <!-- Import Excel & Manual Add -->
+                <div id="importCursosCard" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">Catálogo de Cursos</h3>
+                            <p class="text-sm text-slate-500">Importa cursos desde Excel o agrégalos manualmente.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div class="flex items-center gap-3 border border-slate-200 rounded-xl py-1.5 px-3 bg-slate-50 text-sm">
+                                <input id="cursosExcelFile" type="file" accept=".xlsx,.xls" class="block text-xs text-slate-500 file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-slate-700 hover:file:bg-slate-300 transition" />
+                                <button id="importCursosButton" type="button" class="rounded-lg bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 text-xs font-semibold transition">Importar Cursos</button>
+                            </div>
+                            <button id="btnAgregarCurso" type="button" class="rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                                <span>➕</span> Agregar Curso
+                            </button>
+                        </div>
+                    </div>
+                    <p id="importCursosMessage" class="mt-4 text-sm font-medium"></p>
+                </div>
+
+                <!-- Courses Table -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr id="tabla-cursos-headers" class="bg-slate-50 text-slate-500 uppercase text-xs font-bold border-b border-slate-100">
+                                    <th class="p-4">Código</th>
+                                    <th class="p-4">Nombre del Curso</th>
+                                    <th class="p-4">Tipo / Modalidad</th>
+                                    <th id="tabla-cursos-acciones-header" class="p-4 text-center w-28 hidden">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-cursos" class="divide-y divide-slate-100 text-sm text-slate-700">
+                                <!-- Dynamic courses -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Agregar Técnico -->
+    <div id="modalTecnico" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden transform transition-all duration-300 scale-95 opacity-0" id="modalTecnicoContent">
+            <div class="p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-2xl font-bold text-slate-900">Agregar Nuevo Técnico</h3>
+                    <button id="modalTecnicoClose" class="text-slate-400 hover:text-slate-600 text-2xl font-bold focus:outline-none">&times;</button>
+                </div>
+                <form id="formTecnico" class="space-y-4">
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Usuario / Código (PK)*</label>
+                        <input id="tecUsuario" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. jdoe" />
+                        <p class="text-xs text-slate-400 mt-1">Este identificador debe coincidir con el campo 'Usuario' del Excel.</p>
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Nombre Completo*</label>
+                        <input id="tecNombre" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. John Doe" />
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Correo Electrónico</label>
+                        <input id="tecEmail" type="email" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. john.doe@empresa.com" />
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Especialidad / Área</label>
+                        <input id="tecEspecialidad" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. Redes, Ciberseguridad, Soporte" />
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Estado</label>
+                        <select id="tecEstado" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-sm">
+                            <option value="Activo">Activo</option>
+                            <option value="Inactivo">Inactivo</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Foto de Perfil</label>
+                        <input id="tecFoto" type="file" accept="image/*" class="w-full rounded-xl border border-slate-200 px-4 py-2 bg-white text-sm file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 transition" />
+                    </div>
+                    <div id="modalTecnicoError" class="text-sm text-red-600 hidden bg-red-50 p-3 rounded-xl"></div>
+                    <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
+                        <button id="modalTecnicoCancel" type="button" class="rounded-xl border border-slate-200 text-slate-700 px-5 py-2.5 font-semibold hover:bg-slate-50 transition text-sm">Cancelar</button>
+                        <button id="modalTecnicoSubmit" type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Guardar Técnico</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Agregar Curso -->
+    <div id="modalCurso" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden transform transition-all duration-300 scale-95 opacity-0" id="modalCursoContent">
+            <div class="p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-2xl font-bold text-slate-900">Agregar Nuevo Curso</h3>
+                    <button id="modalCursoClose" class="text-slate-400 hover:text-slate-600 text-2xl font-bold focus:outline-none">&times;</button>
+                </div>
+                <form id="formCurso" class="space-y-4">
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Código de Curso (PK)*</label>
+                        <input id="curCodigo" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. SEC-101" />
+                        <p class="text-xs text-slate-400 mt-1">Debe ser un identificador único.</p>
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Nombre del Curso*</label>
+                        <input id="curNombre" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. Seguridad en Servidores Linux" />
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Tipo / Modalidad*</label>
+                        <select id="curTipo" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-sm">
+                            <option value="">Selecciona tipo...</option>
+                            <option value="PC">PC</option>
+                            <option value="Laptop">Laptop</option>
+                            <option value="Software">Software</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Campos Adicionales para Técnico -->
+                    <div id="seccionAdicionalTecnico" class="hidden border-t border-slate-100 pt-4 space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-slate-700 font-medium mb-1 text-sm">Estado</label>
+                                <input id="curEstado" type="text" readonly value="COMPLETADO" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 bg-slate-50 text-slate-500 text-sm focus:outline-none" />
+                            </div>
+                            <div>
+                                <label class="block text-slate-700 font-medium mb-1 text-sm">Puntaje*</label>
+                                <input id="curPuntaje" type="number" min="0" max="100" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. 95" />
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-slate-700 font-medium mb-1 text-sm">Duración (HH:MM:SS)*</label>
+                                <input id="curTiempo" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. 02:30:00" />
+                            </div>
+                            <div>
+                                <label class="block text-slate-700 font-medium mb-1 text-sm">Fecha de Finalización*</label>
+                                <input id="curFecha" type="date" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="modalCursoError" class="text-sm text-red-600 hidden bg-red-50 p-3 rounded-xl"></div>
+                    <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
+                        <button id="modalCursoCancel" type="button" class="rounded-xl border border-slate-200 text-slate-700 px-5 py-2.5 font-semibold hover:bg-slate-50 transition text-sm">Cancelar</button>
+                        <button id="modalCursoSubmit" type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Guardar Curso</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Registrar Mi Curso -->
+    <div id="modalRegistrarCurso" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden transform transition-all duration-300 scale-95 opacity-0" id="modalRegistrarCursoContent">
+            <div class="p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-2xl font-bold text-slate-900">Registrar Curso Tomado</h3>
+                    <button id="modalRegistrarCursoClose" class="text-slate-400 hover:text-slate-600 text-2xl font-bold focus:outline-none">&times;</button>
+                </div>
+                <form id="formRegistrarCurso" class="space-y-4">
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Código de Curso*</label>
+                        <input id="regCodigo" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. SEC-101" />
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Estado</label>
+                            <input id="regEstado" type="text" readonly value="COMPLETADO" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 bg-slate-50 text-slate-500 text-sm focus:outline-none" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Puntaje*</label>
+                            <input id="regPuntaje" type="number" min="0" max="100" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. 95" />
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Duración (HH:MM:SS)*</label>
+                            <input id="regTiempo" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. 02:30:00" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Fecha de Finalización*</label>
+                            <input id="regFecha" type="date" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+                        </div>
+                    </div>
+
+                    <!-- Detalles del Curso (Oculto inicialmente, se muestra si el curso no existe) -->
+                    <div id="seccionDetallesCurso" class="hidden border-t border-slate-100 pt-4 space-y-4">
+                        <p class="text-xs text-amber-700 font-semibold bg-amber-50 p-3 rounded-xl border border-amber-100">⚠️ Este curso no está registrado en el catálogo. Por favor, ingresa los detalles del curso para crearlo:</p>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Nombre del Curso*</label>
+                            <input id="regNombreCurso" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. Seguridad en Servidores Linux" />
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div class="col-span-2">
+                                <label class="block text-slate-700 font-medium mb-1 text-sm">Tipo / Modalidad</label>
+                                <input id="regTipoCurso" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. Laptop, PC" />
+                            </div>
+                            <div>
+                                <label class="block text-slate-700 font-medium mb-1 text-sm">Créditos</label>
+                                <input id="regCreditosCurso" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. Aprobado" />
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Modelo / Asunto</label>
+                            <input id="regModeloCurso" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. IdeaPad 5" />
+                        </div>
+                    </div>
+
+                    <div id="modalRegistrarCursoError" class="text-sm text-red-600 hidden bg-red-50 p-3 rounded-xl"></div>
+                    <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
+                        <button id="modalRegistrarCursoCancel" type="button" class="rounded-xl border border-slate-200 text-slate-700 px-5 py-2.5 font-semibold hover:bg-slate-50 transition text-sm">Cancelar</button>
+                        <button id="modalRegistrarCursoSubmit" type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Registrar Curso</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Perfil Técnico (Detalle y Stats) -->
+    <div id="modalPerfilTecnico" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden transform transition-all duration-300 scale-95 opacity-0" id="modalPerfilContent">
+            <div class="p-8">
+                <!-- Cabecera del Perfil -->
+                <div class="flex items-center justify-between mb-6 pb-6 border-b border-slate-100">
+                    <h3 class="text-2xl font-bold text-slate-900">Perfil del Técnico</h3>
+                    <button id="modalPerfilClose" class="text-slate-400 hover:text-slate-600 text-2xl font-bold focus:outline-none">&times;</button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <!-- Foto y Controles -->
+                    <div class="flex flex-col items-center justify-center p-4 bg-slate-50 rounded-2xl relative group border border-slate-100">
+                        <div id="perfilAvatarContainer" class="relative cursor-pointer">
+                            <!-- Avatar circular -->
+                            <div id="perfilAvatar"></div>
+                            <!-- Overlay para cambiar foto -->
+                            <div id="perfilAvatarOverlay" class="absolute inset-0 bg-slate-900/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300">
+                                <span class="text-xs text-white font-semibold">Cambiar Foto</span>
+                            </div>
+                        </div>
+                        <input id="perfilFotoInput" type="file" accept="image/*" class="hidden" />
+                        <span id="perfilUsuario" class="text-sm font-bold text-slate-500 mt-3">@usuario</span>
+                        <span id="perfilEstado" class="mt-1"></span>
+                    </div>
+
+                    <!-- Datos Personales -->
+                    <div class="md:col-span-2 space-y-3 flex flex-col justify-center">
+                        <div>
+                            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Nombre Completo</span>
+                            <p id="perfilNombre" class="text-lg font-bold text-slate-800">-</p>
+                            <input id="editPerfilNombre" type="text" class="hidden w-full px-3 py-2 border border-slate-200 rounded-xl mt-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Especialidad / Área</span>
+                            <p id="perfilEspecialidad" class="text-sm text-slate-600">-</p>
+                            <input id="editPerfilEspecialidad" type="text" class="hidden w-full px-3 py-2 border border-slate-200 rounded-xl mt-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Correo Electrónico</span>
+                            <p id="perfilEmail" class="text-sm text-slate-600">-</p>
+                            <input id="editPerfilEmail" type="email" class="hidden w-full px-3 py-2 border border-slate-200 rounded-xl mt-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div id="perfilGroupEstado" class="hidden">
+                            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Estado</span>
+                            <select id="editPerfilEstado" class="w-full px-3 py-2 border border-slate-200 rounded-xl mt-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="Activo">Activo</option>
+                                <option value="Inactivo">Inactivo</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPIs -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-blue-50 p-4 rounded-2xl text-center border border-blue-100/50">
+                        <span class="text-xs font-medium text-blue-600 uppercase tracking-wider">Total de Cursos</span>
+                        <p id="perfilKpiRegistrados" class="text-2xl font-bold text-blue-800">0</p>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-2xl text-center border border-green-100/50">
+                        <span class="text-xs font-medium text-green-600 uppercase tracking-wider">Completados</span>
+                        <p id="perfilKpiCompletados" class="text-2xl font-bold text-green-800">0</p>
+                    </div>
+                    <div class="bg-indigo-50 p-4 rounded-2xl text-center border border-indigo-100/50">
+                        <span class="text-xs font-medium text-indigo-600 uppercase tracking-wider">Avance Catálogo</span>
+                        <p id="perfilKpiAvance" class="text-2xl font-bold text-indigo-800">0%</p>
+                    </div>
+                    <div class="bg-amber-50 p-4 rounded-2xl text-center border border-amber-100/50">
+                        <span class="text-xs font-medium text-amber-600 uppercase tracking-wider">Promedio</span>
+                        <p id="perfilKpiPromedio" class="text-2xl font-bold text-amber-800">0%</p>
+                    </div>
+                </div>
+
+                <!-- Gráfico anual -->
+                <div class="mb-6">
+                    <h4 class="text-xs font-bold text-slate-400 mb-2 uppercase tracking-wider">Cursos Completados por Año</h4>
+                    <div class="w-full h-32">
+                        <canvas id="chartPerfilAnual"></canvas>
+                    </div>
+                </div>
+
+                <!-- Tabla de Historial del Técnico -->
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 mb-2 uppercase tracking-wider">Historial de Capacitaciones</h4>
+                    <div class="max-h-40 overflow-y-auto border border-slate-100 rounded-xl">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 uppercase text-xs font-bold border-b border-slate-100">
+                                    <th class="p-3">Curso</th>
+                                    <th class="p-3 text-center">Estado</th>
+                                    <th class="p-3 text-center">Puntaje</th>
+                                    <th class="p-3 text-center">Duración</th>
+                                    <th class="p-3 text-center">Fecha de Finalización</th>
+                                </tr>
+                            </thead>
+                            <tbody id="perfilTablaHistorial" class="divide-y divide-slate-100 text-sm text-slate-700">
+                                <!-- Dynamic profile rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
+                    <button id="btnEliminarPerfilTecnico" type="button" class="hidden rounded-xl bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Eliminar</button>
+                    <button id="btnEditarPerfilTecnico" type="button" class="hidden rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Editar</button>
+                    <button id="modalPerfilCloseBtn" type="button" class="rounded-xl border border-slate-200 text-slate-700 px-5 py-2.5 font-semibold hover:bg-slate-50 transition text-sm">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Cambiar Contraseña -->
+    <div id="modalChangePassword" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden transform transition-all duration-300 scale-95 opacity-0" id="modalChangePasswordContent">
+            <div class="p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-2xl font-bold text-slate-900">Cambiar Contraseña</h3>
+                    <button id="modalChangePasswordClose" class="text-slate-400 hover:text-slate-600 text-2xl font-bold focus:outline-none">&times;</button>
+                </div>
+                <form id="formChangePassword" class="space-y-4">
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Contraseña Actual</label>
+                        <input id="pwdCurrent" type="password" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="••••••••" />
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Nueva Contraseña</label>
+                        <input id="pwdNew" type="password" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="Mínimo 6 caracteres" minlength="6" />
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Confirmar Nueva Contraseña</label>
+                        <input id="pwdConfirm" type="password" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="Repite la nueva contraseña" minlength="6" />
+                    </div>
+                    <div id="modalChangePasswordError" class="text-sm text-red-600 hidden bg-red-50 p-3 rounded-xl border border-red-100"></div>
+                    <div id="modalChangePasswordSuccess" class="text-sm text-green-600 hidden bg-green-50 p-3 rounded-xl border border-green-100"></div>
+                    <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
+                        <button id="modalChangePasswordCancel" type="button" class="rounded-xl border border-slate-200 text-slate-700 px-5 py-2.5 font-semibold hover:bg-slate-50 transition text-sm">Cancelar</button>
+                        <button id="modalChangePasswordSubmit" type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Actualizar Contraseña</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+        let chartTecnicosInstance = null;
+        let chartTiposInstance = null;
+        let chartPerfilAnualInstance = null;
+        let perfilUsuarioActivo = null;
+        let isEditingPerfilTecnico = false;
+        let isEditingCurso = false;
+
+        // Elements
+        const loginView = document.getElementById('loginView');
+        const dashboardView = document.getElementById('dashboardView');
+        const loginError = document.getElementById('loginError');
+        const userRoleLabel = document.getElementById('userRoleLabel');
+        const logoutButton = document.getElementById('logoutButton');
+        const refreshButton = document.getElementById('refreshButton');
+        
+        const kpiTecnicos = document.getElementById('kpi-tecnicos');
+        const kpiCursos = document.getElementById('kpi-cursos');
+        const kpiCapacitaciones = document.getElementById('kpi-capacitaciones');
+        const kpiPromedio = document.getElementById('kpi-promedio');
+
+        const excelFileInput = document.getElementById('excelFile');
+        const importButton = document.getElementById('importButton');
+        const importMessage = document.getElementById('importMessage');
+
+        const registrarCursoCard = document.getElementById('registrarCursoCard');
+        const btnOpenRegistrarCurso = document.getElementById('btnOpenRegistrarCurso');
+
+        const tablaHistorial = document.getElementById('tabla-historial');
+        const tablaTecnicos = document.getElementById('tabla-tecnicos');
+        const tablaCursos = document.getElementById('tabla-cursos');
+
+        const btnAgregarTecnico = document.getElementById('btnAgregarTecnico');
+        const formTecnico = document.getElementById('formTecnico');
+        const modalTecnico = document.getElementById('modalTecnico');
+        const modalTecnicoContent = document.getElementById('modalTecnicoContent');
+        const modalTecnicoError = document.getElementById('modalTecnicoError');
+
+        const btnAgregarCurso = document.getElementById('btnAgregarCurso');
+        const formCurso = document.getElementById('formCurso');
+        const modalCurso = document.getElementById('modalCurso');
+        const modalCursoContent = document.getElementById('modalCursoContent');
+        const modalCursoError = document.getElementById('modalCursoError');
+
+        const modalRegistrarCurso = document.getElementById('modalRegistrarCurso');
+        const modalRegistrarCursoContent = document.getElementById('modalRegistrarCursoContent');
+        const modalRegistrarCursoError = document.getElementById('modalRegistrarCursoError');
+        const formRegistrarCurso = document.getElementById('formRegistrarCurso');
+        const seccionDetallesCurso = document.getElementById('seccionDetallesCurso');
+        const regNombreCurso = document.getElementById('regNombreCurso');
+
+        const modalPerfil = document.getElementById('modalPerfilTecnico');
+        const modalPerfilContent = document.getElementById('modalPerfilContent');
+        const perfilFotoInput = document.getElementById('perfilFotoInput');
+
+        const modalChangePassword = document.getElementById('modalChangePassword');
+        const modalChangePasswordContent = document.getElementById('modalChangePasswordContent');
+        const modalChangePasswordError = document.getElementById('modalChangePasswordError');
+        const modalChangePasswordSuccess = document.getElementById('modalChangePasswordSuccess');
+        const formChangePassword = document.getElementById('formChangePassword');
+
+        // Helpers
+        async function apiRequest(path, options = {}) {
+            const opts = {
+                headers: { 'Content-Type': 'application/json', ...options.headers },
+                credentials: 'include',
+                ...options
+            };
+            if (opts.body && typeof opts.body === 'object' && !(opts.body instanceof FormData)) {
+                opts.body = JSON.stringify(opts.body);
+            }
+            const response = await fetch(`${API_URL}${path}`, opts);
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                throw new Error(result.error || response.statusText);
+            }
+            return result;
+        }
+
+        async function apiFileRequest(path, formData) {
+            const response = await fetch(`${API_URL}${path}`, {
+                method: 'POST',
+                body: formData,
+                credentials: 'include'
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                throw new Error(result.error || response.statusText);
+            }
+            return result;
+        }
+
+        function renderAvatar(fotoUrl, username, nombreCompleto, classes = 'w-10 h-10') {
+            if (fotoUrl) {
+                return `<img src="${fotoUrl}" class="${classes} rounded-full object-cover border border-slate-200" alt="${username}">`;
+            }
+            const name = nombreCompleto || username || '?';
+            const initial = name.trim().charAt(0).toUpperCase();
+            return `<div class="${classes} rounded-full bg-gradient-to-tr from-blue-500 to-indigo-600 text-white font-bold flex items-center justify-center uppercase shadow-inner">${initial}</div>`;
+        }
+
+        // Authentication & Session
+        let currentUser = null;
+
+        async function checkSession() {
+            try {
+                const user = await apiRequest('/me');
+                showDashboard(user);
+            } catch (error) {
+                showLogin();
+            }
+        }
+
+        function showLogin(errorMessage = '') {
+            currentUser = null;
+            loginView.classList.remove('hidden');
+            dashboardView.classList.add('hidden');
+            if (errorMessage) {
+                loginError.innerText = errorMessage;
+                loginError.classList.remove('hidden');
+            } else {
+                loginError.classList.add('hidden');
+            }
+        }
+
+        function showDashboard(user) {
+            currentUser = user;
+            loginView.classList.add('hidden');
+            dashboardView.classList.remove('hidden');
+            userRoleLabel.innerText = `Usuario: ${user.username} · Rol: ${user.role}`;
+
+            // RBAC controls visibility
+            if (user.role === 'admin') {
+                btnAgregarTecnico.classList.remove('hidden');
+            } else {
+                btnAgregarTecnico.classList.add('hidden');
+            }
+
+            const importCursosCard = document.getElementById('importCursosCard');
+            if (user.role === 'admin') {
+                importCursosCard.classList.remove('hidden');
+                btnAgregarCurso.classList.remove('hidden');
+                document.getElementById('cursosExcelFile').parentElement.classList.remove('hidden');
+            } else if (user.role === 'tecnico') {
+                importCursosCard.classList.remove('hidden');
+                btnAgregarCurso.classList.remove('hidden');
+                document.getElementById('cursosExcelFile').parentElement.classList.add('hidden');
+            } else {
+                importCursosCard.classList.add('hidden');
+                btnAgregarCurso.classList.add('hidden');
+                document.getElementById('cursosExcelFile').parentElement.classList.add('hidden');
+            }
+
+            document.getElementById('importExcelCard').classList.remove('hidden');
+            if (user.role === 'admin' || user.role === 'tecnico') {
+                registrarCursoCard.classList.remove('hidden');
+                document.getElementById('excelFile').classList.remove('hidden');
+                document.getElementById('importButton').classList.remove('hidden');
+            } else {
+                registrarCursoCard.classList.add('hidden');
+                document.getElementById('excelFile').classList.add('hidden');
+                document.getElementById('importButton').classList.add('hidden');
+            }
+
+            switchTab('general');
+        }
+
+        async function handleLogin() {
+            const userVal = document.getElementById('username').value.trim();
+            const passVal = document.getElementById('password').value.trim();
+            if (!userVal || !passVal) {
+                showLogin('Debe ingresar usuario y contraseña.');
+                return;
+            }
+            try {
+                const user = await apiRequest('/login', {
+                    method: 'POST',
+                    body: { username: userVal, password: passVal }
+                });
+                showDashboard(user);
+            } catch (error) {
+                showLogin(error.message || 'Error de conexión');
+            }
+        }
+
+        async function handleLogout() {
+            try {
+                await apiRequest('/logout', { method: 'POST' });
+            } catch (e) {}
+            showLogin();
+        }
+
+        // Tabs switcher
+        const tabs = {
+            general: {
+                link: document.getElementById('tabLinkGeneral'),
+                content: document.getElementById('tabContentGeneral'),
+                title: 'Control de Capacitaciones',
+                subTitle: 'Monitoreo global y rendimiento por técnico'
+            },
+            tecnicos: {
+                link: document.getElementById('tabLinkTecnicos'),
+                content: document.getElementById('tabContentTecnicos'),
+                title: 'Catálogo de Técnicos',
+                subTitle: 'Listado oficial de personal técnico calificado'
+            },
+            cursos: {
+                link: document.getElementById('tabLinkCursos'),
+                content: document.getElementById('tabContentCursos'),
+                title: 'Catálogo de Cursos',
+                subTitle: 'Importa cursos desde Excel o agrégalos manualmente'
+            }
+        };
+
+        function switchTab(tabName) {
+            Object.keys(tabs).forEach(tKey => {
+                const tab = tabs[tKey];
+                if (tKey === tabName) {
+                    tab.link.classList.add('bg-slate-700', 'font-medium');
+                    tab.link.classList.remove('hover:bg-slate-700');
+                    tab.content.classList.remove('hidden');
+                } else {
+                    tab.link.classList.remove('bg-slate-700', 'font-medium');
+                    tab.link.classList.add('hover:bg-slate-700');
+                    tab.content.classList.add('hidden');
+                }
+            });
+
+            let title = tabs[tabName].title;
+            let subTitle = tabs[tabName].subTitle;
+
+            if (tabName === 'cursos' && currentUser && currentUser.role === 'tecnico') {
+                title = 'Mis Cursos';
+                subTitle = 'Listado de tus cursos completados o en curso';
+            }
+
+            document.getElementById('mainTitle').innerText = title;
+            document.getElementById('mainSubTitle').innerText = subTitle;
+
+            if (tabName === 'general') {
+                cargarDashboard();
+            } else if (tabName === 'tecnicos') {
+                cargarTecnicos();
+            } else if (tabName === 'cursos') {
+                cargarCursos();
+            }
+        }
+
+        // General tab data loader
+        async function cargarDashboard() {
+            try {
+                // KPIs
+                const kpis = await apiRequest('/kpis');
+                kpiTecnicos.innerText = kpis.total_tecnicos || 0;
+                kpiCursos.innerText = kpis.total_cursos || 0;
+                kpiCapacitaciones.innerText = kpis.total_capacitaciones || 0;
+                kpiPromedio.innerText = (kpis.promedio_global ? Number(kpis.promedio_global).toFixed(1) : 0) + '%';
+
+                // Chart: Cursos por Técnico
+                const gTecnicos = await apiRequest('/grafico-tecnicos');
+                renderChartTecnicos(gTecnicos);
+
+                // Chart: Cursos Completados por Año
+                const gAnos = await apiRequest('/grafico-anos');
+                renderChartAnos(gAnos);
+
+                // History table
+                const history = await apiRequest('/historial');
+                tablaHistorial.innerHTML = '';
+                history.forEach(row => {
+                    const statusClass = row.estado && row.estado.toUpperCase() === 'COMPLETADO' 
+                        ? 'bg-green-100 text-green-800' 
+                        : 'bg-blue-100 text-blue-800';
+                    const score = row.puntaje !== null ? `${row.puntaje}%` : '-';
+                    const duration = row.tiempo_total || '-';
+                    const dateStr = row.fecha_finalizacion ? new Date(row.fecha_finalizacion).toLocaleDateString('es-ES') : '-';
+                    
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-gray-50 border-b border-slate-100 transition-colors';
+                    tr.innerHTML = `
+                        <td class="p-4 font-semibold text-slate-800">@${row.usuario}</td>
+                        <td class="p-4">${row.nombre_curso}</td>
+                        <td class="p-4 text-slate-500">${row.tipo || '-'}</td>
+                        <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${statusClass}">${row.estado}</span></td>
+                        <td class="p-4 font-semibold">${score}</td>
+                        <td class="p-4 text-slate-500">${duration}</td>
+                        <td class="p-4 text-slate-500">${dateStr}</td>
+                    `;
+                    tablaHistorial.appendChild(tr);
+                });
+            } catch (error) {
+                console.error('Error al cargar panel general:', error);
+            }
+        }
+
+        // Charts
+        function renderChartTecnicos(data) {
+            if (chartTecnicosInstance) {
+                chartTecnicosInstance.destroy();
+            }
+            const ctx = document.getElementById('chartTecnicos').getContext('2d');
+            chartTecnicosInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.map(d => d.usuario),
+                    datasets: [{
+                        label: 'Cursos Completados',
+                        data: data.map(d => d.cursos_completados),
+                        backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                        borderColor: 'rgb(59, 130, 246)',
+                        borderWidth: 1,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                    }
+                }
+            });
+        }
+
+        function renderChartAnos(data) {
+            console.log('renderChartAnos data received:', data);
+            if (chartTiposInstance) {
+                chartTiposInstance.destroy();
+            }
+            const ctx = document.getElementById('chartTipos').getContext('2d');
+            const palette = [
+                'rgba(59,130,246,0.82)','rgba(16,185,129,0.82)','rgba(245,158,11,0.82)',
+                'rgba(139,92,246,0.82)','rgba(236,72,153,0.82)','rgba(20,184,166,0.82)',
+                'rgba(251,146,60,0.82)','rgba(99,102,241,0.82)','rgba(34,197,94,0.82)',
+                'rgba(239,68,68,0.82)','rgba(234,179,8,0.82)','rgba(168,85,247,0.82)',
+                'rgba(14,165,233,0.82)','rgba(244,63,94,0.82)','rgba(6,182,212,0.82)',
+                'rgba(132,204,22,0.82)','rgba(249,115,22,0.82)','rgba(79,70,229,0.82)',
+                'rgba(52,211,153,0.82)','rgba(248,113,113,0.82)','rgba(167,243,208,0.82)',
+                'rgba(196,181,253,0.82)','rgba(253,186,116,0.82)','rgba(147,197,253,0.82)',
+                'rgba(110,231,183,0.82)','rgba(253,164,175,0.82)'
+            ];
+            chartTiposInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: data.map(d => String(d.anio || 'Sin Año')),
+                    datasets: [{
+                        data: data.map(d => d.total),
+                        backgroundColor: data.map((_, i) => palette[i % palette.length]),
+                        borderWidth: 2,
+                        borderColor: '#fff',
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                boxWidth: 12,
+                                padding: 10,
+                                font: { size: 11 }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.label}: ${ctx.parsed} cursos`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Technicians list loader
+        async function cargarTecnicos() {
+            try {
+                const techs = await apiRequest('/tecnicos');
+                const gridTecnicos = document.getElementById('grid-tecnicos');
+                gridTecnicos.innerHTML = '';
+                techs.forEach(tech => {
+                    const statusClass = tech.estado === 'Activo' 
+                        ? 'bg-green-100 text-green-700' 
+                        : 'bg-gray-100 text-gray-700';
+                    
+                    const card = document.createElement('div');
+                    card.className = 'bg-white p-6 rounded-2xl shadow-sm border border-slate-100 cursor-pointer hover:shadow-md hover:border-slate-200 transition-all flex flex-col sm:flex-row items-center sm:items-start gap-6';
+                    card.onclick = () => verPerfilTecnico(tech.usuario);
+                    
+                    const avatarHtml = renderAvatar(tech.foto_url, tech.usuario, tech.nombre_completo, 'w-20 h-20 text-2xl mx-auto');
+                    
+                    card.innerHTML = `
+                        <!-- Left Side: Photo & Status -->
+                        <div class="bg-slate-50/70 p-4 rounded-2xl flex flex-col items-center justify-center shrink-0 w-full sm:w-36 border border-slate-100">
+                            ${avatarHtml}
+                            <span class="text-blue-600 font-bold text-sm mt-4 truncate w-full text-center">@${tech.usuario}</span>
+                            <span class="mt-2 px-3 py-1 rounded-full text-xs font-semibold ${statusClass}">${tech.estado}</span>
+                        </div>
+                        
+                        <!-- Right Side: Details -->
+                        <div class="flex-1 py-2 space-y-4 w-full overflow-hidden text-center sm:text-left">
+                            <div>
+                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Nombre Completo</span>
+                                <p class="text-lg font-bold text-slate-800 truncate">${tech.nombre_completo}</p>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Especialidad / Área</span>
+                                <p class="text-sm text-slate-600 truncate">${tech.especialidad || '-'}</p>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Correo Electrónico</span>
+                                <p class="text-sm text-slate-600 truncate">${tech.email || '-'}</p>
+                            </div>
+                        </div>
+                    `;
+                    gridTecnicos.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Error cargando técnicos:', error);
+            }
+        }
+
+        // Courses list loader
+        async function cargarCursos() {
+            try {
+                const cursos = await apiRequest('/cursos');
+                tablaCursos.innerHTML = '';
+                const headersRow = document.getElementById('tabla-cursos-headers');
+                const isTecnico = currentUser && currentUser.role === 'tecnico';
+                const isAdmin = currentUser && currentUser.role === 'admin';
+
+                // Configurar headers dinámicamente
+                if (isTecnico) {
+                    headersRow.innerHTML = `
+                        <th class="p-4">Código</th>
+                        <th class="p-4">Nombre del Curso</th>
+                        <th class="p-4">Tipo / Modalidad</th>
+                        <th class="p-4">Estado</th>
+                        <th class="p-4">Puntaje</th>
+                        <th class="p-4">Duración</th>
+                        <th class="p-4">Fecha de finalización</th>
+                        <th class="p-4 text-center w-28">Acciones</th>
+                    `;
+                } else {
+                    const accionesHeader = isAdmin ? `<th class="p-4 text-center w-28">Acciones</th>` : '';
+                    headersRow.innerHTML = `
+                        <th class="p-4">Código</th>
+                        <th class="p-4">Nombre del Curso</th>
+                        <th class="p-4">Tipo / Modalidad</th>
+                        ${accionesHeader}
+                    `;
+                }
+
+                cursos.forEach(cur => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-gray-50 border-b border-slate-100 transition-colors';
+                    
+                    let cells = '';
+                    if (isTecnico) {
+                        const statusClass = cur.estado && cur.estado.toUpperCase() === 'COMPLETADO' 
+                            ? 'bg-green-100 text-green-800' 
+                            : 'bg-blue-100 text-blue-800';
+                        const score = cur.puntaje !== null ? `${cur.puntaje}%` : '-';
+                        const duration = cur.tiempo_total || '-';
+                        const dateStr = cur.fecha_finalizacion ? new Date(cur.fecha_finalizacion).toLocaleDateString('es-ES') : '-';
+                        
+                        cells = `
+                            <td class="p-4 font-semibold text-slate-800">${cur.codigo_curso}</td>
+                            <td class="p-4">${cur.nombre_curso}</td>
+                            <td class="p-4 text-slate-500">${cur.tipo || '-'}</td>
+                            <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${statusClass}">${cur.estado}</span></td>
+                            <td class="p-4 font-semibold">${score}</td>
+                            <td class="p-4 text-slate-500">${duration}</td>
+                            <td class="p-4 text-slate-500">${dateStr}</td>
+                            <td class="p-4 text-center flex justify-center gap-2">
+                                <button type="button" class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 text-xs font-semibold transition" onclick="event.stopPropagation(); window.abrirEditarCursoModal(${JSON.stringify(cur).replace(/"/g, '&quot;')})">Editar</button>
+                                <button type="button" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-xs font-semibold transition" onclick="event.stopPropagation(); window.eliminarCurso('${cur.codigo_curso}')">Eliminar</button>
+                            </td>
+                        `;
+                    } else {
+                        const accionesCell = isAdmin ? `
+                            <td class="p-4 text-center flex justify-center gap-2">
+                                <button type="button" class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 text-xs font-semibold transition" onclick="event.stopPropagation(); window.abrirEditarCursoModal(${JSON.stringify(cur).replace(/"/g, '&quot;')})">Editar</button>
+                                <button type="button" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-xs font-semibold transition" onclick="event.stopPropagation(); window.eliminarCurso('${cur.codigo_curso}')">Eliminar</button>
+                            </td>
+                        ` : '';
+                        cells = `
+                            <td class="p-4 font-semibold text-slate-800">${cur.codigo_curso}</td>
+                            <td class="p-4">${cur.nombre_curso}</td>
+                            <td class="p-4 text-slate-500">${cur.tipo || '-'}</td>
+                            ${accionesCell}
+                        `;
+                    }
+                    
+                    tr.innerHTML = cells;
+                    tablaCursos.appendChild(tr);
+                });
+            } catch (error) {
+                console.error('Error cargando cursos:', error);
+            }
+        }
+
+        window.abrirEditarCursoModal = function(cur) {
+            isEditingCurso = true;
+            document.getElementById('modalCurso').querySelector('h3').innerText = 'Editar Curso';
+            document.getElementById('curCodigo').value = cur.codigo_curso;
+            document.getElementById('curCodigo').readOnly = true;
+            document.getElementById('curCodigo').classList.add('bg-slate-100', 'text-slate-500');
+            document.getElementById('curNombre').value = cur.nombre_curso;
+            document.getElementById('curTipo').value = cur.tipo || '';
+            
+            // Configurar sección técnica adicional
+            if (currentUser && currentUser.role === 'tecnico') {
+                document.getElementById('seccionAdicionalTecnico').classList.remove('hidden');
+                document.getElementById('curPuntaje').value = cur.puntaje !== null ? cur.puntaje : '';
+                document.getElementById('curPuntaje').required = true;
+                document.getElementById('curTiempo').value = cur.tiempo_total || '';
+                document.getElementById('curTiempo').required = true;
+                
+                if (cur.fecha_finalizacion) {
+                    const d = new Date(cur.fecha_finalizacion);
+                    const year = d.getFullYear();
+                    const month = String(d.getMonth() + 1).padStart(2, '0');
+                    const day = String(d.getDate()).padStart(2, '0');
+                    document.getElementById('curFecha').value = `${year}-${month}-${day}`;
+                } else {
+                    document.getElementById('curFecha').value = '';
+                }
+                document.getElementById('curFecha').required = true;
+            } else {
+                document.getElementById('seccionAdicionalTecnico').classList.add('hidden');
+                document.getElementById('curPuntaje').required = false;
+                document.getElementById('curTiempo').required = false;
+                document.getElementById('curFecha').required = false;
+            }
+            
+            modalCursoError.classList.add('hidden');
+            modalCurso.classList.remove('hidden');
+            setTimeout(() => {
+                modalCursoContent.classList.remove('scale-95', 'opacity-0');
+                modalCursoContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        };
+        
+        window.eliminarCurso = async function(codigo_curso) {
+            const confirmMsg = currentUser && currentUser.role === 'tecnico'
+                ? `¿Está seguro de que desea eliminar el curso ${codigo_curso} de tu historial de capacitaciones?`
+                : `¿Está seguro de que desea eliminar el curso ${codigo_curso}? Se eliminará permanentemente de todo el catálogo y de todo el historial de capacitaciones de todos los técnicos.`;
+                
+            const confirmDel = confirm(confirmMsg);
+            if (!confirmDel) return;
+            
+            try {
+                await apiRequest(`/cursos/${codigo_curso}`, {
+                    method: 'DELETE'
+                });
+                await cargarCursos();
+                await cargarDashboard();
+            } catch (error) {
+                alert(error.message || 'Error al eliminar el curso');
+            }
+        };
+
+        // Add Technician Modal
+        function openModal() {
+            formTecnico.reset();
+            modalTecnicoError.classList.add('hidden');
+            modalTecnico.classList.remove('hidden');
+            setTimeout(() => {
+                modalTecnicoContent.classList.remove('scale-95', 'opacity-0');
+                modalTecnicoContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            modalTecnicoContent.classList.remove('scale-100', 'opacity-100');
+            modalTecnicoContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modalTecnico.classList.add('hidden');
+            }, 300);
+        }
+
+        async function handleAddTecnico(e) {
+            e.preventDefault();
+            const usuario = document.getElementById('tecUsuario').value.trim();
+            const nombre_completo = document.getElementById('tecNombre').value.trim();
+            const email = document.getElementById('tecEmail').value.trim();
+            const especialidad = document.getElementById('tecEspecialidad').value.trim();
+            const estado = document.getElementById('tecEstado').value;
+            const fotoFile = document.getElementById('tecFoto').files[0];
+
+            try {
+                await apiRequest('/tecnicos', {
+                    method: 'POST',
+                    body: { usuario, nombre_completo, email, especialidad, estado }
+                });
+
+                if (fotoFile) {
+                    const fd = new FormData();
+                    fd.append('foto', fotoFile);
+                    await apiFileRequest(`/tecnicos/${usuario}/foto`, fd);
+                }
+
+                closeModal();
+                await cargarTecnicos();
+            } catch (error) {
+                modalTecnicoError.innerText = error.message || 'Error guardando técnico';
+                modalTecnicoError.classList.remove('hidden');
+            }
+        }
+
+        // Add Course Modal
+        function openModalCurso() {
+            isEditingCurso = false;
+            document.getElementById('modalCurso').querySelector('h3').innerText = 'Agregar Nuevo Curso';
+            document.getElementById('curCodigo').readOnly = false;
+            document.getElementById('curCodigo').classList.remove('bg-slate-100', 'text-slate-500');
+            formCurso.reset();
+            modalCursoError.classList.add('hidden');
+            
+            // Mostrar sección adicional si es técnico
+            if (currentUser && currentUser.role === 'tecnico') {
+                document.getElementById('seccionAdicionalTecnico').classList.remove('hidden');
+                document.getElementById('curPuntaje').required = true;
+                document.getElementById('curTiempo').required = true;
+                document.getElementById('curFecha').required = true;
+            } else {
+                document.getElementById('seccionAdicionalTecnico').classList.add('hidden');
+                document.getElementById('curPuntaje').required = false;
+                document.getElementById('curTiempo').required = false;
+                document.getElementById('curFecha').required = false;
+            }
+            
+            modalCurso.classList.remove('hidden');
+            setTimeout(() => {
+                modalCursoContent.classList.remove('scale-95', 'opacity-0');
+                modalCursoContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeModalCurso() {
+            modalCursoContent.classList.remove('scale-100', 'opacity-100');
+            modalCursoContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modalCurso.classList.add('hidden');
+            }, 300);
+        }
+
+        async function handleAddCurso(e) {
+            e.preventDefault();
+            const codigo_curso = document.getElementById('curCodigo').value.trim();
+            const nombre_curso = document.getElementById('curNombre').value.trim();
+            const tipo = document.getElementById('curTipo').value;
+
+            const bodyPayload = {
+                codigo_curso,
+                nombre_curso,
+                tipo
+            };
+
+            if (currentUser && currentUser.role === 'tecnico') {
+                bodyPayload.estado = document.getElementById('curEstado').value;
+                bodyPayload.puntaje = document.getElementById('curPuntaje').value;
+                bodyPayload.tiempo_total = document.getElementById('curTiempo').value.trim();
+                bodyPayload.fecha_finalizacion = document.getElementById('curFecha').value;
+            }
+
+            try {
+                if (isEditingCurso) {
+                    await apiRequest(`/cursos/${codigo_curso}`, {
+                        method: 'PUT',
+                        body: bodyPayload
+                    });
+                } else {
+                    await apiRequest('/cursos', {
+                        method: 'POST',
+                        body: bodyPayload
+                    });
+                }
+                closeModalCurso();
+                await cargarCursos();
+                await cargarDashboard();
+            } catch (error) {
+                modalCursoError.innerText = error.message || 'Error guardando curso';
+                modalCursoError.classList.remove('hidden');
+            }
+        }
+
+        // Import Excel files handlers
+        async function handleImportExcel() {
+            const file = excelFileInput.files[0];
+            if (!file) {
+                importMessage.innerText = 'Seleccione un archivo primero';
+                importMessage.className = 'mt-4 text-sm text-amber-600';
+                return;
+            }
+            const fd = new FormData();
+            fd.append('file', file);
+            importMessage.innerText = 'Importando archivo...';
+            importMessage.className = 'mt-4 text-sm text-slate-500';
+            try {
+                const res = await apiFileRequest('/import-excel', fd);
+                importMessage.innerText = `Importación completa: ${res.imported} registros cargados.`;
+                importMessage.className = 'mt-4 text-sm text-green-600 font-bold';
+                excelFileInput.value = '';
+                await cargarDashboard();
+            } catch (error) {
+                importMessage.innerText = error.message || 'Error al importar Excel';
+                importMessage.className = 'mt-4 text-sm text-red-600';
+            }
+        }
+
+        async function handleImportCursos() {
+            const file = document.getElementById('cursosExcelFile').files[0];
+            if (!file) {
+                document.getElementById('importCursosMessage').innerText = 'Seleccione un archivo primero';
+                document.getElementById('importCursosMessage').className = 'mt-4 text-sm text-amber-600';
+                return;
+            }
+            const fd = new FormData();
+            fd.append('file', file);
+            document.getElementById('importCursosMessage').innerText = 'Importando archivo...';
+            document.getElementById('importCursosMessage').className = 'mt-4 text-sm text-slate-500';
+            try {
+                const res = await apiFileRequest('/import-cursos', fd);
+                document.getElementById('importCursosMessage').innerText = `Importación completa: ${res.imported} cursos cargados/actualizados.`;
+                document.getElementById('importCursosMessage').className = 'mt-4 text-sm text-green-600 font-bold';
+                document.getElementById('cursosExcelFile').value = '';
+                await cargarCursos();
+            } catch (error) {
+                document.getElementById('importCursosMessage').innerText = error.message || 'Error al importar cursos';
+                document.getElementById('importCursosMessage').className = 'mt-4 text-sm text-red-600';
+            }
+        }
+
+        async function handleExportExcel() {
+            try {
+                const response = await fetch(`${API_URL}/export-excel`, {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+                if (!response.ok) throw new Error('Error al exportar');
+                
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Historial_Capacitaciones_${new Date().toISOString().slice(0,10)}.xlsx`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                window.URL.revokeObjectURL(url);
+            } catch (error) {
+                alert(error.message || 'Error al exportar Excel');
+            }
+        }
+
+        // Technician view course assignments
+        function openModalRegistrarCurso() {
+            modalRegistrarCurso.classList.remove('hidden');
+            setTimeout(() => {
+                modalRegistrarCursoContent.classList.remove('scale-95', 'opacity-0');
+                modalRegistrarCursoContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+            modalRegistrarCursoError.classList.add('hidden');
+            seccionDetallesCurso.classList.add('hidden');
+            regNombreCurso.removeAttribute('required');
+            formRegistrarCurso.reset();
+        }
+
+        function closeModalRegistrarCurso() {
+            modalRegistrarCursoContent.classList.remove('scale-100', 'opacity-100');
+            modalRegistrarCursoContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modalRegistrarCurso.classList.add('hidden');
+            }, 300);
+        }
+
+        async function handleRegistrarCursoSubmit(e) {
+            e.preventDefault();
+            const codigo_curso = document.getElementById('regCodigo').value.trim();
+            const estado = document.getElementById('regEstado').value;
+            const puntaje = document.getElementById('regPuntaje').value;
+            const tiempo_total = document.getElementById('regTiempo').value.trim();
+            const fecha_finalizacion = document.getElementById('regFecha').value;
+
+            const payload = {
+                codigo_curso,
+                estado,
+                puntaje,
+                tiempo_total,
+                fecha_finalizacion
+            };
+
+            if (!seccionDetallesCurso.classList.contains('hidden')) {
+                payload.nombre_curso = regNombreCurso.value.trim();
+                payload.tipo = document.getElementById('regTipoCurso').value.trim();
+                payload.modelo_asunto = document.getElementById('regModeloCurso').value.trim();
+                payload.creditos_ceu = document.getElementById('regCreditosCurso').value.trim();
+
+                if (!payload.nombre_curso) {
+                    modalRegistrarCursoError.innerText = 'El nombre del curso es requerido.';
+                    modalRegistrarCursoError.classList.remove('hidden');
+                    return;
+                }
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/mis-capacitaciones`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.status === 202) {
+                    seccionDetallesCurso.classList.remove('hidden');
+                    regNombreCurso.setAttribute('required', 'true');
+                    modalRegistrarCursoError.classList.add('hidden');
+                    return;
+                }
+
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.error || response.statusText);
+                }
+
+                closeModalRegistrarCurso();
+                await cargarDashboard();
+            } catch (error) {
+                modalRegistrarCursoError.innerText = error.message || 'Error al registrar el curso.';
+                modalRegistrarCursoError.classList.remove('hidden');
+            }
+        }
+
+        // Change Password Modal
+        function openModalChangePassword() {
+            formChangePassword.reset();
+            modalChangePasswordError.classList.add('hidden');
+            modalChangePasswordSuccess.classList.add('hidden');
+            modalChangePassword.classList.remove('hidden');
+            setTimeout(() => {
+                modalChangePasswordContent.classList.remove('scale-95', 'opacity-0');
+                modalChangePasswordContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeModalChangePassword() {
+            modalChangePasswordContent.classList.remove('scale-100', 'opacity-100');
+            modalChangePasswordContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modalChangePassword.classList.add('hidden');
+            }, 300);
+        }
+
+        async function handleChangePasswordSubmit(e) {
+            e.preventDefault();
+            const currentPassword = document.getElementById('pwdCurrent').value;
+            const newPassword = document.getElementById('pwdNew').value;
+            const confirmPassword = document.getElementById('pwdConfirm').value;
+
+            modalChangePasswordError.classList.add('hidden');
+            modalChangePasswordSuccess.classList.add('hidden');
+
+            if (newPassword !== confirmPassword) {
+                modalChangePasswordError.innerText = 'Las contraseñas nuevas no coinciden.';
+                modalChangePasswordError.classList.remove('hidden');
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                modalChangePasswordError.innerText = 'La nueva contraseña debe tener al menos 6 caracteres.';
+                modalChangePasswordError.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const res = await apiRequest('/change-password', {
+                    method: 'POST',
+                    body: { currentPassword, newPassword }
+                });
+                modalChangePasswordSuccess.innerText = res.message || 'Contraseña cambiada con éxito.';
+                modalChangePasswordSuccess.classList.remove('hidden');
+                setTimeout(() => {
+                    closeModalChangePassword();
+                }, 1500);
+            } catch (error) {
+                modalChangePasswordError.innerText = error.message || 'Error al cambiar la contraseña.';
+                modalChangePasswordError.classList.remove('hidden');
+            }
+        }
+
+        // Technician Profile Modal
+        async function verPerfilTecnico(usuario) {
+            perfilUsuarioActivo = usuario;
+            modalPerfil.classList.remove('hidden');
+            setTimeout(() => {
+                modalPerfilContent.classList.remove('scale-95', 'opacity-0');
+                modalPerfilContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+
+            // Reset edit state
+            isEditingPerfilTecnico = false;
+            const btnEditar = document.getElementById('btnEditarPerfilTecnico');
+            const btnEliminar = document.getElementById('btnEliminarPerfilTecnico');
+            const btnClose = document.getElementById('modalPerfilCloseBtn');
+            if (btnEditar) {
+                btnEditar.innerText = 'Editar';
+                btnEditar.className = 'hidden rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm';
+            }
+            if (btnEliminar) {
+                btnEliminar.className = 'hidden rounded-xl bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm';
+            }
+            if (btnClose) {
+                btnClose.innerText = 'Cerrar';
+            }
+
+            // Hide edit inputs & show static texts
+            document.getElementById('perfilNombre').classList.remove('hidden');
+            document.getElementById('perfilEspecialidad').classList.remove('hidden');
+            document.getElementById('perfilEmail').classList.remove('hidden');
+            document.getElementById('perfilEstado').classList.remove('hidden');
+            document.getElementById('editPerfilNombre').classList.add('hidden');
+            document.getElementById('editPerfilEspecialidad').classList.add('hidden');
+            document.getElementById('editPerfilEmail').classList.add('hidden');
+            document.getElementById('perfilGroupEstado').classList.add('hidden');
+
+            if (currentUser && currentUser.role === 'admin') {
+                if (btnEditar) btnEditar.classList.remove('hidden');
+                if (btnEliminar) btnEliminar.classList.remove('hidden');
+            }
+
+            // Reset values
+            document.getElementById('perfilNombre').innerText = 'Cargando...';
+            document.getElementById('perfilUsuario').innerText = `@${usuario}`;
+            document.getElementById('perfilEspecialidad').innerText = '-';
+            document.getElementById('perfilEmail').innerText = '-';
+            document.getElementById('perfilEstado').innerHTML = '';
+            document.getElementById('perfilAvatar').innerHTML = '';
+            document.getElementById('perfilKpiRegistrados').innerText = '0';
+            document.getElementById('perfilKpiCompletados').innerText = '0';
+            document.getElementById('perfilKpiAvance').innerText = '0%';
+            document.getElementById('perfilKpiPromedio').innerText = '0%';
+            document.getElementById('perfilTablaHistorial').innerHTML = `
+                <tr>
+                    <td colspan="4" class="p-4 text-center text-slate-400">Cargando historial...</td>
+                </tr>
+            `;
+
+            // Display overlay photo editor if current user is admin or the owner
+            const overlay = document.getElementById('perfilAvatarOverlay');
+            if (currentUser && (currentUser.role === 'admin' || currentUser.username === usuario)) {
+                overlay.classList.remove('pointer-events-none');
+                overlay.classList.remove('opacity-0');
+                overlay.classList.add('group-hover:opacity-100');
+            } else {
+                overlay.classList.add('pointer-events-none');
+                overlay.classList.add('opacity-0');
+                overlay.classList.remove('group-hover:opacity-100');
+            }
+
+            try {
+                const data = await apiRequest(`/tecnicos/${usuario}/perfil`);
+                const info = data.info;
+                const stats = data.stats;
+                const historial = data.historial;
+
+                document.getElementById('perfilNombre').innerText = info.nombre_completo || '-';
+                document.getElementById('perfilEspecialidad').innerText = info.especialidad || '-';
+                document.getElementById('perfilEmail').innerText = info.email || '-';
+
+                const statusBadge = info.estado === 'Activo' 
+                    ? '<span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Activo</span>' 
+                    : '<span class="px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">Inactivo</span>';
+                document.getElementById('perfilEstado').innerHTML = statusBadge;
+                document.getElementById('perfilAvatar').innerHTML = renderAvatar(info.foto_url, info.usuario, info.nombre_completo, 'w-24 h-24 text-2xl');
+
+                document.getElementById('perfilKpiRegistrados').innerText = stats.total_catalogo || 0;
+                document.getElementById('perfilKpiCompletados').innerText = stats.completados || 0;
+                document.getElementById('perfilKpiAvance').innerText = `${stats.avance || 0}%`;
+                document.getElementById('perfilKpiPromedio').innerText = `${stats.promedio || 0}%`;
+
+                // History table
+                const tbody = document.getElementById('perfilTablaHistorial');
+                if (!historial || !historial.length) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="p-4 text-center text-slate-400">No registra historial de capacitaciones.</td>
+                        </tr>
+                    `;
+                } else {
+                    tbody.innerHTML = '';
+                    historial.forEach(h => {
+                        const badge = h.estado && h.estado.toUpperCase() === 'COMPLETADO'
+                            ? '<span class="px-2 py-0.5 bg-green-100 text-green-700 text-xs font-bold rounded-full">Completado</span>'
+                            : '<span class="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs font-bold rounded-full">En Curso</span>';
+                        const score = h.puntaje !== null ? `${h.puntaje}%` : '-';
+                        const duration = h.tiempo_total || '-';
+                        const dateStr = h.fecha_finalizacion ? new Date(h.fecha_finalizacion).toLocaleDateString('es-ES') : '-';
+
+                        const tr = document.createElement('tr');
+                        tr.className = 'hover:bg-slate-50 transition-colors border-b border-slate-100';
+                        tr.innerHTML = `
+                            <td class="p-3 font-medium text-slate-800">${h.nombre_curso}</td>
+                            <td class="p-3 text-center">${badge}</td>
+                            <td class="p-3 text-center font-semibold text-slate-700">${score}</td>
+                            <td class="p-3 text-center text-slate-500">${duration}</td>
+                            <td class="p-3 text-center text-slate-400">${dateStr}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+
+                // Bar chart of completed courses by year
+                const completedCourses = (historial || []).filter(h => h.estado && h.estado.toUpperCase() === 'COMPLETADO' && h.fecha_finalizacion);
+                const yearsMap = {};
+                completedCourses.forEach(h => {
+                    const year = String(h.fecha_finalizacion).substring(0, 4);
+                    if (/^\d{4}$/.test(year)) {
+                        yearsMap[year] = (yearsMap[year] || 0) + 1;
+                    }
+                });
+
+                const chartLabels = Object.keys(yearsMap).sort();
+                const chartData = chartLabels.map(y => yearsMap[y]);
+
+                if (chartPerfilAnualInstance) {
+                    chartPerfilAnualInstance.destroy();
+                }
+
+                if (chartLabels.length > 0) {
+                    const pCtx = document.getElementById('chartPerfilAnual').getContext('2d');
+                    chartPerfilAnualInstance = new Chart(pCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: chartLabels,
+                            datasets: [{
+                                label: 'Cursos Completados',
+                                data: chartData,
+                                backgroundColor: 'rgba(99, 102, 241, 0.7)',
+                                borderColor: 'rgb(99, 102, 241)',
+                                borderWidth: 1,
+                                borderRadius: 6
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: { stepSize: 1 }
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    const pCtx = document.getElementById('chartPerfilAnual').getContext('2d');
+                    pCtx.clearRect(0, 0, 300, 300);
+                }
+            } catch (error) {
+                console.error('Error cargando perfil:', error);
+                document.getElementById('perfilNombre').innerText = 'Error al cargar perfil';
+            }
+        }
+
+        function cerrarPerfil() {
+            if (isEditingPerfilTecnico) {
+                // Cancel edit mode
+                isEditingPerfilTecnico = false;
+                
+                const btnEditar = document.getElementById('btnEditarPerfilTecnico');
+                const btnEliminar = document.getElementById('btnEliminarPerfilTecnico');
+                const btnClose = document.getElementById('modalPerfilCloseBtn');
+                
+                if (btnEditar) {
+                    btnEditar.innerText = 'Editar';
+                    btnEditar.className = 'rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm';
+                }
+                if (btnEliminar) {
+                    btnEliminar.classList.remove('hidden');
+                }
+                if (btnClose) {
+                    btnClose.innerText = 'Cerrar';
+                }
+                
+                document.getElementById('perfilNombre').classList.remove('hidden');
+                document.getElementById('perfilEspecialidad').classList.remove('hidden');
+                document.getElementById('perfilEmail').classList.remove('hidden');
+                document.getElementById('perfilEstado').classList.remove('hidden');
+                
+                document.getElementById('editPerfilNombre').classList.add('hidden');
+                document.getElementById('editPerfilEspecialidad').classList.add('hidden');
+                document.getElementById('editPerfilEmail').classList.add('hidden');
+                document.getElementById('perfilGroupEstado').classList.add('hidden');
+                return;
+            }
+
+            modalPerfilContent.classList.remove('scale-100', 'opacity-100');
+            modalPerfilContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modalPerfil.classList.add('hidden');
+            }, 300);
+
+            if (chartPerfilAnualInstance) {
+                chartPerfilAnualInstance.destroy();
+                chartPerfilAnualInstance = null;
+            }
+            perfilUsuarioActivo = null;
+        }
+
+        async function handleEditarPerfilTecnicoClick() {
+            const btnEditar = document.getElementById('btnEditarPerfilTecnico');
+            const btnEliminar = document.getElementById('btnEliminarPerfilTecnico');
+            const btnClose = document.getElementById('modalPerfilCloseBtn');
+            
+            const txtNombre = document.getElementById('perfilNombre');
+            const txtEspecialidad = document.getElementById('perfilEspecialidad');
+            const txtEmail = document.getElementById('perfilEmail');
+            const txtEstado = document.getElementById('perfilEstado');
+            
+            const inpNombre = document.getElementById('editPerfilNombre');
+            const inpEspecialidad = document.getElementById('editPerfilEspecialidad');
+            const inpEmail = document.getElementById('editPerfilEmail');
+            const inpEstado = document.getElementById('editPerfilEstado');
+            const groupEstado = document.getElementById('perfilGroupEstado');
+
+            if (!isEditingPerfilTecnico) {
+                // Switch to edit mode
+                isEditingPerfilTecnico = true;
+                btnEditar.innerText = 'Guardar';
+                btnEditar.className = 'rounded-xl bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm';
+                btnEliminar.classList.add('hidden');
+                btnClose.innerText = 'Cancelar';
+                
+                // Show inputs and pre-fill them
+                inpNombre.value = txtNombre.innerText === '-' ? '' : txtNombre.innerText;
+                inpEspecialidad.value = txtEspecialidad.innerText === '-' ? '' : txtEspecialidad.innerText;
+                inpEmail.value = txtEmail.innerText === '-' ? '' : txtEmail.innerText;
+                
+                const currentStatus = txtEstado.innerText.includes('Activo') ? 'Activo' : 'Inactivo';
+                inpEstado.value = currentStatus;
+                
+                txtNombre.classList.add('hidden');
+                txtEspecialidad.classList.add('hidden');
+                txtEmail.classList.add('hidden');
+                txtEstado.classList.add('hidden');
+                
+                inpNombre.classList.remove('hidden');
+                inpEspecialidad.classList.remove('hidden');
+                inpEmail.classList.remove('hidden');
+                groupEstado.classList.remove('hidden');
+            } else {
+                // Save changes
+                const nombreVal = inpNombre.value.trim();
+                const especialidadVal = inpEspecialidad.value.trim();
+                const emailVal = inpEmail.value.trim();
+                const estadoVal = inpEstado.value;
+                
+                if (!nombreVal) {
+                    alert('El nombre completo es requerido.');
+                    return;
+                }
+                
+                try {
+                    await apiRequest(`/tecnicos/${perfilUsuarioActivo}`, {
+                        method: 'PUT',
+                        body: {
+                            nombre_completo: nombreVal,
+                            email: emailVal,
+                            especialidad: especialidadVal,
+                            estado: estadoVal
+                        }
+                    });
+                    
+                    isEditingPerfilTecnico = false;
+                    await verPerfilTecnico(perfilUsuarioActivo);
+                    await cargarTecnicos();
+                } catch (error) {
+                    alert(error.message || 'Error al actualizar el técnico');
+                }
+            }
+        }
+
+        async function handleEliminarPerfilTecnicoClick() {
+            if (!perfilUsuarioActivo) return;
+            const confirmDel = confirm(`¿Está seguro de que desea eliminar al técnico @${perfilUsuarioActivo} y todo su historial de capacitaciones? Esta acción no se puede deshacer.`);
+            if (!confirmDel) return;
+            
+            try {
+                await apiRequest(`/tecnicos/${perfilUsuarioActivo}`, {
+                    method: 'DELETE'
+                });
+                
+                isEditingPerfilTecnico = false;
+                
+                modalPerfilContent.classList.remove('scale-100', 'opacity-100');
+                modalPerfilContent.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => {
+                    modalPerfil.classList.add('hidden');
+                }, 300);
+                
+                if (chartPerfilAnualInstance) {
+                    chartPerfilAnualInstance.destroy();
+                    chartPerfilAnualInstance = null;
+                }
+                perfilUsuarioActivo = null;
+                
+                await cargarTecnicos();
+                await cargarDashboard();
+            } catch (error) {
+                alert(error.message || 'Error al eliminar el técnico');
+            }
+        }
+
+        async function handlePerfilFotoChange(e) {
+            const file = e.target.files[0];
+            if (!file || !perfilUsuarioActivo) return;
+
+            const formData = new FormData();
+            formData.append('foto', file);
+
+            try {
+                const res = await apiFileRequest(`/tecnicos/${perfilUsuarioActivo}/foto`, formData);
+                document.getElementById('perfilAvatar').innerHTML = renderAvatar(res.foto_url, perfilUsuarioActivo, document.getElementById('perfilNombre').innerText, 'w-24 h-24 text-2xl');
+                await cargarTecnicos();
+            } catch (error) {
+                alert(error.message || 'Error al subir la foto de perfil');
+            }
+        }
+
+        // Event listeners & initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('loginButton').addEventListener('click', handleLogin);
+            logoutButton.addEventListener('click', handleLogout);
+            document.getElementById('logoutButtonHeader').addEventListener('click', handleLogout);
+            refreshButton.addEventListener('click', cargarDashboard);
+            importButton.addEventListener('click', handleImportExcel);
+            document.getElementById('exportButton').addEventListener('click', handleExportExcel);
+
+            // Tab navigation
+            document.getElementById('tabLinkGeneral').addEventListener('click', (e) => { e.preventDefault(); switchTab('general'); });
+            document.getElementById('tabLinkTecnicos').addEventListener('click', (e) => { e.preventDefault(); switchTab('tecnicos'); });
+            document.getElementById('tabLinkCursos').addEventListener('click', (e) => { e.preventDefault(); switchTab('cursos'); });
+
+            // Technician Modal events
+            btnAgregarTecnico.addEventListener('click', openModal);
+            document.getElementById('modalTecnicoClose').addEventListener('click', closeModal);
+            document.getElementById('modalTecnicoCancel').addEventListener('click', closeModal);
+            formTecnico.addEventListener('submit', handleAddTecnico);
+
+            // Courses manual add & Excel import events
+            document.getElementById('importCursosButton').addEventListener('click', handleImportCursos);
+            btnAgregarCurso.addEventListener('click', openModalCurso);
+            document.getElementById('modalCursoClose').addEventListener('click', closeModalCurso);
+            document.getElementById('modalCursoCancel').addEventListener('click', closeModalCurso);
+            formCurso.addEventListener('submit', handleAddCurso);
+
+            // Profile Modal events
+            document.getElementById('modalPerfilClose').addEventListener('click', cerrarPerfil);
+            document.getElementById('modalPerfilCloseBtn').addEventListener('click', cerrarPerfil);
+            document.getElementById('btnEditarPerfilTecnico').addEventListener('click', handleEditarPerfilTecnicoClick);
+            document.getElementById('btnEliminarPerfilTecnico').addEventListener('click', handleEliminarPerfilTecnicoClick);
+            document.getElementById('perfilAvatarContainer').addEventListener('click', () => {
+                if (currentUser && (currentUser.role === 'admin' || currentUser.username === perfilUsuarioActivo)) {
+                    perfilFotoInput.click();
+                }
+            });
+            perfilFotoInput.addEventListener('change', handlePerfilFotoChange);
+
+            // Registrar curso taken events
+            btnOpenRegistrarCurso.addEventListener('click', openModalRegistrarCurso);
+            document.getElementById('modalRegistrarCursoClose').addEventListener('click', closeModalRegistrarCurso);
+            document.getElementById('modalRegistrarCursoCancel').addEventListener('click', closeModalRegistrarCurso);
+            formRegistrarCurso.addEventListener('submit', handleRegistrarCursoSubmit);
+
+            // Change Password Modal events
+            document.getElementById('btnOpenChangePassword').addEventListener('click', openModalChangePassword);
+            document.getElementById('modalChangePasswordClose').addEventListener('click', closeModalChangePassword);
+            document.getElementById('modalChangePasswordCancel').addEventListener('click', closeModalChangePassword);
+            formChangePassword.addEventListener('submit', handleChangePasswordSubmit);
+
+            checkSession();
+        });
+    </script>
+</body>
+</html>

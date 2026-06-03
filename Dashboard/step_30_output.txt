@@ -1,0 +1,71 @@
+Created At: 2026-05-30T15:36:37Z
+Completed At: 2026-05-30T15:36:37Z
+File Path: `file:///d:/Proyectos/certificaciones/Dashboard/public/index.html`
+Total Lines: 1021
+Total Bytes: 59225
+Showing lines 1 to 800
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+1: <!DOCTYPE html>
+2: <html lang="es">
+3: <head>
+4:     <meta charset="UTF-8">
+5:     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+6:     <title>Dashboard de Capacitaciones</title>
+7:     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+8:     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+9: </head>
+10: <body class="bg-gray-100 font-sans min-h-screen">
+11:     <div id="loginView" class="min-h-screen flex items-center justify-center p-6 bg-slate-900">
+12:         <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden">
+13:             <div class="p-10">
+14:                 <h1 class="text-3xl font-bold text-slate-900 mb-2">Ingreso al Dashboard</h1>
+15:                 <p class="text-sm text-slate-500 mb-8">Ingresa con tu usuario y contraseña para ver el panel.</p>
+16:                 <div class="space-y-4">
+17:                     <div>
+18:                         <label class="block text-slate-700 font-medium mb-2">Usuario</label>
+19:                         <input id="username" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="admin" />
+20:                     </div>
+21:                     <div>
+22:                         <label class="block text-slate-700 font-medium mb-2">Contraseña</label>
+23:                         <input id="password" type="password" class="w-full rounded-xl border border-slate-200 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500" placeho
+<truncated 45282 bytes>
+                 modalCurso.classList.add('hidden');
+715:             }, 300);
+716:         }
+717: 
+718:         async function handleAddCurso(e) {
+719:             e.preventDefault();
+720:             const codigo_curso = document.getElementById('curCodigo').value.trim();
+721:             const nombre_curso = document.getElementById('curNombre').value.trim();
+722:             const tipo = document.getElementById('curTipo').value.trim();
+723:             const modelo_asunto = document.getElementById('curModelo').value.trim();
+724:             const creditos_ceu = document.getElementById('curCreditos').value.trim();
+725: 
+726:             if (!codigo_curso || !nombre_curso) {
+727:                 modalCursoError.innerText = 'El código y el nombre del curso son requeridos.';
+728:                 modalCursoError.classList.remove('hidden');
+729:                 return;
+730:             }
+731: 
+732:             try {
+733:                 await apiRequest('/cursos', {
+734:                     method: 'POST',
+735:                     body: { codigo_curso, nombre_curso, tipo, modelo_asunto, creditos_ceu }
+736:                 });
+737:                 closeModalCurso();
+738:                 await cargarCursos();
+739:             } catch (error) {
+740:                 modalCursoError.innerText = error.message || 'Error agregando el curso.';
+741:                 modalCursoError.classList.remove('hidden');
+742:             }
+743:         }
+744: 
+745:         async function cargarDashboard() {
+746:             try {
+747:                 const resKpis = await apiRequest('/kpis');
+748:                 document.getElementById('kpi-tecnicos').innerText = resKpis.total_tecnicos;
+749:                 document.getElementById('kpi-cursos').innerText = resKpis.total_cursos;
+750:                 document.getElementById('kpi-capacitaciones').inn
+<truncated 3190 bytes>
+
+NOTE: The output was truncated because it was too long. Use a more targeted query or a smaller range to get the information you need.

@@ -1,0 +1,49 @@
+Created At: 2026-05-30T16:13:52Z
+Completed At: 2026-05-30T16:13:52Z
+File Path: `file:///d:/Proyectos/certificaciones/Dashboard/public/index.html`
+Total Lines: 1257
+Total Bytes: 73526
+Showing lines 530 to 570
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+530:             loginView.classList.add('hidden');
+531:             dashboardView.classList.remove('hidden');
+532:             userRoleLabel.innerText = `Usuario: ${user.username} · Rol: ${user.role}`;
+533:             
+534:             // Mostrar u ocultar el botón de agregar técnicos según el rol
+535:             const btnAgregar = document.getElementById('btnAgregarTecnico');
+536:             if (user.role === 'admin') {
+537:                 btnAgregar.classList.remove('hidden');
+538:             } else {
+539:                 btnAgregar.classList.add('hidden');
+540:             }
+541: 
+542:             // Mostrar u ocultar controles de cursos según el rol
+543:             const btnAgregarCurso = document.getElementById('btnAgregarCurso');
+544:             const importCursosContainer = document.getElementById('cursosExcelFile').parentElement;
+545:             if (user.role === 'admin' || user.role === 'tecnico') {
+546:                 btnAgregarCurso.classList.remove('hidden');
+547:                 importCursosContainer.classList.remove('hidden');
+548:             } else {
+549:                 btnAgregarCurso.classList.add('hidden');
+550:                 importCursosContainer.classList.add('hidden');
+551:             }
+552: 
+553:             // Mostrar u ocultar controles de registrar mi curso
+554:             const registrarCursoCard = document.getElementById('registrarCursoCard');
+555:             if (user.role === 'admin' || user.role === 'tecnico') {
+556:                 registrarCursoCard.classList.remove('hidden');
+557:             } else {
+558:                 registrarCursoCard.classList.add('hidden');
+559:             }
+560:  
+561:             // Cambiar a la pestaña general por defecto
+562:             switchTab('general');
+563:         }
+564: 
+565:         // Sistema de Pestañas (Tabs)
+566:         const tabs = {
+567:             general: {
+568:                 link: document.getElementById('tabLinkGeneral'),
+569:                 content: document.getElementById('tabContentGeneral'),
+570:                 title: 'Control de Capacitaciones',
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.

@@ -1,0 +1,49 @@
+Created At: 2026-05-30T16:01:11Z
+Completed At: 2026-05-30T16:01:11Z
+File Path: `file:///d:/Proyectos/certificaciones/Dashboard/public/index.html`
+Total Lines: 1071
+Total Bytes: 61599
+Showing lines 430 to 470
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+430:             loginView.classList.remove('hidden');
+431:             if (errorMessage) {
+432:                 loginError.innerText = errorMessage;
+433:                 loginError.classList.remove('hidden');
+434:             } else {
+435:                 loginError.classList.add('hidden');
+436:             }
+437:         }
+438: 
+439:         let currentUser = null;
+440: 
+441:         function showDashboard(user) {
+442:             currentUser = user;
+443:             loginView.classList.add('hidden');
+444:             dashboardView.classList.remove('hidden');
+445:             userRoleLabel.innerText = `Usuario: ${user.username} · Rol: ${user.role}`;
+446:             
+447:             // Mostrar u ocultar el botón de agregar técnicos según el rol
+448:             const btnAgregar = document.getElementById('btnAgregarTecnico');
+449:             if (user.role === 'admin') {
+450:                 btnAgregar.classList.remove('hidden');
+451:             } else {
+452:                 btnAgregar.classList.add('hidden');
+453:             }
+454: 
+455:             // Mostrar u ocultar controles de cursos según el rol
+456:             const btnAgregarCurso = document.getElementById('btnAgregarCurso');
+457:             const importCursosContainer = document.getElementById('cursosExcelFile').parentElement;
+458:             if (user.role === 'admin' || user.role === 'tecnico') {
+459:                 btnAgregarCurso.classList.remove('hidden');
+460:                 importCursosContainer.classList.remove('hidden');
+461:             } else {
+462:                 btnAgregarCurso.classList.add('hidden');
+463:                 importCursosContainer.classList.add('hidden');
+464:             }
+465: 
+466:             // Cambiar a la pestaña general por defecto
+467:             switchTab('general');
+468:         }
+469: 
+470:         // Sistema de Pestañas (Tabs)
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.

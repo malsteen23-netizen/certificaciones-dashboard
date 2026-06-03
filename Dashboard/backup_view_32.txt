@@ -1,0 +1,71 @@
+Created At: 2026-05-30T15:36:39Z
+Completed At: 2026-05-30T15:36:39Z
+File Path: `file:///d:/Proyectos/certificaciones/Dashboard/public/index.html`
+Total Lines: 1021
+Total Bytes: 59225
+Showing lines 700 to 1021
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+700:         function openModalCurso() {
+701:             modalCurso.classList.remove('hidden');
+702:             setTimeout(() => {
+703:                 modalCursoContent.classList.remove('scale-95', 'opacity-0');
+704:                 modalCursoContent.classList.add('scale-100', 'opacity-100');
+705:             }, 10);
+706:             modalCursoError.classList.add('hidden');
+707:             formCurso.reset();
+708:         }
+709: 
+710:         function closeModalCurso() {
+711:             modalCursoContent.classList.remove('scale-100', 'opacity-100');
+712:             modalCursoContent.classList.add('scale-95', 'opacity-0');
+713:             setTimeout(() => {
+714:                 modalCurso.classList.add('hidden');
+715:             }, 300);
+716:         }
+717: 
+718:         async function handleAddCurso(e) {
+719:             e.preventDefault();
+720:             const codigo_curso = document.getElementById('curCodigo').value.trim();
+721:             const nombre_curso = document.getElementById('curNombre').value.trim();
+722:             const tipo = document.getElementById('curTipo').value.trim();
+723:             const modelo_asunto = document.getElementById('curModelo').value.trim();
+724:             const creditos_ceu = document.getElementById('curCreditos').value.trim();
+725: 
+726:             if (!codigo_curso || !nombre_curso) {
+727:                 modalCursoError.innerText = 'El código y el nombre del curso son requeridos.';
+728:                 modalCursoError.classList.remove('hidden');
+729:                 return;
+730:         
+<truncated 14593 bytes>
+istener('click', (e) => { e.preventDefault(); switchTab('cursos'); });
+992: 
+993:             // Eventos de modal de técnicos
+994:             document.getElementById('btnAgregarTecnico').addEventListener('click', openModal);
+995:             document.getElementById('modalTecnicoClose').addEventListener('click', closeModal);
+996:             document.getElementById('modalTecnicoCancel').addEventListener('click', closeModal);
+997:             formTecnico.addEventListener('submit', handleAddTecnico);
+998: 
+999:             // Eventos de cursos
+1000:             document.getElementById('importCursosButton').addEventListener('click', handleImportCursos);
+1001:             document.getElementById('btnAgregarCurso').addEventListener('click', openModalCurso);
+1002:             document.getElementById('modalCursoClose').addEventListener('click', closeModalCurso);
+1003:             document.getElementById('modalCursoCancel').addEventListener('click', closeModalCurso);
+1004:             formCurso.addEventListener('submit', handleAddCurso);
+1005: 
+1006:             // Eventos de modal de perfil
+1007:             document.getElementById('modalPerfilClose').addEventListener('click', cerrarPerfil);
+1008:             document.getElementById('modalPerfilCloseBtn').addEventListener('click', cerrarPerfil);
+1009:             document.getElementById('perfilAvatarContainer').addEventListener('click', () => {
+1010:                 if (currentUser && (currentUser.role === 'admin' || currentUser.username === perfilUsuarioActivo)) {
+1011:                     perfilFotoInput.click();
+1012:                 }
+1013:             });
+1014:             perfilFotoInput.addEventListener('change', handlePerfilFotoChange);
+1015: 
+1016:             checkSession();
+1017:         });
+1018:     </script>
+1019: </body>
+1020: </html>
+1021: 
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.

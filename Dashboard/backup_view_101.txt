@@ -1,0 +1,39 @@
+Created At: 2026-05-30T15:51:58Z
+Completed At: 2026-05-30T15:51:58Z
+File Path: `file:///d:/Proyectos/certificaciones/Dashboard/public/index.html`
+Total Lines: 1071
+Total Bytes: 61599
+Showing lines 85 to 115
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+85:                             </div>
+86:                         </div>
+87:                         <p id="importMessage" class="mt-4 text-sm text-slate-600"></p>
+88:                     </div>
+89: 
+90:                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+91:                         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+92:                             <h3 class="text-lg font-bold text-gray-800 mb-4">Cursos Completados por Técnico</h3>
+93:                             <canvas id="chartTecnicos"></canvas>
+94:                         </div>
+95:                         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+96:                             <h3 class="text-lg font-bold text-gray-800 mb-4">Distribución por Tipo de Curso</h3>
+97:                             <div class="relative w-full flex justify-center" style="max-height: 280px;">
+98:                                 <canvas id="chartTipos"></canvas>
+99:                             </div>
+100:                         </div>
+101:                     </div>
+102: 
+103:                     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+104:                         <div class="p-6 border-b border-gray-200 flex items-center justify-between">
+105:                             <h3 class="text-lg font-bold text-gray-800">Historial Reciente</h3>
+106:                             <button id="refreshButton" type="button" class="rounded-xl bg-slate-900 text-white px-4 py-2 hover:bg-slate-800 transition">Actualizar</button>
+107:                         </div>
+108:                         <div class="overflow-x-auto">
+109:                             <table class="w-full text-left border-collapse">
+110:                                 <thead>
+111:                                     <tr class="bg-gray-50 text-gray-500 uppercase text-xs font-semibold border-b border-gray-200">
+112:                                         <th class="p-4">Técnico</th>
+113:                                         <th class="p-4">Curso</th>
+114:                                         <th class="p-4">Tipo</th>
+115:                                         <th class="p-4">Estado</th>
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.
