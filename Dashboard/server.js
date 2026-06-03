@@ -306,7 +306,7 @@ app.post('/api/login', (req, res) => {
         return res.status(400).json({ error: 'Usuario y contraseña son requeridos' });
     }
 
-    const query = 'SELECT id, username, password_hash, role FROM usuarios WHERE username = ? LIMIT 1';
+    const query = 'SELECT id, username, password_hash, role FROM usuarios WHERE LOWER(username) = LOWER(?) LIMIT 1';
     db.query(query, [username], (err, results) => {
         if (err) return res.status(500).json({ error: err.message });
         if (!results.length) return res.status(401).json({ error: 'Credenciales inválidas' });
