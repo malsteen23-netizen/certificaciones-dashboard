@@ -33,7 +33,8 @@ CREATE TABLE public.historial_capacitaciones (
   anio INTEGER,
   mes VARCHAR(20),
   CONSTRAINT fk_historial_curso FOREIGN KEY (codigo_curso) REFERENCES public.cursos (codigo_curso) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT fk_historial_tecnico FOREIGN KEY (usuario) REFERENCES public.tecnicos (usuario) ON DELETE CASCADE ON UPDATE CASCADE
+  CONSTRAINT fk_historial_tecnico FOREIGN KEY (usuario) REFERENCES public.tecnicos (usuario) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT unq_usuario_curso UNIQUE (usuario, codigo_curso)
 );
 CREATE INDEX idx_fecha_finalizacion ON public.historial_capacitaciones(fecha_finalizacion);
 CREATE INDEX idx_estado_usuario ON public.historial_capacitaciones(estado, usuario);

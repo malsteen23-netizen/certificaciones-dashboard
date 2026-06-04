@@ -27,6 +27,7 @@ CREATE TABLE `historial_capacitaciones` (
   KEY `idx_estado_usuario` (`estado`,`usuario`),
   KEY `idx_hist_fecha_usuario_curso` (`fecha_finalizacion`,`usuario`,`codigo_curso`),
   KEY `idx_hist_usuario_fecha` (`usuario`,`fecha_finalizacion`),
+  UNIQUE KEY `unq_usuario_curso` (`usuario`,`codigo_curso`),
   CONSTRAINT `fk_historial_curso` FOREIGN KEY (`codigo_curso`) REFERENCES `cursos` (`codigo_curso`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_historial_tecnico` FOREIGN KEY (`usuario`) REFERENCES `tecnicos` (`usuario`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=9366 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

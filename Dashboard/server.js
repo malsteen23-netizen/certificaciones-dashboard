@@ -443,7 +443,15 @@ app.post('/api/import-excel', upload.single('file'), (req, res) => {
 
             const insertCourses = 'INSERT IGNORE INTO Cursos (codigo_curso, nombre_curso, tipo, modelo_asunto, creditos_ceu) VALUES ?';
             const insertTechs = 'INSERT IGNORE INTO tecnicos (usuario, nombre_completo) VALUES ?';
-            const insertHistory = 'INSERT INTO Historial_Capacitaciones (usuario, codigo_curso, estado, puntaje, tiempo_total, fecha_finalizacion) VALUES ?';
+            const insertHistory = `
+                INSERT INTO Historial_Capacitaciones (usuario, codigo_curso, estado, puntaje, tiempo_total, fecha_finalizacion) 
+                VALUES ? 
+                ON CONFLICT (usuario, codigo_curso) DO UPDATE SET 
+                    estado = EXCLUDED.estado, 
+                    puntaje = EXCLUDED.puntaje, 
+                    tiempo_total = EXCLUDED.tiempo_total, 
+                    fecha_finalizacion = EXCLUDED.fecha_finalizacion
+            `;
 
             function step1_Courses(cb) {
                 if (courseRows.length === 0) return cb();
@@ -751,6 +759,11 @@ app.post('/api/cursos', requireRole(['admin', 'tecnico']), (req, res) => {
                         const queryHistory = `
                             INSERT INTO Historial_Capacitaciones (usuario, codigo_curso, estado, puntaje, tiempo_total, fecha_finalizacion)
                             VALUES (?, ?, ?, ?, ?, ?)
+                            ON CONFLICT (usuario, codigo_curso) DO UPDATE SET 
+                                estado = EXCLUDED.estado, 
+                                puntaje = EXCLUDED.puntaje, 
+                                tiempo_total = EXCLUDED.tiempo_total, 
+                                fecha_finalizacion = EXCLUDED.fecha_finalizacion
                         `;
                         db.query(queryHistory, [
                             username,
@@ -975,6 +988,11 @@ app.post('/api/mis-capacitaciones', requireRole(['tecnico', 'admin']), (req, res
                         INSERT INTO Historial_Capacitaciones 
                         (usuario, codigo_curso, estado, puntaje, tiempo_total, fecha_finalizacion)
                         VALUES (?, ?, ?, ?, ?, ?)
+                        ON CONFLICT (usuario, codigo_curso) DO UPDATE SET 
+                            estado = EXCLUDED.estado, 
+                            puntaje = EXCLUDED.puntaje, 
+                            tiempo_total = EXCLUDED.tiempo_total, 
+                            fecha_finalizacion = EXCLUDED.fecha_finalizacion
                     `;
                     db.query(queryHistory, [
                         usuario,
