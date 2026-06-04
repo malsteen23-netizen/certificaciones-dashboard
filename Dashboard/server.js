@@ -411,7 +411,7 @@ app.post('/api/import-excel', upload.single('file'), (req, res) => {
                 const creditosRaw = String(row['CRÉDITOS (CEU)'] || row['Creditos (CEU)'] || row.creditos_ceu || row.Creditos_CEU || row.creditos || row.Creditos || '').trim();
                 const creditos = creditosRaw || null;
 
-                const estadoRaw = String(row.ESTADO || row.Estado || row.estado || '').trim();
+                const estadoRaw = String(row.ESTADO || row.Estado || row.estado || '').trim().toUpperCase();
                 const estado = estadoRaw || null;
 
                 const puntajeRaw = row.PUNTAJE ?? row.Puntaje ?? row.puntaje;
