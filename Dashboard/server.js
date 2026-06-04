@@ -517,16 +517,16 @@ app.post('/api/import-excel', upload.single('file'), (req, res) => {
 app.get('/api/export-excel', (req, res) => {
     const query = `
         SELECT 
-            h.usuario AS 'USUARIO',
-            c.codigo_curso AS 'CODIGO',
-            c.nombre_curso AS 'NOMBRE DEL CURSO',
-            c.tipo AS 'TYPE',
-            c.modelo_asunto AS 'MODELO/ASUNTO',
-            c.creditos_ceu AS 'CRÉDITOS (CEU)',
-            h.estado AS 'ESTADO',
-            h.puntaje AS 'PUNTAJE',
-            h.tiempo_total AS 'TIEMPO TOTAL',
-            DATE_FORMAT(h.fecha_finalizacion, '%Y-%m-%d') AS 'FINALIZACIÓN'
+            h.usuario AS "USUARIO",
+            c.codigo_curso AS "CODIGO",
+            c.nombre_curso AS "NOMBRE DEL CURSO",
+            c.tipo AS "TYPE",
+            c.modelo_asunto AS "MODELO/ASUNTO",
+            c.creditos_ceu AS "CRÉDITOS (CEU)",
+            h.estado AS "ESTADO",
+            h.puntaje AS "PUNTAJE",
+            h.tiempo_total AS "TIEMPO TOTAL",
+            TO_CHAR(h.fecha_finalizacion, 'YYYY-MM-DD') AS "FINALIZACIÓN"
         FROM Historial_Capacitaciones h
         JOIN Cursos c ON h.codigo_curso = c.codigo_curso
         ORDER BY h.fecha_finalizacion DESC
