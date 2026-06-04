@@ -1713,6 +1713,7 @@
                 
                 const btnEditar = document.getElementById('btnEditarPerfilTecnico');
                 const btnEliminar = document.getElementById('btnEliminarPerfilTecnico');
+                const btnToggleEstado = document.getElementById('btnToggleEstadoTecnico');
                 const btnClose = document.getElementById('modalPerfilCloseBtn');
                 
                 if (btnEditar) {
@@ -1721,6 +1722,9 @@
                 }
                 if (btnEliminar) {
                     btnEliminar.classList.remove('hidden');
+                }
+                if (btnToggleEstado) {
+                    btnToggleEstado.classList.remove('hidden');
                 }
                 if (btnClose) {
                     btnClose.innerText = 'Cerrar';
@@ -1754,6 +1758,7 @@
         async function handleEditarPerfilTecnicoClick() {
             const btnEditar = document.getElementById('btnEditarPerfilTecnico');
             const btnEliminar = document.getElementById('btnEliminarPerfilTecnico');
+            const btnToggleEstado = document.getElementById('btnToggleEstadoTecnico');
             const btnClose = document.getElementById('modalPerfilCloseBtn');
             
             const txtNombre = document.getElementById('perfilNombre');
@@ -1772,7 +1777,8 @@
                 isEditingPerfilTecnico = true;
                 btnEditar.innerText = 'Guardar';
                 btnEditar.className = 'rounded-xl bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm';
-                btnEliminar.classList.add('hidden');
+                if (btnEliminar) btnEliminar.classList.add('hidden');
+                if (btnToggleEstado) btnToggleEstado.classList.add('hidden');
                 btnClose.innerText = 'Cancelar';
                 
                 // Show inputs and pre-fill them
