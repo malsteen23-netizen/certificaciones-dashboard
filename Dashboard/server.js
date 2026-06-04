@@ -925,10 +925,11 @@ app.get('/api/grafico-tipos', (req, res) => {
 // API endpoint: Gráfico circular (Distribución de cursos completados por año)
 app.get('/api/grafico-anos', (req, res) => {
     const query = `
-        SELECT EXTRACT(YEAR FROM fecha_finalizacion) AS anio, COUNT(*) AS total 
-        FROM historial_capacitaciones 
-        WHERE estado = 'COMPLETADO' AND fecha_finalizacion IS NOT NULL 
-        GROUP BY EXTRACT(YEAR FROM fecha_finalizacion) 
+        SELECT EXTRACT(YEAR FROM h.fecha_finalizacion) AS anio, COUNT(*) AS total 
+        FROM historial_capacitaciones h
+        JOIN tecnicos t ON h.usuario = t.usuario
+        WHERE h.estado = 'COMPLETADO' AND h.fecha_finalizacion IS NOT NULL AND t.estado = 'Activo'
+        GROUP BY EXTRACT(YEAR FROM h.fecha_finalizacion) 
         ORDER BY anio ASC
     `;
     db.query(query, (err, results) => {
