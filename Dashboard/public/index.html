@@ -157,7 +157,7 @@
                 </div>
 
                 <!-- Charts Section -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
                         <h3 class="text-lg font-bold text-slate-800 mb-4">Cursos Completados por Técnico</h3>
                         <div class="w-full">
@@ -167,7 +167,13 @@
                     <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
                         <h3 class="text-lg font-bold text-slate-800 mb-4">Cursos Completados por Año</h3>
                         <div class="relative w-full flex justify-center" style="max-height: 280px;">
-                            <canvas id="chartTipos"></canvas>
+                            <canvas id="chartAnos"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4">Distribución por Tipo</h3>
+                        <div class="relative w-full flex justify-center" style="max-height: 280px;">
+                            <canvas id="chartTiposReal"></canvas>
                         </div>
                     </div>
                 </div>
@@ -586,7 +592,8 @@
     <script>
         const API_URL = '/api';
         let chartTecnicosInstance = null;
-        let chartTiposInstance = null;
+        let chartAnosInstance = null;
+        let chartTiposRealInstance = null;
         let chartPerfilAnualInstance = null;
         let perfilUsuarioActivo = null;
         let isEditingPerfilTecnico = false;
@@ -826,13 +833,13 @@
                 kpiCapacitaciones.innerText = kpis.total_capacitaciones || 0;
                 kpiPromedio.innerText = (kpis.promedio_global ? Number(kpis.promedio_global).toFixed(1) : 0) + '%';
 
-                // Chart: Cursos por Técnico
                 const gTecnicos = await apiRequest('/grafico-tecnicos');
-                renderChartTecnicos(gTecnicos);
-
-                // Chart: Cursos Completados por Año
                 const gAnos = await apiRequest('/grafico-anos');
-                renderChartAnos(gAnos);
+                const gTipos = await apiRequest('/grafico-tipos');
+                
+                if (gTecnicos && Array.isArray(gTecnicos)) renderChartTecnicos(gTecnicos);
+                if (gAnos && Array.isArray(gAnos)) renderChartAnos(gAnos);
+                if (gTipos && Array.isArray(gTipos)) renderChartTiposReal(gTipos);
 
                 // History table
                 const history = await apiRequest('/historial');
@@ -892,11 +899,10 @@
         }
 
         function renderChartAnos(data) {
-            console.log('renderChartAnos data received:', data);
-            if (chartTiposInstance) {
-                chartTiposInstance.destroy();
+            if (chartAnosInstance) {
+                chartAnosInstance.destroy();
             }
-            const ctx = document.getElementById('chartTipos').getContext('2d');
+            const ctx = document.getElementById('chartAnos').getContext('2d');
             const palette = [
                 'rgba(59,130,246,0.82)','rgba(16,185,129,0.82)','rgba(245,158,11,0.82)',
                 'rgba(139,92,246,0.82)','rgba(236,72,153,0.82)','rgba(20,184,166,0.82)',
@@ -908,7 +914,7 @@
                 'rgba(196,181,253,0.82)','rgba(253,186,116,0.82)','rgba(147,197,253,0.82)',
                 'rgba(110,231,183,0.82)','rgba(253,164,175,0.82)'
             ];
-            chartTiposInstance = new Chart(ctx, {
+            chartAnosInstance = new Chart(ctx, {
                 type: 'doughnut',
                 data: {
                     labels: data.map(d => String(d.anio || 'Sin Año')),
@@ -935,6 +941,44 @@
                         tooltip: {
                             callbacks: {
                                 label: (ctx) => ` ${ctx.label}: ${ctx.parsed} cursos`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderChartTiposReal(data) {
+            if (chartTiposRealInstance) {
+                chartTiposRealInstance.destroy();
+            }
+            const ctx = document.getElementById('chartTiposReal').getContext('2d');
+            const palette = [
+                'rgba(168,85,247,0.82)','rgba(236,72,153,0.82)','rgba(234,179,8,0.82)',
+                'rgba(14,165,233,0.82)','rgba(16,185,129,0.82)','rgba(245,158,11,0.82)'
+            ];
+            chartTiposRealInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: data.map(d => String(d.tipo || 'Sin Tipo')),
+                    datasets: [{
+                        data: data.map(d => d.total || d.count),
+                        backgroundColor: data.map((_, i) => palette[i % palette.length]),
+                        borderWidth: 2,
+                        borderColor: '#fff',
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                font: { family: "'Inter', sans-serif" },
+                                color: '#475569'
                             }
                         }
                     }
