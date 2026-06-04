@@ -26,7 +26,7 @@ CREATE TABLE public.historial_capacitaciones (
   codigo_curso VARCHAR(50) NOT NULL,
   usuario VARCHAR(50) NOT NULL,
   estado VARCHAR(30),
-  puntaje INTEGER,
+  puntaje NUMERIC(5,2),
   tiempo_total TIME,
   fecha_inscrito DATE,
   fecha_finalizacion DATE,
@@ -103,7 +103,7 @@ GROUP BY t.usuario, t.nombre_completo, t.email, t.especialidad, t.estado, t.foto
 -- 4. Funciones
 CREATE OR REPLACE FUNCTION sp_get_historial_reciente(p_limit INT DEFAULT 100)
 RETURNS TABLE (
-    id_capacitacion INT, usuario VARCHAR, nombre_curso VARCHAR, tipo VARCHAR, estado VARCHAR, puntaje INT, tiempo_total TIME, fecha_finalizacion DATE
+    id_capacitacion INT, usuario VARCHAR, nombre_curso VARCHAR, tipo VARCHAR, estado VARCHAR, puntaje NUMERIC(5,2), tiempo_total TIME, fecha_finalizacion DATE
 ) AS $$
 BEGIN
     RETURN QUERY
@@ -129,7 +129,7 @@ $$ LANGUAGE plpgsql;
 
 CREATE OR REPLACE FUNCTION sp_registrar_capacitacion(
     p_usuario VARCHAR, p_codigo VARCHAR, p_estado VARCHAR,
-    p_puntaje INT, p_tiempo TIME, p_fecha DATE,
+    p_puntaje NUMERIC, p_tiempo TIME, p_fecha DATE,
     p_nombre_curso VARCHAR, p_tipo VARCHAR, p_modelo VARCHAR, p_creditos VARCHAR,
     OUT result_code INT, OUT message VARCHAR
 ) AS $$

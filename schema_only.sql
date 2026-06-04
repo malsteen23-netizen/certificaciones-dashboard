@@ -14,7 +14,7 @@ CREATE TABLE `historial_capacitaciones` (
   `codigo_curso` varchar(50) NOT NULL,
   `usuario` varchar(50) NOT NULL,
   `estado` varchar(30) DEFAULT NULL,
-  `puntaje` int DEFAULT NULL,
+  `puntaje` decimal(5,2) DEFAULT NULL,
   `tiempo_total` time DEFAULT NULL,
   `fecha_inscrito` date DEFAULT NULL,
   `fecha_finalizacion` date DEFAULT NULL,

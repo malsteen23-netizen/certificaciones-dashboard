@@ -51,7 +51,7 @@ DELIMITER ;
 DELIMITER ;;
 CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_registrar_capacitacion`(
     IN p_usuario VARCHAR(50), IN p_codigo VARCHAR(50), IN p_estado VARCHAR(30),
-    IN p_puntaje INT, IN p_tiempo TIME, IN p_fecha DATE,
+    IN p_puntaje NUMERIC, IN p_tiempo TIME, IN p_fecha DATE,
     IN p_nombre_curso VARCHAR(150), IN p_tipo VARCHAR(50), IN p_modelo VARCHAR(150), IN p_creditos VARCHAR(50))
 BEGIN
     DECLARE v_curso_existe INT DEFAULT 0;
