@@ -466,33 +466,22 @@ app.post('/api/import-excel', upload.single('file'), (req, res) => {
             function step3_History(cb) {
                 if (historyRows.length === 0) return cb();
 
-                // Obtener todos los usuarios del lote actual
-                const usersInBatch = [...new Set(historyRows.map(row => row[0]))];
-                if (usersInBatch.length === 0) return cb();
-
-                // Consultar capacitaciones existentes para estos usuarios
-                db.query('SELECT usuario, codigo_curso FROM Historial_Capacitaciones WHERE usuario IN (?)', [usersInBatch], (err, existing) => {
-                    if (err) return cb(err);
-
-                    // Crear un Set con los registros que ya existen en la base de datos
-                    const existingSet = new Set(existing.map(e => e.usuario + '|' + e.codigo_curso));
-                    
-                    const uniqueHistoryRows = [];
-                    const addedToThisBatch = new Set(); // Para evitar duplicados dentro del mismo archivo excel
-
-                    historyRows.forEach(row => {
-                        const key = row[0] + '|' + row[1]; // usuario|codigo_curso
-                        if (!existingSet.has(key) && !addedToThisBatch.has(key)) {
-                            uniqueHistoryRows.push(row);
-                            addedToThisBatch.add(key);
-                        }
-                    });
-
-                    // Si todos eran duplicados, terminar sin insertar
-                    if (uniqueHistoryRows.length === 0) return cb();
-
-                    db.query(insertHistory, [uniqueHistoryRows], cb);
+                // Usar un Map para mantener solo la última aparición de cada (usuario, codigo_curso) en el Excel
+                const uniqueMap = new Map();
+                historyRows.forEach(row => {
+                    const key = row[0] + '|' + row[1]; // usuario|codigo_curso
+                    uniqueMap.set(key, row);
                 });
+
+                const uniqueHistoryRows = Array.from(uniqueMap.values());
+
+                // Guardar la cantidad única para enviarla en la respuesta
+                req.uniqueImportedCount = uniqueHistoryRows.length;
+
+                if (uniqueHistoryRows.length === 0) return cb();
+
+                // Insertar en la base de datos confiando en ON CONFLICT DO UPDATE
+                db.query(insertHistory, [uniqueHistoryRows], cb);
             }
 
             step1_Courses((err) => {
@@ -503,7 +492,7 @@ app.post('/api/import-excel', upload.single('file'), (req, res) => {
 
                     step3_History((err3) => {
                         if (err3) return res.status(500).json({ error: err3.message });
-                        res.json({ imported: historyRows.length });
+                        res.json({ imported: req.uniqueImportedCount || 0, total_procesado: historyRows.length });
                     });
                 });
             });
