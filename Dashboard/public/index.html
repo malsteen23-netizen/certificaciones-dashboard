@@ -828,7 +828,7 @@
             try {
                 // KPIs
                 const kpis = await apiRequest('/kpis');
-                kpiTecnicos.innerText = kpis.total_tecnicos || 0;
+                kpiTecnicos.innerText = kpis.tecnicos_activos || 0;
                 kpiCursos.innerText = kpis.total_cursos || 0;
                 kpiCapacitaciones.innerText = kpis.total_capacitaciones || 0;
                 kpiPromedio.innerText = (kpis.promedio_global ? Number(kpis.promedio_global).toFixed(1) : 0) + '%';
