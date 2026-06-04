@@ -273,7 +273,13 @@ const db = {
             const usuario = pgParams[0];
             Promise.all([
                 pgPool.query('SELECT * FROM v_perfil_tecnico_stats WHERE usuario = $1', [usuario]),
-                pgPool.query('SELECT * FROM v_historial_reciente WHERE usuario = $1', [usuario])
+                pgPool.query(`
+                    SELECT h.id_capacitacion, h.usuario, c.nombre_curso, c.tipo, h.estado, h.puntaje, h.tiempo_total, h.fecha_finalizacion
+                    FROM historial_capacitaciones h
+                    JOIN cursos c ON h.codigo_curso = c.codigo_curso
+                    WHERE h.usuario = $1
+                    ORDER BY h.fecha_finalizacion DESC
+                `, [usuario])
             ]).then(([statsRes, histRes]) => {
                 callback(null, [statsRes.rows, histRes.rows]);
             }).catch(err => callback(err));
