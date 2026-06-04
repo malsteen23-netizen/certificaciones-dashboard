@@ -369,7 +369,7 @@ app.post('/api/change-password', requireLogin, (req, res) => {
 });
 
 
-app.post('/api/import-excel', requireRole(['admin','tecnico']), upload.single('file'), (req, res) => {
+app.post('/api/import-excel', upload.single('file'), (req, res) => {
     if (!req.file) {
         return res.status(400).json({ error: 'Archivo Excel requerido' });
     }
@@ -837,7 +837,7 @@ app.delete('/api/cursos/:codigo_curso', requireRole(['admin', 'tecnico']), (req,
 
 
 // API endpoint: Importar cursos desde Excel (Admin y Tecnico)
-app.post('/api/import-cursos', requireRole(['admin', 'tecnico']), upload.single('file'), (req, res) => {
+app.post('/api/import-cursos', upload.single('file'), (req, res) => {
     if (!req.file) {
         return res.status(400).json({ error: 'Archivo Excel requerido' });
     }

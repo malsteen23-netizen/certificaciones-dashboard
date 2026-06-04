@@ -723,30 +723,14 @@
             }
 
             const importCursosCard = document.getElementById('importCursosCard');
-            if (user.role === 'admin') {
-                importCursosCard.classList.remove('hidden');
-                btnAgregarCurso.classList.remove('hidden');
-                document.getElementById('cursosExcelFile').parentElement.classList.remove('hidden');
-            } else if (user.role === 'tecnico') {
-                importCursosCard.classList.remove('hidden');
-                btnAgregarCurso.classList.remove('hidden');
-                document.getElementById('cursosExcelFile').parentElement.classList.add('hidden');
-            } else {
-                importCursosCard.classList.add('hidden');
-                btnAgregarCurso.classList.add('hidden');
-                document.getElementById('cursosExcelFile').parentElement.classList.add('hidden');
-            }
+            importCursosCard.classList.remove('hidden');
+            btnAgregarCurso.classList.remove('hidden');
+            document.getElementById('cursosExcelFile').parentElement.classList.remove('hidden');
 
             document.getElementById('importExcelCard').classList.remove('hidden');
-            if (user.role === 'admin' || user.role === 'tecnico') {
-                registrarCursoCard.classList.remove('hidden');
-                document.getElementById('excelFile').classList.remove('hidden');
-                document.getElementById('importButton').classList.remove('hidden');
-            } else {
-                registrarCursoCard.classList.add('hidden');
-                document.getElementById('excelFile').classList.add('hidden');
-                document.getElementById('importButton').classList.add('hidden');
-            }
+            registrarCursoCard.classList.remove('hidden');
+            document.getElementById('excelFile').classList.remove('hidden');
+            document.getElementById('importButton').classList.remove('hidden');
 
             switchTab('general');
         }
