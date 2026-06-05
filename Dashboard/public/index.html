@@ -924,7 +924,8 @@
 
             const counts = {};
             filtrados.forEach(t => {
-                counts[t.proyecto_id] = (counts[t.proyecto_id] || 0) + 1;
+                const countEquipos = t.equipo_serie ? t.equipo_serie.split(',').filter(e=>e.trim()).length : 1;
+                counts[t.proyecto_id] = (counts[t.proyecto_id] || 0) + countEquipos;
             });
 
             const labels = [];
@@ -1060,7 +1061,8 @@
 
             const counts = {};
             filtrados.forEach(t => {
-                counts[t.tecnico_usuario] = (counts[t.tecnico_usuario] || 0) + 1;
+                const countEquipos = t.equipo_serie ? t.equipo_serie.split(',').filter(e=>e.trim()).length : 1;
+                counts[t.tecnico_usuario] = (counts[t.tecnico_usuario] || 0) + countEquipos;
             });
 
             const labels = Object.keys(counts);
