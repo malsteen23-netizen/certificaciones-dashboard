@@ -72,6 +72,9 @@
                     <a href="#" id="tabLinkCursos" class="flex items-center gap-3 py-3 px-4 rounded-xl font-medium transition-all duration-200 hover:bg-slate-800/80">
                         <span>📚</span> Cursos
                     </a>
+                    <a href="#" id="tabLinkSoporte" class="flex items-center gap-3 py-3 px-4 rounded-xl font-medium transition-all duration-200 hover:bg-slate-800/80">
+                        <span>🛠️</span> Soporte Técnico
+                    </a>
                 </nav>
             </div>
             <div class="pt-6 border-t border-slate-800 space-y-2">
@@ -260,6 +263,63 @@
                             </thead>
                             <tbody id="tabla-cursos" class="divide-y divide-slate-100 text-sm text-slate-700">
                                 <!-- Dynamic courses -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTENIDO PESTAÑA: SOPORTE TÉCNICO -->
+            <div id="tabContentSoporte" class="hidden space-y-8">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-white p-6 rounded-2xl shadow-sm border border-slate-100 gap-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">Soporte Técnico</h3>
+                        <p class="text-sm text-slate-500">Gestión de proyectos y seguimiento de trabajos diarios.</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-3 items-center">
+                        <select id="selectProyectoActivo" class="rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-sm min-w-[200px]">
+                            <option value="">Seleccionar Proyecto...</option>
+                        </select>
+                        <button id="btnNuevoProyecto" type="button" class="hidden rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            <span>➕</span> Nuevo Proyecto
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Trabajos del proyecto seleccionado -->
+                <div id="seccionTrabajosSoporte" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800" id="tituloProyectoSoporte">Trabajos del Proyecto</h3>
+                            <p class="text-sm text-slate-500">Registros de mantenimiento y soporte del proyecto seleccionado.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-3 items-center">
+                            <!-- Filtros -->
+                            <input type="text" id="filtroEquipoSoporte" placeholder="Equipo (Serie)..." class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-40" />
+                            <input type="text" id="filtroTecnicoSoporte" placeholder="Técnico..." class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-32" />
+                            <input type="date" id="filtroFechaSoporte" class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-40" />
+                            <button id="btnLimpiarFiltrosSoporte" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 text-sm font-semibold transition">Limpiar</button>
+
+                            <button id="btnAgregarTrabajoSoporte" type="button" class="hidden rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                                <span>➕</span> Agregar Trabajo
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 uppercase text-xs font-bold border-b border-slate-100">
+                                    <th class="p-4">Fecha</th>
+                                    <th class="p-4">Técnico</th>
+                                    <th class="p-4">Equipo (Serie)</th>
+                                    <th class="p-4">Trabajos Realizados</th>
+                                    <th class="p-4">Ticket</th>
+                                    <th class="p-4">Descripción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-trabajos-soporte" class="divide-y divide-slate-100 text-sm text-slate-700">
+                                <!-- Dynamic jobs -->
                             </tbody>
                         </table>
                     </div>
@@ -558,6 +618,97 @@
         </div>
     </div>
 
+    <!-- Modal Nuevo Proyecto -->
+    <div id="modalProyecto" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden transform transition-all duration-300 scale-95 opacity-0" id="modalProyectoContent">
+            <div class="p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-2xl font-bold text-slate-900">Nuevo Proyecto</h3>
+                    <button id="modalProyectoClose" class="text-slate-400 hover:text-slate-600 text-2xl font-bold focus:outline-none">&times;</button>
+                </div>
+                <form id="formProyecto" class="space-y-4">
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Título del Proyecto*</label>
+                        <input id="proTitulo" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. Mantenimiento Preventivo Q3" />
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Descripción</label>
+                        <textarea id="proDescripcion" rows="3" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="Detalles del proyecto..."></textarea>
+                    </div>
+                    <div id="modalProyectoError" class="text-sm text-red-600 hidden bg-red-50 p-3 rounded-xl"></div>
+                    <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
+                        <button id="modalProyectoCancel" type="button" class="rounded-xl border border-slate-200 text-slate-700 px-5 py-2.5 font-semibold hover:bg-slate-50 transition text-sm">Cancelar</button>
+                        <button id="modalProyectoSubmit" type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Guardar Proyecto</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Agregar Trabajo de Soporte -->
+    <div id="modalTrabajoSoporte" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden transform transition-all duration-300 scale-95 opacity-0" id="modalTrabajoSoporteContent">
+            <div class="p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-2xl font-bold text-slate-900">Agregar Trabajo de Soporte</h3>
+                    <button id="modalTrabajoSoporteClose" class="text-slate-400 hover:text-slate-600 text-2xl font-bold focus:outline-none">&times;</button>
+                </div>
+                <form id="formTrabajoSoporte" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Equipo (Serie)*</label>
+                            <input id="tsEquipoSerie" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. SN-12345" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Fecha de Trabajo*</label>
+                            <input id="tsFechaTrabajo" type="date" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Trabajo Realizado*</label>
+                        <div class="grid grid-cols-2 gap-2 mt-2 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                            <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                                <input type="checkbox" name="tsTipoTrabajo" value="Instalación de repuestos" class="rounded text-blue-600 w-4 h-4" /> Instalación de repuestos
+                            </label>
+                            <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                                <input type="checkbox" name="tsTipoTrabajo" value="Revisión" class="rounded text-blue-600 w-4 h-4" /> Revisión
+                            </label>
+                            <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                                <input type="checkbox" name="tsTipoTrabajo" value="Diagnóstico" class="rounded text-blue-600 w-4 h-4" /> Diagnóstico
+                            </label>
+                            <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                                <input type="checkbox" name="tsTipoTrabajo" value="Auditing" class="rounded text-blue-600 w-4 h-4" /> Auditing
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Ticket Vinculado (Opcional)</label>
+                            <input id="tsTicketSerie" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. INC-00123" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Fecha de Ticket (Opcional)</label>
+                            <input id="tsTicketFecha" type="date" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Descripción del Trabajo</label>
+                        <textarea id="tsDescripcion" rows="3" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="Detalles de lo realizado..."></textarea>
+                    </div>
+
+                    <div id="modalTrabajoSoporteError" class="text-sm text-red-600 hidden bg-red-50 p-3 rounded-xl"></div>
+                    <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
+                        <button id="modalTrabajoSoporteCancel" type="button" class="rounded-xl border border-slate-200 text-slate-700 px-5 py-2.5 font-semibold hover:bg-slate-50 transition text-sm">Cancelar</button>
+                        <button id="modalTrabajoSoporteSubmit" type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Guardar Trabajo</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal Cambiar Contraseña -->
     <div id="modalChangePassword" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
         <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden transform transition-all duration-300 scale-95 opacity-0" id="modalChangePasswordContent">
@@ -652,6 +803,187 @@
         const modalChangePasswordError = document.getElementById('modalChangePasswordError');
         const modalChangePasswordSuccess = document.getElementById('modalChangePasswordSuccess');
         const formChangePassword = document.getElementById('formChangePassword');
+
+        // Soporte Elements
+        const selectProyectoActivo = document.getElementById('selectProyectoActivo');
+        const btnNuevoProyecto = document.getElementById('btnNuevoProyecto');
+        const seccionTrabajosSoporte = document.getElementById('seccionTrabajosSoporte');
+        const btnAgregarTrabajoSoporte = document.getElementById('btnAgregarTrabajoSoporte');
+        const tablaTrabajosSoporte = document.getElementById('tabla-trabajos-soporte');
+        
+        const modalProyecto = document.getElementById('modalProyecto');
+        const formProyecto = document.getElementById('formProyecto');
+        const modalProyectoError = document.getElementById('modalProyectoError');
+        
+        const modalTrabajoSoporte = document.getElementById('modalTrabajoSoporte');
+        const formTrabajoSoporte = document.getElementById('formTrabajoSoporte');
+        const modalTrabajoSoporteError = document.getElementById('modalTrabajoSoporteError');
+
+        const filtroEquipoSoporte = document.getElementById('filtroEquipoSoporte');
+        const filtroTecnicoSoporte = document.getElementById('filtroTecnicoSoporte');
+        const filtroFechaSoporte = document.getElementById('filtroFechaSoporte');
+        const btnLimpiarFiltrosSoporte = document.getElementById('btnLimpiarFiltrosSoporte');
+
+        let trabajosSoporteActuales = [];
+
+        // --- FUNCIONES SOPORTE ---
+        async function cargarProyectosSoporte() {
+            try {
+                const proyectos = await apiRequest('/proyectos');
+                selectProyectoActivo.innerHTML = '<option value="">Seleccionar Proyecto...</option>';
+                proyectos.forEach(p => {
+                    selectProyectoActivo.innerHTML += `<option value="${p.id}">${p.titulo}</option>`;
+                });
+                
+                // Mostrar botones si no es auditor
+                if (currentUser && currentUser.role !== 'auditor') {
+                    btnNuevoProyecto.classList.remove('hidden');
+                } else {
+                    btnNuevoProyecto.classList.add('hidden');
+                    btnAgregarTrabajoSoporte.classList.add('hidden');
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function cargarTrabajosSoporte() {
+            const proyectoId = selectProyectoActivo.value;
+            if (!proyectoId) {
+                seccionTrabajosSoporte.classList.add('hidden');
+                return;
+            }
+            seccionTrabajosSoporte.classList.remove('hidden');
+            if (currentUser && currentUser.role !== 'auditor') {
+                btnAgregarTrabajoSoporte.classList.remove('hidden');
+            }
+
+            try {
+                trabajosSoporteActuales = await apiRequest(`/trabajos?proyecto_id=${proyectoId}`);
+                renderTablaTrabajosSoporte();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function renderTablaTrabajosSoporte() {
+            const eqFilter = filtroEquipoSoporte.value.toLowerCase();
+            const tecFilter = filtroTecnicoSoporte.value.toLowerCase();
+            const fecFilter = filtroFechaSoporte.value;
+
+            const filtrados = trabajosSoporteActuales.filter(t => {
+                let eqMatch = !eqFilter || t.equipo_serie.toLowerCase().includes(eqFilter);
+                let tecMatch = !tecFilter || t.tecnico_usuario.toLowerCase().includes(tecFilter);
+                let fecMatch = !fecFilter || (t.fecha_trabajo && t.fecha_trabajo.startsWith(fecFilter));
+                return eqMatch && tecMatch && fecMatch;
+            });
+
+            tablaTrabajosSoporte.innerHTML = '';
+            if (filtrados.length === 0) {
+                tablaTrabajosSoporte.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-500">No se encontraron trabajos.</td></tr>';
+                return;
+            }
+
+            filtrados.forEach(t => {
+                const tr = document.createElement('tr');
+                let tiposStr = '';
+                let t_tipos = t.tipo_trabajo;
+                if (typeof t_tipos === 'string') { try { t_tipos = JSON.parse(t_tipos); } catch(e){} }
+                if (Array.isArray(t_tipos)) {
+                    tiposStr = t_tipos.map(x => `<span class="bg-blue-50 text-blue-700 text-xs px-2 py-1 rounded-md font-medium border border-blue-100">${x}</span>`).join(' ');
+                } else {
+                    tiposStr = t.tipo_trabajo;
+                }
+                tr.innerHTML = `
+                    <td class="p-4 font-medium">${t.fecha_trabajo ? t.fecha_trabajo.substring(0, 10) : ''}</td>
+                    <td class="p-4">${t.tecnico_usuario}</td>
+                    <td class="p-4 font-mono text-xs">${t.equipo_serie}</td>
+                    <td class="p-4 flex flex-wrap gap-1">${tiposStr}</td>
+                    <td class="p-4">${t.ticket_serie ? `<span class="bg-slate-100 px-2 py-1 rounded text-xs">${t.ticket_serie}</span>` : '-'}</td>
+                    <td class="p-4 max-w-xs truncate" title="${t.descripcion || ''}">${t.descripcion || '-'}</td>
+                `;
+                tablaTrabajosSoporte.appendChild(tr);
+            });
+        }
+
+        function openModalProyecto() {
+            formProyecto.reset();
+            modalProyectoError.classList.add('hidden');
+            modalProyecto.classList.remove('hidden');
+            setTimeout(() => { document.getElementById('modalProyectoContent').classList.remove('scale-95', 'opacity-0'); }, 10);
+        }
+
+        function closeModalProyecto() {
+            document.getElementById('modalProyectoContent').classList.add('scale-95', 'opacity-0');
+            setTimeout(() => { modalProyecto.classList.add('hidden'); }, 300);
+        }
+
+        function openModalTrabajoSoporte() {
+            if (!selectProyectoActivo.value) return;
+            formTrabajoSoporte.reset();
+            modalTrabajoSoporteError.classList.add('hidden');
+            modalTrabajoSoporte.classList.remove('hidden');
+            document.getElementById('tsFechaTrabajo').value = new Date().toISOString().substring(0,10);
+            setTimeout(() => { document.getElementById('modalTrabajoSoporteContent').classList.remove('scale-95', 'opacity-0'); }, 10);
+        }
+
+        function closeModalTrabajoSoporte() {
+            document.getElementById('modalTrabajoSoporteContent').classList.add('scale-95', 'opacity-0');
+            setTimeout(() => { modalTrabajoSoporte.classList.add('hidden'); }, 300);
+        }
+
+        async function handleProyectoSubmit(e) {
+            e.preventDefault();
+            const btn = document.getElementById('modalProyectoSubmit');
+            const origText = btn.innerText;
+            btn.disabled = true; btn.innerText = 'Guardando...';
+            try {
+                const titulo = document.getElementById('proTitulo').value;
+                const descripcion = document.getElementById('proDescripcion').value;
+                await apiRequest('/proyectos', { method: 'POST', body: { titulo, descripcion } });
+                closeModalProyecto();
+                cargarProyectosSoporte();
+            } catch (err) {
+                modalProyectoError.innerText = err.message;
+                modalProyectoError.classList.remove('hidden');
+            } finally {
+                btn.disabled = false; btn.innerText = origText;
+            }
+        }
+
+        async function handleTrabajoSoporteSubmit(e) {
+            e.preventDefault();
+            const btn = document.getElementById('modalTrabajoSoporteSubmit');
+            const origText = btn.innerText;
+            btn.disabled = true; btn.innerText = 'Guardando...';
+            try {
+                const checkboxes = document.querySelectorAll('input[name="tsTipoTrabajo"]:checked');
+                const tipo_trabajo = Array.from(checkboxes).map(c => c.value);
+                
+                if (tipo_trabajo.length === 0) {
+                    throw new Error("Debe seleccionar al menos un tipo de trabajo realizado.");
+                }
+
+                const body = {
+                    proyecto_id: selectProyectoActivo.value,
+                    equipo_serie: document.getElementById('tsEquipoSerie').value,
+                    fecha_trabajo: document.getElementById('tsFechaTrabajo').value,
+                    tipo_trabajo: tipo_trabajo,
+                    ticket_serie: document.getElementById('tsTicketSerie').value,
+                    ticket_fecha: document.getElementById('tsTicketFecha').value || null,
+                    descripcion: document.getElementById('tsDescripcion').value
+                };
+
+                await apiRequest('/trabajos', { method: 'POST', body });
+                closeModalTrabajoSoporte();
+                cargarTrabajosSoporte();
+            } catch (err) {
+                modalTrabajoSoporteError.innerText = err.message;
+                modalTrabajoSoporteError.classList.remove('hidden');
+            } finally {
+                btn.disabled = false; btn.innerText = origText;
+            }
+        }
 
         // Helpers
         async function apiRequest(path, options = {}) {
@@ -797,6 +1129,12 @@
                 content: document.getElementById('tabContentCursos'),
                 title: 'Catálogo de Cursos',
                 subTitle: 'Importa cursos desde Excel o agrégalos manualmente'
+            },
+            soporte: {
+                link: document.getElementById('tabLinkSoporte'),
+                content: document.getElementById('tabContentSoporte'),
+                title: 'Soporte Técnico',
+                subTitle: 'Gestión de proyectos y seguimiento de trabajos diarios'
             }
         };
 
@@ -1900,6 +2238,7 @@
             document.getElementById('tabLinkGeneral').addEventListener('click', (e) => { e.preventDefault(); switchTab('general'); });
             document.getElementById('tabLinkTecnicos').addEventListener('click', (e) => { e.preventDefault(); switchTab('tecnicos'); });
             document.getElementById('tabLinkCursos').addEventListener('click', (e) => { e.preventDefault(); switchTab('cursos'); });
+            document.getElementById('tabLinkSoporte').addEventListener('click', (e) => { e.preventDefault(); switchTab('soporte'); cargarProyectosSoporte(); });
 
             // Technician Modal events
             btnAgregarTecnico.addEventListener('click', openModal);
@@ -1937,6 +2276,29 @@
             document.getElementById('modalChangePasswordClose').addEventListener('click', closeModalChangePassword);
             document.getElementById('modalChangePasswordCancel').addEventListener('click', closeModalChangePassword);
             formChangePassword.addEventListener('submit', handleChangePasswordSubmit);
+
+            // Soporte Events
+            selectProyectoActivo.addEventListener('change', cargarTrabajosSoporte);
+            
+            btnNuevoProyecto.addEventListener('click', openModalProyecto);
+            document.getElementById('modalProyectoClose').addEventListener('click', closeModalProyecto);
+            document.getElementById('modalProyectoCancel').addEventListener('click', closeModalProyecto);
+            formProyecto.addEventListener('submit', handleProyectoSubmit);
+
+            btnAgregarTrabajoSoporte.addEventListener('click', openModalTrabajoSoporte);
+            document.getElementById('modalTrabajoSoporteClose').addEventListener('click', closeModalTrabajoSoporte);
+            document.getElementById('modalTrabajoSoporteCancel').addEventListener('click', closeModalTrabajoSoporte);
+            formTrabajoSoporte.addEventListener('submit', handleTrabajoSoporteSubmit);
+
+            filtroEquipoSoporte.addEventListener('input', renderTablaTrabajosSoporte);
+            filtroTecnicoSoporte.addEventListener('input', renderTablaTrabajosSoporte);
+            filtroFechaSoporte.addEventListener('input', renderTablaTrabajosSoporte);
+            btnLimpiarFiltrosSoporte.addEventListener('click', () => {
+                filtroEquipoSoporte.value = '';
+                filtroTecnicoSoporte.value = '';
+                filtroFechaSoporte.value = '';
+                renderTablaTrabajosSoporte();
+            });
 
             checkSession();
         });

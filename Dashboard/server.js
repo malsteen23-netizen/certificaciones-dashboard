@@ -1051,6 +1051,71 @@ app.get('/api/historial', (req, res) => {
     });
 });
 
+// --- SOPORTE TÉCNICO ---
+
+app.get('/api/proyectos', requireLogin, (req, res) => {
+    db.query('SELECT * FROM proyectos_soporte ORDER BY created_at DESC', (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(results);
+    });
+});
+
+app.post('/api/proyectos', requireRole(['admin', 'tecnico']), (req, res) => {
+    const { titulo, descripcion } = req.body;
+    if (!titulo) return res.status(400).json({ error: 'El título es requerido' });
+
+    db.query('INSERT INTO proyectos_soporte (titulo, descripcion) VALUES (?, ?)', [titulo, descripcion], (err) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ message: 'Proyecto creado con éxito' });
+    });
+});
+
+app.get('/api/trabajos', requireLogin, (req, res) => {
+    const { proyecto_id } = req.query;
+    let query = 'SELECT * FROM trabajos_soporte';
+    const params = [];
+    
+    if (proyecto_id) {
+        query += ' WHERE proyecto_id = ?';
+        params.push(proyecto_id);
+    }
+    query += ' ORDER BY fecha_trabajo DESC, created_at DESC';
+
+    db.query(query, params, (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(results);
+    });
+});
+
+app.post('/api/trabajos', requireRole(['admin', 'tecnico']), (req, res) => {
+    const { proyecto_id, equipo_serie, tipo_trabajo, ticket_serie, ticket_fecha, fecha_trabajo, descripcion } = req.body;
+    const tecnico_usuario = req.session.username;
+
+    if (!proyecto_id || !equipo_serie || !tipo_trabajo || !fecha_trabajo) {
+        return res.status(400).json({ error: 'Faltan campos obligatorios' });
+    }
+
+    const query = `
+        INSERT INTO trabajos_soporte 
+        (proyecto_id, tecnico_usuario, equipo_serie, tipo_trabajo, ticket_serie, ticket_fecha, fecha_trabajo, descripcion)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `;
+
+    db.query(query, [
+        proyecto_id,
+        tecnico_usuario,
+        equipo_serie,
+        JSON.stringify(tipo_trabajo),
+        ticket_serie || null,
+        ticket_fecha || null,
+        fecha_trabajo,
+        descripcion || null
+    ], (err) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ message: 'Trabajo registrado con éxito' });
+    });
+});
+
 // Iniciar servidor o exportar para Vercel
 const PORT = process.env.PORT || 3000;
 if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
