@@ -316,6 +316,7 @@
                                     <th class="p-4">Trabajos Realizados</th>
                                     <th class="p-4">Ticket</th>
                                     <th class="p-4">Descripción</th>
+                                    <th id="th-acciones-soporte" class="p-4 text-center hidden w-20">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody id="tabla-trabajos-soporte" class="divide-y divide-slate-100 text-sm text-slate-700">
@@ -825,6 +826,7 @@
         const btnLimpiarFiltrosSoporte = document.getElementById('btnLimpiarFiltrosSoporte');
 
         let trabajosSoporteActuales = [];
+        let trabajoIdActual = null;
 
         // --- FUNCIONES SOPORTE ---
         async function cargarProyectosSoporte() {
@@ -835,8 +837,8 @@
                     selectProyectoActivo.innerHTML += `<option value="${p.id}">${p.titulo}</option>`;
                 });
                 
-                // Mostrar botones si no es auditor
-                if (currentUser && currentUser.role !== 'auditor') {
+                // Mostrar botones si es admin
+                if (currentUser && currentUser.role === 'admin') {
                     btnNuevoProyecto.classList.remove('hidden');
                 } else {
                     btnNuevoProyecto.classList.add('hidden');
@@ -854,8 +856,10 @@
                 return;
             }
             seccionTrabajosSoporte.classList.remove('hidden');
-            if (currentUser && currentUser.role !== 'auditor') {
+            if (currentUser && currentUser.role === 'admin') {
                 btnAgregarTrabajoSoporte.classList.remove('hidden');
+            } else {
+                btnAgregarTrabajoSoporte.classList.add('hidden');
             }
 
             try {
@@ -879,8 +883,17 @@
             });
 
             tablaTrabajosSoporte.innerHTML = '';
+            
+            const isAdmin = currentUser && currentUser.role === 'admin';
+            if (isAdmin) {
+                document.getElementById('th-acciones-soporte').classList.remove('hidden');
+            } else {
+                document.getElementById('th-acciones-soporte').classList.add('hidden');
+            }
+
             if (filtrados.length === 0) {
-                tablaTrabajosSoporte.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-500">No se encontraron trabajos.</td></tr>';
+                const colspan = isAdmin ? 7 : 6;
+                tablaTrabajosSoporte.innerHTML = `<tr><td colspan="${colspan}" class="p-4 text-center text-slate-500">No se encontraron trabajos.</td></tr>`;
                 return;
             }
 
@@ -894,6 +907,15 @@
                 } else {
                     tiposStr = t.tipo_trabajo;
                 }
+                
+                let accionesHtml = '';
+                if (isAdmin) {
+                    accionesHtml = `
+                    <td class="p-4 text-center">
+                        <button onclick="openModalEditTrabajoSoporte(${t.id})" class="text-blue-500 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 p-2 rounded-lg transition" title="Editar Trabajo">✏️</button>
+                    </td>`;
+                }
+
                 tr.innerHTML = `
                     <td class="p-4 font-medium">${t.fecha_trabajo ? t.fecha_trabajo.substring(0, 10) : ''}</td>
                     <td class="p-4">${t.tecnico_usuario}</td>
@@ -901,6 +923,7 @@
                     <td class="p-4 flex flex-wrap gap-1">${tiposStr}</td>
                     <td class="p-4">${t.ticket_serie ? `<span class="bg-slate-100 px-2 py-1 rounded text-xs">${t.ticket_serie}</span>` : '-'}</td>
                     <td class="p-4 max-w-xs truncate" title="${t.descripcion || ''}">${t.descripcion || '-'}</td>
+                    ${accionesHtml}
                 `;
                 tablaTrabajosSoporte.appendChild(tr);
             });
@@ -920,10 +943,39 @@
 
         function openModalTrabajoSoporte() {
             if (!selectProyectoActivo.value) return;
+            trabajoIdActual = null;
             formTrabajoSoporte.reset();
             modalTrabajoSoporteError.classList.add('hidden');
             modalTrabajoSoporte.classList.remove('hidden');
             document.getElementById('tsFechaTrabajo').value = new Date().toISOString().substring(0,10);
+            document.querySelector('#modalTrabajoSoporte h3').innerText = 'Agregar Trabajo de Soporte';
+            document.getElementById('modalTrabajoSoporteSubmit').innerText = 'Guardar Trabajo';
+            setTimeout(() => { document.getElementById('modalTrabajoSoporteContent').classList.remove('scale-95', 'opacity-0'); }, 10);
+        }
+
+        function openModalEditTrabajoSoporte(id) {
+            const t = trabajosSoporteActuales.find(x => x.id === id);
+            if (!t) return;
+            trabajoIdActual = id;
+            formTrabajoSoporte.reset();
+            modalTrabajoSoporteError.classList.add('hidden');
+            
+            document.getElementById('tsEquipoSerie').value = t.equipo_serie || '';
+            document.getElementById('tsFechaTrabajo').value = t.fecha_trabajo ? t.fecha_trabajo.substring(0,10) : '';
+            document.getElementById('tsTicketSerie').value = t.ticket_serie || '';
+            document.getElementById('tsTicketFecha').value = t.ticket_fecha ? t.ticket_fecha.substring(0,10) : '';
+            document.getElementById('tsDescripcion').value = t.descripcion || '';
+            
+            let t_tipos = t.tipo_trabajo;
+            if (typeof t_tipos === 'string') { try { t_tipos = JSON.parse(t_tipos); } catch(e){} }
+            const checkboxes = document.querySelectorAll('input[name="tsTipoTrabajo"]');
+            checkboxes.forEach(c => {
+                c.checked = Array.isArray(t_tipos) && t_tipos.includes(c.value);
+            });
+
+            document.querySelector('#modalTrabajoSoporte h3').innerText = 'Editar Trabajo de Soporte';
+            document.getElementById('modalTrabajoSoporteSubmit').innerText = 'Actualizar Trabajo';
+            modalTrabajoSoporte.classList.remove('hidden');
             setTimeout(() => { document.getElementById('modalTrabajoSoporteContent').classList.remove('scale-95', 'opacity-0'); }, 10);
         }
 
@@ -974,7 +1026,12 @@
                     descripcion: document.getElementById('tsDescripcion').value
                 };
 
-                await apiRequest('/trabajos', { method: 'POST', body });
+                if (trabajoIdActual) {
+                    await apiRequest(`/trabajos/${trabajoIdActual}`, { method: 'PUT', body });
+                } else {
+                    await apiRequest('/trabajos', { method: 'POST', body });
+                }
+                
                 closeModalTrabajoSoporte();
                 cargarTrabajosSoporte();
             } catch (err) {
@@ -1060,6 +1117,15 @@
                 btnAgregarTecnico.classList.remove('hidden');
             } else {
                 btnAgregarTecnico.classList.add('hidden');
+            }
+
+            // Ocultar pestaña de soporte para técnicos
+            if (user.role === 'tecnico') {
+                document.getElementById('tabLinkSoporte').classList.add('hidden');
+            } else {
+                document.getElementById('tabLinkSoporte').classList.remove('hidden');
+                // Adicionalmente asegurar flex en tabLinkSoporte si no está oculto
+                document.getElementById('tabLinkSoporte').classList.add('flex');
             }
 
             const importCursosCard = document.getElementById('importCursosCard');

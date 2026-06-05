@@ -1060,7 +1060,7 @@ app.get('/api/proyectos', requireLogin, (req, res) => {
     });
 });
 
-app.post('/api/proyectos', requireRole(['admin', 'tecnico']), (req, res) => {
+app.post('/api/proyectos', requireRole(['admin']), (req, res) => {
     const { titulo, descripcion } = req.body;
     if (!titulo) return res.status(400).json({ error: 'El título es requerido' });
 
@@ -1087,7 +1087,7 @@ app.get('/api/trabajos', requireLogin, (req, res) => {
     });
 });
 
-app.post('/api/trabajos', requireRole(['admin', 'tecnico']), (req, res) => {
+app.post('/api/trabajos', requireRole(['admin']), (req, res) => {
     const { proyecto_id, equipo_serie, tipo_trabajo, ticket_serie, ticket_fecha, fecha_trabajo, descripcion } = req.body;
     const tecnico_usuario = req.session.username;
 
@@ -1113,6 +1113,34 @@ app.post('/api/trabajos', requireRole(['admin', 'tecnico']), (req, res) => {
     ], (err) => {
         if (err) return res.status(500).json({ error: err.message });
         res.json({ message: 'Trabajo registrado con éxito' });
+    });
+});
+
+app.put('/api/trabajos/:id', requireRole(['admin']), (req, res) => {
+    const { id } = req.params;
+    const { equipo_serie, tipo_trabajo, ticket_serie, ticket_fecha, fecha_trabajo, descripcion } = req.body;
+
+    if (!equipo_serie || !tipo_trabajo || !fecha_trabajo) {
+        return res.status(400).json({ error: 'Faltan campos obligatorios' });
+    }
+
+    const query = `
+        UPDATE trabajos_soporte 
+        SET equipo_serie = ?, tipo_trabajo = ?, ticket_serie = ?, ticket_fecha = ?, fecha_trabajo = ?, descripcion = ?
+        WHERE id = ?
+    `;
+
+    db.query(query, [
+        equipo_serie,
+        JSON.stringify(tipo_trabajo),
+        ticket_serie || null,
+        ticket_fecha || null,
+        fecha_trabajo,
+        descripcion || null,
+        id
+    ], (err) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ message: 'Trabajo actualizado con éxito' });
     });
 });
 
