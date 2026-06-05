@@ -1064,9 +1064,18 @@ app.post('/api/proyectos', requireRole(['admin']), (req, res) => {
     const { titulo, descripcion } = req.body;
     if (!titulo) return res.status(400).json({ error: 'El título es requerido' });
 
-    db.query('INSERT INTO proyectos_soporte (titulo, descripcion) VALUES (?, ?)', [titulo, descripcion], (err) => {
+    const tituloTrimmed = titulo.trim();
+
+    db.query('SELECT id FROM proyectos_soporte WHERE LOWER(titulo) = LOWER(?)', [tituloTrimmed], (err, results) => {
         if (err) return res.status(500).json({ error: err.message });
-        res.json({ message: 'Proyecto creado con éxito' });
+        if (results.length > 0) {
+            return res.status(400).json({ error: 'Ya existe un proyecto con ese nombre' });
+        }
+
+        db.query('INSERT INTO proyectos_soporte (titulo, descripcion) VALUES (?, ?)', [tituloTrimmed, descripcion], (err) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json({ message: 'Proyecto creado con éxito' });
+        });
     });
 });
 
