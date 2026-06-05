@@ -286,6 +286,23 @@
                     </div>
                 </div>
 
+                <!-- Global KPI Dashboard -->
+                <div id="seccionKPISoporte" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 mb-6">
+                    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">KPI Global: Equipos por Proyecto</h3>
+                            <p class="text-sm text-slate-500">Resumen total de equipos intervenidos en todos los proyectos.</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <input type="date" id="filtroFechaKPI" class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-40" title="Filtrar por fecha" />
+                            <button id="btnLimpiarKPI" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 text-sm font-semibold transition">Limpiar</button>
+                        </div>
+                    </div>
+                    <div class="flex justify-center h-64 relative">
+                        <canvas id="chartKPIGlobal"></canvas>
+                    </div>
+                </div>
+
                 <!-- Trabajos del proyecto seleccionado -->
                 <div id="seccionTrabajosSoporte" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
                     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-6">
@@ -849,6 +866,11 @@
         let trabajoIdActual = null;
         let chartEquiposTecnicoInstancia = null;
 
+        let trabajosGlobalesActuales = [];
+        let chartKPIGlobalInstancia = null;
+        const filtroFechaKPI = document.getElementById('filtroFechaKPI');
+        const btnLimpiarKPI = document.getElementById('btnLimpiarKPI');
+
         // --- FUNCIONES SOPORTE ---
         async function cargarProyectosSoporte() {
             try {
@@ -867,9 +889,67 @@
                     btnNuevoProyecto.classList.add('hidden');
                     btnAgregarTrabajoSoporte.classList.add('hidden');
                 }
+                
+                await cargarKPIGlobal();
             } catch (err) {
                 console.error(err);
             }
+        }
+
+        async function cargarKPIGlobal() {
+            try {
+                trabajosGlobalesActuales = await apiRequest('/trabajos');
+                renderKPIGlobal();
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        function renderKPIGlobal() {
+            const dateFilter = filtroFechaKPI.value;
+            let filtrados = trabajosGlobalesActuales;
+            if (dateFilter) {
+                filtrados = filtrados.filter(t => t.fecha_trabajo && t.fecha_trabajo.startsWith(dateFilter));
+            }
+
+            const counts = {};
+            filtrados.forEach(t => {
+                counts[t.proyecto_id] = (counts[t.proyecto_id] || 0) + 1;
+            });
+
+            const labels = [];
+            const data = [];
+            for (const [pid, count] of Object.entries(counts)) {
+                const proj = proyectosSoporteActuales.find(p => p.id == pid);
+                labels.push(proj ? proj.titulo : `Proyecto #${pid}`);
+                data.push(count);
+            }
+
+            const ctx = document.getElementById('chartKPIGlobal').getContext('2d');
+            if (chartKPIGlobalInstancia) {
+                chartKPIGlobalInstancia.destroy();
+            }
+
+            chartKPIGlobalInstancia = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: [
+                            '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right' }
+                    }
+                }
+            });
         }
 
         async function cargarTrabajosSoporte() {
@@ -1178,6 +1258,7 @@
                 
                 closeModalTrabajoSoporte();
                 cargarTrabajosSoporte();
+                cargarKPIGlobal();
             } catch (err) {
                 modalTrabajoSoporteError.innerText = err.message;
                 modalTrabajoSoporteError.classList.remove('hidden');
@@ -2489,6 +2570,12 @@
 
             // Soporte Events
             selectProyectoActivo.addEventListener('change', cargarTrabajosSoporte);
+            
+            filtroFechaKPI.addEventListener('input', renderKPIGlobal);
+            btnLimpiarKPI.addEventListener('click', () => {
+                filtroFechaKPI.value = '';
+                renderKPIGlobal();
+            });
             
             btnEditarProyecto.addEventListener('click', openModalEditProyecto);
             btnEliminarProyecto.addEventListener('click', handleEliminarProyecto);
