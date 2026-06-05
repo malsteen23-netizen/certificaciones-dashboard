@@ -657,13 +657,19 @@
                 <form id="formTrabajoSoporte" class="space-y-4">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-slate-700 font-medium mb-1 text-sm">Equipo (Serie)*</label>
-                            <input id="tsEquipoSerie" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. SN-12345" />
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Técnico*</label>
+                            <select id="tsTecnicoUsuario" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white">
+                                <option value="">Seleccionar Técnico...</option>
+                            </select>
                         </div>
                         <div>
                             <label class="block text-slate-700 font-medium mb-1 text-sm">Fecha de Trabajo*</label>
                             <input id="tsFechaTrabajo" type="date" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
                         </div>
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm" id="labelEquipoSerie">Equipo (Serie)* <span class="text-xs text-slate-400 font-normal ml-1">(Para múltiples, separar con comas)</span></label>
+                        <input id="tsEquipoSerie" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. SN-12345, SN-67890" />
                     </div>
                     
                     <div>
@@ -941,7 +947,19 @@
             setTimeout(() => { modalProyecto.classList.add('hidden'); }, 300);
         }
 
-        function openModalTrabajoSoporte() {
+        async function loadTecnicosSelect(selectedValue = '') {
+            try {
+                const select = document.getElementById('tsTecnicoUsuario');
+                const techs = await apiRequest('/tecnicos');
+                select.innerHTML = '<option value="">Seleccionar Técnico...</option>';
+                techs.forEach(t => {
+                    const isSelected = (t.usuario === selectedValue) ? 'selected' : '';
+                    select.innerHTML += `<option value="${t.usuario}" ${isSelected}>${t.nombre_completo || t.usuario}</option>`;
+                });
+            } catch(e) { console.error('Error cargando tecnicos', e); }
+        }
+
+        async function openModalTrabajoSoporte() {
             if (!selectProyectoActivo.value) return;
             trabajoIdActual = null;
             formTrabajoSoporte.reset();
@@ -949,17 +967,22 @@
             modalTrabajoSoporte.classList.remove('hidden');
             document.getElementById('tsFechaTrabajo').value = new Date().toISOString().substring(0,10);
             document.querySelector('#modalTrabajoSoporte h3').innerText = 'Agregar Trabajo de Soporte';
+            document.getElementById('labelEquipoSerie').innerHTML = 'Equipo (Serie)* <span class="text-xs text-slate-400 font-normal ml-1">(Para múltiples, separar con comas)</span>';
             document.getElementById('modalTrabajoSoporteSubmit').innerText = 'Guardar Trabajo';
+            
+            await loadTecnicosSelect();
             setTimeout(() => { document.getElementById('modalTrabajoSoporteContent').classList.remove('scale-95', 'opacity-0'); }, 10);
         }
 
-        function openModalEditTrabajoSoporte(id) {
+        async function openModalEditTrabajoSoporte(id) {
             const t = trabajosSoporteActuales.find(x => x.id === id);
             if (!t) return;
             trabajoIdActual = id;
             formTrabajoSoporte.reset();
             modalTrabajoSoporteError.classList.add('hidden');
             
+            await loadTecnicosSelect(t.tecnico_usuario);
+
             document.getElementById('tsEquipoSerie').value = t.equipo_serie || '';
             document.getElementById('tsFechaTrabajo').value = t.fecha_trabajo ? t.fecha_trabajo.substring(0,10) : '';
             document.getElementById('tsTicketSerie').value = t.ticket_serie || '';
@@ -974,6 +997,7 @@
             });
 
             document.querySelector('#modalTrabajoSoporte h3').innerText = 'Editar Trabajo de Soporte';
+            document.getElementById('labelEquipoSerie').innerHTML = 'Equipo (Serie)*'; // No comas para edición
             document.getElementById('modalTrabajoSoporteSubmit').innerText = 'Actualizar Trabajo';
             modalTrabajoSoporte.classList.remove('hidden');
             setTimeout(() => { document.getElementById('modalTrabajoSoporteContent').classList.remove('scale-95', 'opacity-0'); }, 10);
@@ -1019,6 +1043,7 @@
                 const body = {
                     proyecto_id: selectProyectoActivo.value,
                     equipo_serie: document.getElementById('tsEquipoSerie').value,
+                    tecnico_usuario: document.getElementById('tsTecnicoUsuario').value,
                     fecha_trabajo: document.getElementById('tsFechaTrabajo').value,
                     tipo_trabajo: tipo_trabajo,
                     ticket_serie: document.getElementById('tsTicketSerie').value,

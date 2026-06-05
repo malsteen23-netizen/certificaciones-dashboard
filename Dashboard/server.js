@@ -1087,12 +1087,17 @@ app.get('/api/trabajos', requireLogin, (req, res) => {
     });
 });
 
-app.post('/api/trabajos', requireRole(['admin']), (req, res) => {
-    const { proyecto_id, equipo_serie, tipo_trabajo, ticket_serie, ticket_fecha, fecha_trabajo, descripcion } = req.body;
-    const tecnico_usuario = req.session.username;
+app.post('/api/trabajos', requireRole(['admin']), async (req, res) => {
+    const { proyecto_id, equipo_serie, tecnico_usuario, tipo_trabajo, ticket_serie, ticket_fecha, fecha_trabajo, descripcion } = req.body;
+    const final_tecnico = tecnico_usuario || req.session.username;
 
-    if (!proyecto_id || !equipo_serie || !tipo_trabajo || !fecha_trabajo) {
+    if (!proyecto_id || !equipo_serie || !tipo_trabajo || !fecha_trabajo || !final_tecnico) {
         return res.status(400).json({ error: 'Faltan campos obligatorios' });
+    }
+
+    const equipos = equipo_serie.split(',').map(e => e.trim()).filter(e => e);
+    if (equipos.length === 0) {
+        return res.status(400).json({ error: 'Debe especificar al menos un equipo' });
     }
 
     const query = `
@@ -1101,37 +1106,47 @@ app.post('/api/trabajos', requireRole(['admin']), (req, res) => {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `;
 
-    db.query(query, [
-        proyecto_id,
-        tecnico_usuario,
-        equipo_serie,
-        JSON.stringify(tipo_trabajo),
-        ticket_serie || null,
-        ticket_fecha || null,
-        fecha_trabajo,
-        descripcion || null
-    ], (err) => {
-        if (err) return res.status(500).json({ error: err.message });
-        res.json({ message: 'Trabajo registrado con éxito' });
-    });
+    try {
+        for (const eq of equipos) {
+            await new Promise((resolve, reject) => {
+                db.query(query, [
+                    proyecto_id,
+                    final_tecnico,
+                    eq,
+                    JSON.stringify(tipo_trabajo),
+                    ticket_serie || null,
+                    ticket_fecha || null,
+                    fecha_trabajo,
+                    descripcion || null
+                ], (err) => {
+                    if (err) return reject(err);
+                    resolve();
+                });
+            });
+        }
+        res.json({ message: 'Trabajo(s) registrado(s) con éxito' });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
 });
 
 app.put('/api/trabajos/:id', requireRole(['admin']), (req, res) => {
     const { id } = req.params;
-    const { equipo_serie, tipo_trabajo, ticket_serie, ticket_fecha, fecha_trabajo, descripcion } = req.body;
+    const { equipo_serie, tecnico_usuario, tipo_trabajo, ticket_serie, ticket_fecha, fecha_trabajo, descripcion } = req.body;
 
-    if (!equipo_serie || !tipo_trabajo || !fecha_trabajo) {
+    if (!equipo_serie || !tipo_trabajo || !fecha_trabajo || !tecnico_usuario) {
         return res.status(400).json({ error: 'Faltan campos obligatorios' });
     }
 
     const query = `
         UPDATE trabajos_soporte 
-        SET equipo_serie = ?, tipo_trabajo = ?, ticket_serie = ?, ticket_fecha = ?, fecha_trabajo = ?, descripcion = ?
+        SET equipo_serie = ?, tecnico_usuario = ?, tipo_trabajo = ?, ticket_serie = ?, ticket_fecha = ?, fecha_trabajo = ?, descripcion = ?
         WHERE id = ?
     `;
 
     db.query(query, [
         equipo_serie,
+        tecnico_usuario,
         JSON.stringify(tipo_trabajo),
         ticket_serie || null,
         ticket_fecha || null,
