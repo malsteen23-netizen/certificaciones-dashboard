@@ -286,20 +286,34 @@
                     </div>
                 </div>
 
-                <!-- Global KPI Dashboard -->
-                <div id="seccionKPISoporte" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 mb-6">
-                    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-6">
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-800">KPI Global: Equipos por Proyecto</h3>
-                            <p class="text-sm text-slate-500">Resumen total de equipos intervenidos en todos los proyectos.</p>
+                <!-- Dashboards (Side by Side) -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <!-- Global KPI Dashboard -->
+                    <div id="seccionKPISoporte" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex flex-col">
+                        <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 mb-6">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-800">KPI Global: Equipos por Proyecto</h3>
+                                <p class="text-sm text-slate-500">Resumen total en todos los proyectos.</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="date" id="filtroFechaKPI" class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-36" title="Filtrar por fecha" />
+                                <button id="btnLimpiarKPI" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 text-sm font-semibold transition">Limpiar</button>
+                            </div>
                         </div>
-                        <div class="flex items-center gap-3">
-                            <input type="date" id="filtroFechaKPI" class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-40" title="Filtrar por fecha" />
-                            <button id="btnLimpiarKPI" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 text-sm font-semibold transition">Limpiar</button>
+                        <div class="flex-grow flex justify-center items-center relative min-h-[250px]">
+                            <canvas id="chartKPIGlobal"></canvas>
                         </div>
                     </div>
-                    <div class="flex justify-center h-64 relative">
-                        <canvas id="chartKPIGlobal"></canvas>
+
+                    <!-- Project KPI Dashboard (Bar Chart) -->
+                    <div id="chartContainerSoporte" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex flex-col">
+                        <div class="mb-6">
+                            <h3 class="text-lg font-bold text-slate-800">Equipos Intervenidos por Técnico</h3>
+                            <p class="text-sm text-slate-500" id="chartProjectSubtitle">Estadísticas del proyecto seleccionado.</p>
+                        </div>
+                        <div class="flex-grow flex justify-center items-center relative min-h-[250px]">
+                            <canvas id="chartEquiposPorTecnico"></canvas>
+                        </div>
                     </div>
                 </div>
 
@@ -325,10 +339,6 @@
                                 <span>➕</span> Agregar Trabajo
                             </button>
                         </div>
-                    </div>
-
-                    <div id="chartContainerSoporte" class="mb-6 bg-white rounded-xl p-4 border border-slate-100 shadow-sm hidden">
-                        <canvas id="chartEquiposPorTecnico" height="80"></canvas>
                     </div>
 
                     <div class="overflow-x-auto">
@@ -1076,6 +1086,7 @@
                 },
                 options: {
                     responsive: true,
+                    maintainAspectRatio: false,
                     scales: {
                         y: {
                             beginAtZero: true,
@@ -1083,13 +1094,7 @@
                         }
                     },
                     plugins: {
-                        legend: { display: false },
-                        title: {
-                            display: true,
-                            text: 'Equipos Intervenidos por Técnico',
-                            font: { size: 16, weight: 'bold' },
-                            color: '#1e293b'
-                        }
+                        legend: { display: false }
                     }
                 }
             });
