@@ -551,8 +551,13 @@ app.get('/api/admin-data', requireRole(['admin']), (req, res) => {
 
 // API endpoint: Obtener todos los técnicos
 app.get('/api/tecnicos', (req, res) => {
-    // FORCE INDEX evita full-scan en tablas medianas y grandes
-    const query = "SELECT usuario, nombre_completo, email, especialidad, estado, foto_url FROM tecnicos FORCE INDEX (idx_tecnicos_nombre) WHERE estado = 'Activo' ORDER BY nombre_completo ASC";
+    const { all } = req.query;
+    let query = "SELECT usuario, nombre_completo, email, especialidad, estado, foto_url FROM tecnicos FORCE INDEX (idx_tecnicos_nombre)";
+    if (all !== 'true') {
+        query += " WHERE estado = 'Activo'";
+    }
+    query += " ORDER BY nombre_completo ASC";
+
     db.query(query, (err, results) => {
         if (err) return res.status(500).json({ error: err.message });
         res.json(results);

@@ -1143,11 +1143,12 @@
         async function loadTecnicosSelect(selectedValue = '') {
             try {
                 const select = document.getElementById('tsTecnicoUsuario');
-                const techs = await apiRequest('/tecnicos');
+                const techs = await apiRequest('/tecnicos?all=true');
                 select.innerHTML = '<option value="">Seleccionar Técnico...</option>';
                 techs.forEach(t => {
                     const isSelected = (t.usuario === selectedValue) ? 'selected' : '';
-                    select.innerHTML += `<option value="${t.usuario}" ${isSelected}>${t.nombre_completo || t.usuario}</option>`;
+                    const statusLabel = t.estado === 'Inactivo' ? ' (Inactivo)' : '';
+                    select.innerHTML += `<option value="${t.usuario}" ${isSelected}>${t.nombre_completo || t.usuario}${statusLabel}</option>`;
                 });
             } catch(e) { console.error('Error cargando tecnicos', e); }
         }
