@@ -1079,6 +1079,42 @@ app.post('/api/proyectos', requireRole(['admin']), (req, res) => {
     });
 });
 
+app.put('/api/proyectos/:id', requireRole(['admin']), (req, res) => {
+    const { id } = req.params;
+    const { titulo, descripcion } = req.body;
+    if (!titulo) return res.status(400).json({ error: 'El título es requerido' });
+
+    const tituloTrimmed = titulo.trim();
+
+    db.query('SELECT id FROM proyectos_soporte WHERE LOWER(titulo) = LOWER(?) AND id != ?', [tituloTrimmed, id], (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        if (results.length > 0) {
+            return res.status(400).json({ error: 'Ya existe otro proyecto con ese nombre' });
+        }
+
+        db.query('UPDATE proyectos_soporte SET titulo = ?, descripcion = ? WHERE id = ?', [tituloTrimmed, descripcion, id], (err) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json({ message: 'Proyecto actualizado con éxito' });
+        });
+    });
+});
+
+app.delete('/api/proyectos/:id', requireRole(['admin']), (req, res) => {
+    const { id } = req.params;
+    
+    // Primero, validar que no tenga trabajos vinculados, o si los tiene, decidir si se eliminan en cascada.
+    // Asumiremos que el frontend pedirá confirmación y si se borra, se borra en cascada (o la BD lo hace si tiene ON DELETE CASCADE).
+    // Si no tiene ON DELETE CASCADE, debemos borrar los trabajos primero.
+    db.query('DELETE FROM trabajos_soporte WHERE proyecto_id = ?', [id], (err) => {
+        if (err) return res.status(500).json({ error: err.message });
+        
+        db.query('DELETE FROM proyectos_soporte WHERE id = ?', [id], (err2) => {
+            if (err2) return res.status(500).json({ error: err2.message });
+            res.json({ message: 'Proyecto eliminado con éxito' });
+        });
+    });
+});
+
 app.get('/api/trabajos', requireLogin, (req, res) => {
     const { proyecto_id } = req.query;
     let query = 'SELECT * FROM trabajos_soporte';

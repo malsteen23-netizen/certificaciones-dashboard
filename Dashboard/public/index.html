@@ -289,9 +289,13 @@
                 <!-- Trabajos del proyecto seleccionado -->
                 <div id="seccionTrabajosSoporte" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
                     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-6">
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-800" id="tituloProyectoSoporte">Trabajos del Proyecto</h3>
-                            <p class="text-sm text-slate-500">Registros de mantenimiento y soporte del proyecto seleccionado.</p>
+                        <div class="flex items-center gap-3">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-800" id="tituloProyectoSoporte">Trabajos del Proyecto</h3>
+                                <p class="text-sm text-slate-500">Registros de mantenimiento y soporte del proyecto seleccionado.</p>
+                            </div>
+                            <button id="btnEditarProyecto" type="button" class="hidden text-blue-500 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 p-2 rounded-lg transition" title="Editar Proyecto">✏️</button>
+                            <button id="btnEliminarProyecto" type="button" class="hidden text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-2 rounded-lg transition" title="Eliminar Proyecto">🗑️</button>
                         </div>
                         <div class="flex flex-wrap gap-3 items-center">
                             <!-- Filtros -->
@@ -831,17 +835,25 @@
         const filtroFechaSoporte = document.getElementById('filtroFechaSoporte');
         const btnLimpiarFiltrosSoporte = document.getElementById('btnLimpiarFiltrosSoporte');
 
+        const btnEditarProyecto = document.getElementById('btnEditarProyecto');
+        const btnEliminarProyecto = document.getElementById('btnEliminarProyecto');
+
+        let proyectosSoporteActuales = [];
+        let proyectoIdActual = null;
+
         let trabajosSoporteActuales = [];
         let trabajoIdActual = null;
 
         // --- FUNCIONES SOPORTE ---
         async function cargarProyectosSoporte() {
             try {
-                const proyectos = await apiRequest('/proyectos');
+                proyectosSoporteActuales = await apiRequest('/proyectos');
+                const lastSelected = selectProyectoActivo.value;
                 selectProyectoActivo.innerHTML = '<option value="">Seleccionar Proyecto...</option>';
-                proyectos.forEach(p => {
+                proyectosSoporteActuales.forEach(p => {
                     selectProyectoActivo.innerHTML += `<option value="${p.id}">${p.titulo}</option>`;
                 });
+                selectProyectoActivo.value = lastSelected || '';
                 
                 // Mostrar botones si es admin
                 if (currentUser && currentUser.role === 'admin') {
@@ -859,13 +871,19 @@
             const proyectoId = selectProyectoActivo.value;
             if (!proyectoId) {
                 seccionTrabajosSoporte.classList.add('hidden');
+                btnEditarProyecto.classList.add('hidden');
+                btnEliminarProyecto.classList.add('hidden');
                 return;
             }
             seccionTrabajosSoporte.classList.remove('hidden');
             if (currentUser && currentUser.role === 'admin') {
                 btnAgregarTrabajoSoporte.classList.remove('hidden');
+                btnEditarProyecto.classList.remove('hidden');
+                btnEliminarProyecto.classList.remove('hidden');
             } else {
                 btnAgregarTrabajoSoporte.classList.add('hidden');
+                btnEditarProyecto.classList.add('hidden');
+                btnEliminarProyecto.classList.add('hidden');
             }
 
             try {
@@ -936,10 +954,43 @@
         }
 
         function openModalProyecto() {
+            proyectoIdActual = null;
             formProyecto.reset();
             modalProyectoError.classList.add('hidden');
             modalProyecto.classList.remove('hidden');
+            document.querySelector('#modalProyecto h3').innerText = 'Nuevo Proyecto';
+            document.getElementById('modalProyectoSubmit').innerText = 'Guardar Proyecto';
             setTimeout(() => { document.getElementById('modalProyectoContent').classList.remove('scale-95', 'opacity-0'); }, 10);
+        }
+
+        function openModalEditProyecto() {
+            if (!selectProyectoActivo.value) return;
+            const p = proyectosSoporteActuales.find(x => x.id == selectProyectoActivo.value);
+            if (!p) return;
+            proyectoIdActual = p.id;
+            formProyecto.reset();
+            modalProyectoError.classList.add('hidden');
+            
+            document.getElementById('proTitulo').value = p.titulo;
+            document.getElementById('proDescripcion').value = p.descripcion || '';
+            
+            document.querySelector('#modalProyecto h3').innerText = 'Editar Proyecto';
+            document.getElementById('modalProyectoSubmit').innerText = 'Actualizar Proyecto';
+            modalProyecto.classList.remove('hidden');
+            setTimeout(() => { document.getElementById('modalProyectoContent').classList.remove('scale-95', 'opacity-0'); }, 10);
+        }
+
+        async function handleEliminarProyecto() {
+            if (!selectProyectoActivo.value) return;
+            if (!confirm('¿Estás seguro de que deseas eliminar este proyecto y todos sus trabajos registrados? Esta acción no se puede deshacer.')) return;
+            try {
+                await apiRequest(`/proyectos/${selectProyectoActivo.value}`, { method: 'DELETE' });
+                selectProyectoActivo.value = '';
+                cargarProyectosSoporte();
+                cargarTrabajosSoporte();
+            } catch (err) {
+                alert(err.message || 'Error al eliminar el proyecto');
+            }
         }
 
         function closeModalProyecto() {
@@ -1016,7 +1067,13 @@
             try {
                 const titulo = document.getElementById('proTitulo').value;
                 const descripcion = document.getElementById('proDescripcion').value;
-                await apiRequest('/proyectos', { method: 'POST', body: { titulo, descripcion } });
+                
+                if (proyectoIdActual) {
+                    await apiRequest(`/proyectos/${proyectoIdActual}`, { method: 'PUT', body: { titulo, descripcion } });
+                } else {
+                    await apiRequest('/proyectos', { method: 'POST', body: { titulo, descripcion } });
+                }
+                
                 closeModalProyecto();
                 cargarProyectosSoporte();
             } catch (err) {
@@ -2370,6 +2427,9 @@
 
             // Soporte Events
             selectProyectoActivo.addEventListener('change', cargarTrabajosSoporte);
+            
+            btnEditarProyecto.addEventListener('click', openModalEditProyecto);
+            btnEliminarProyecto.addEventListener('click', handleEliminarProyecto);
             
             btnNuevoProyecto.addEventListener('click', openModalProyecto);
             document.getElementById('modalProyectoClose').addEventListener('click', closeModalProyecto);
