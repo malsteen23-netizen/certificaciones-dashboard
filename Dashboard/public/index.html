@@ -310,6 +310,10 @@
                         </div>
                     </div>
 
+                    <div id="chartContainerSoporte" class="mb-6 bg-white rounded-xl p-4 border border-slate-100 shadow-sm hidden">
+                        <canvas id="chartEquiposPorTecnico" height="80"></canvas>
+                    </div>
+
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
@@ -843,6 +847,7 @@
 
         let trabajosSoporteActuales = [];
         let trabajoIdActual = null;
+        let chartEquiposTecnicoInstancia = null;
 
         // --- FUNCIONES SOPORTE ---
         async function cargarProyectosSoporte() {
@@ -908,6 +913,8 @@
 
             tablaTrabajosSoporte.innerHTML = '';
             
+            renderChartSoporte(filtrados);
+            
             const isAdmin = currentUser && currentUser.role === 'admin';
             if (isAdmin) {
                 document.getElementById('th-acciones-soporte').classList.remove('hidden');
@@ -950,6 +957,61 @@
                     ${accionesHtml}
                 `;
                 tablaTrabajosSoporte.appendChild(tr);
+            });
+        }
+
+        function renderChartSoporte(filtrados) {
+            const container = document.getElementById('chartContainerSoporte');
+            if (filtrados.length === 0) {
+                container.classList.add('hidden');
+                return;
+            }
+            container.classList.remove('hidden');
+
+            const counts = {};
+            filtrados.forEach(t => {
+                counts[t.tecnico_usuario] = (counts[t.tecnico_usuario] || 0) + 1;
+            });
+
+            const labels = Object.keys(counts);
+            const data = Object.values(counts);
+
+            const ctx = document.getElementById('chartEquiposPorTecnico').getContext('2d');
+            if (chartEquiposTecnicoInstancia) {
+                chartEquiposTecnicoInstancia.destroy();
+            }
+
+            chartEquiposTecnicoInstancia = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Equipos Intervenidos',
+                        data: data,
+                        backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                        borderColor: 'rgb(59, 130, 246)',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        title: {
+                            display: true,
+                            text: 'Equipos Intervenidos por Técnico',
+                            font: { size: 16, weight: 'bold' },
+                            color: '#1e293b'
+                        }
+                    }
+                }
             });
         }
 
