@@ -388,6 +388,7 @@
                                     <th class="p-4">Serie</th>
                                     <th class="p-4">Marca/Modelo</th>
                                     <th class="p-4">Especificaciones</th>
+                                    <th class="p-4">Área</th>
                                     <th class="p-4">Usuario</th>
                                     <th class="p-4">Estado</th>
                                     <th class="p-4">Red / Ubicación</th>
@@ -2724,15 +2725,15 @@
                         ${a.sistema_operativo ? '<span class="font-semibold text-slate-700">OS:</span> ' + a.sistema_operativo : ''}
                         ${!a.procesador && !a.memoria && !a.almacenamiento && !a.sistema_operativo ? '-' : ''}
                     </td>
+                    <td class="p-4 font-medium text-slate-800">${a.area || '-'}</td>
                     <td class="p-4">${a.usuario || '-'}</td>
                     <td class="p-4">
                         <span class="px-2 py-1 rounded-md text-xs font-bold ${badgeColor}">${a.estado}</span>
                     </td>
                     <td class="p-4 text-xs text-slate-500">
                         ${a.ip ? '<span class="font-semibold text-slate-700">IP:</span> ' + a.ip + '<br>' : ''}
-                        ${a.hostname ? '<span class="font-semibold text-slate-700">Host:</span> ' + a.hostname + '<br>' : ''}
-                        ${a.area ? '<span class="font-semibold text-slate-700">Área:</span> ' + a.area : ''}
-                        ${!a.ip && !a.hostname && !a.area ? '-' : ''}
+                        ${a.hostname ? '<span class="font-semibold text-slate-700">Host:</span> ' + a.hostname : ''}
+                        ${!a.ip && !a.hostname ? '-' : ''}
                     </td>
                     <td class="p-4 text-center space-x-2">
                         ${currentUser?.role === 'admin' ? `<button class="text-blue-500 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 p-1.5 rounded transition" onclick='editarActivo(${JSON.stringify(a).replace(/'/g, "&#39;")})' title="Editar">✏️</button>` : ''}
