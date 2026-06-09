@@ -75,6 +75,9 @@
                     <a href="#" id="tabLinkSoporte" class="flex items-center gap-3 py-3 px-4 rounded-xl font-medium transition-all duration-200 hover:bg-slate-800/80">
                         <span>🛠️</span> Soporte Técnico
                     </a>
+                    <a href="#" id="tabLinkActivos" class="flex items-center gap-3 py-3 px-4 rounded-xl font-medium transition-all duration-200 hover:bg-slate-800/80">
+                        <span>💻</span> Activos Informáticos
+                    </a>
                 </nav>
             </div>
             <div class="pt-6 border-t border-slate-800 space-y-2">
@@ -361,7 +364,131 @@
                     </div>
                 </div>
             </div>
+
+            <!-- CONTENIDO PESTAÑA: ACTIVOS INFORMATICOS -->
+            <div id="tabContentActivos" class="hidden space-y-8">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-white p-6 rounded-2xl shadow-sm border border-slate-100 gap-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">Inventario de Activos Informáticos</h3>
+                        <p class="text-sm text-slate-500">Gestión y seguimiento de equipos asignados.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-3 items-center">
+                        <input type="text" id="filtroActivos" placeholder="Buscar por serie, modelo o usuario..." class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-64" />
+                        <button id="btnAgregarActivo" type="button" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            <span>➕</span> Registrar Activo
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 uppercase text-xs font-bold border-b border-slate-100">
+                                    <th class="p-4">Serie</th>
+                                    <th class="p-4">Marca/Modelo</th>
+                                    <th class="p-4">Usuario</th>
+                                    <th class="p-4">Estado</th>
+                                    <th class="p-4">IP / Hostname</th>
+                                    <th class="p-4 text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-activos" class="divide-y divide-slate-100 text-sm text-slate-700">
+                                <!-- Dynamic assets -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </main>
+    </div>
+
+    <!-- Modal Activo Informático -->
+    <div id="modalActivo" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden transform transition-all duration-300 scale-95 opacity-0" id="modalActivoContent">
+            <div class="p-8 max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-2xl font-bold text-slate-900" id="modalActivoTitle">Registrar Activo</h3>
+                    <button id="modalActivoClose" class="text-slate-400 hover:text-slate-600 text-2xl font-bold focus:outline-none">&times;</button>
+                </div>
+                <form id="formActivo" class="space-y-4">
+                    <input type="hidden" id="actId" />
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Serie*</label>
+                            <input id="actSerie" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. PF234L" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Marca / Modelo</label>
+                            <input id="actMarcaModelo" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. Lenovo Thinkpad" />
+                        </div>
+                    </div>
+                    
+                    <h4 class="font-bold text-slate-800 text-sm border-b pb-1 mt-6 mb-3">Especificaciones</h4>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Procesador</label>
+                            <input id="actProcesador" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. Intel Core i5" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Memoria RAM</label>
+                            <input id="actMemoria" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. 16GB" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Almacenamiento</label>
+                            <input id="actAlmacenamiento" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. 512GB M.2" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Sistema Operativo</label>
+                            <input id="actSO" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. Windows 11 Pro" />
+                        </div>
+                    </div>
+
+                    <h4 class="font-bold text-slate-800 text-sm border-b pb-1 mt-6 mb-3">Red y Ubicación</h4>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Hostname</label>
+                            <input id="actHostname" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. PC-VENTAS-01" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Dirección IP</label>
+                            <input id="actIP" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. 192.168.1.50" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Área</label>
+                            <input id="actArea" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. Contabilidad" />
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 mt-6">
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Estado</label>
+                            <select id="actEstado" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-sm">
+                                <option value="Disponible">Disponible</option>
+                                <option value="Asignado">Asignado</option>
+                                <option value="Mantenimiento">Mantenimiento</option>
+                                <option value="Baja">Baja</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Usuario Asignado</label>
+                            <input id="actUsuario" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. Juan Perez" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Comentarios</label>
+                        <textarea id="actComentarios" rows="3" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="Detalles adicionales..."></textarea>
+                    </div>
+
+                    <div id="modalActivoError" class="text-sm text-red-600 hidden bg-red-50 p-3 rounded-xl"></div>
+                    <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
+                        <button id="modalActivoCancel" type="button" class="rounded-xl border border-slate-200 text-slate-700 px-5 py-2.5 font-semibold hover:bg-slate-50 transition text-sm">Cancelar</button>
+                        <button id="modalActivoSubmit" type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Guardar Activo</button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 
     <!-- Modal Agregar Técnico -->
@@ -1440,6 +1567,12 @@
                 content: document.getElementById('tabContentSoporte'),
                 title: 'Soporte Técnico',
                 subTitle: 'Gestión de proyectos y seguimiento de trabajos diarios'
+            },
+            activos: {
+                link: document.getElementById('tabLinkActivos'),
+                content: document.getElementById('tabContentActivos'),
+                title: 'Inventario de Activos Informáticos',
+                subTitle: 'Gestión y seguimiento de equipos asignados'
             }
         };
 
@@ -2530,6 +2663,160 @@
             }
         }
 
+        // ============================================================================
+        // LÓGICA: ACTIVOS INFORMÁTICOS
+        // ============================================================================
+        let activosData = [];
+
+        async function cargarActivos() {
+            try {
+                const res = await fetch('/api/activos');
+                if (!res.ok) throw new Error('Error al cargar activos');
+                activosData = await res.json();
+                renderTablaActivos();
+            } catch (err) {
+                console.error(err);
+                alert('No se pudieron cargar los activos informáticos');
+            }
+        }
+
+        function renderTablaActivos() {
+            const tbody = document.getElementById('tabla-activos');
+            tbody.innerHTML = '';
+            
+            const filtro = document.getElementById('filtroActivos').value.toLowerCase();
+            const filtrados = activosData.filter(a => {
+                const s = a.serie?.toLowerCase() || '';
+                const m = a.marca_modelo?.toLowerCase() || '';
+                const u = a.usuario?.toLowerCase() || '';
+                return s.includes(filtro) || m.includes(filtro) || u.includes(filtro);
+            });
+
+            filtrados.forEach(a => {
+                let badgeColor = 'bg-slate-100 text-slate-700';
+                if (a.estado === 'Asignado') badgeColor = 'bg-blue-100 text-blue-700';
+                else if (a.estado === 'Disponible') badgeColor = 'bg-green-100 text-green-700';
+                else if (a.estado === 'Mantenimiento') badgeColor = 'bg-amber-100 text-amber-700';
+                else if (a.estado === 'Baja') badgeColor = 'bg-red-100 text-red-700';
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="p-4 font-medium text-slate-900">${a.serie}</td>
+                    <td class="p-4">${a.marca_modelo || '-'}</td>
+                    <td class="p-4">${a.usuario || '-'}</td>
+                    <td class="p-4">
+                        <span class="px-2 py-1 rounded-md text-xs font-bold ${badgeColor}">${a.estado}</span>
+                    </td>
+                    <td class="p-4 text-xs text-slate-500">
+                        ${a.ip ? 'IP: ' + a.ip + '<br>' : ''}
+                        ${a.hostname ? 'Host: ' + a.hostname : ''}
+                    </td>
+                    <td class="p-4 text-center space-x-2">
+                        <button class="text-blue-500 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 p-1.5 rounded transition" onclick='editarActivo(${JSON.stringify(a).replace(/'/g, "&#39;")})' title="Editar">✏️</button>
+                        ${currentRole === 'admin' ? `<button class="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-1.5 rounded transition" onclick="eliminarActivo(${a.id})" title="Eliminar">🗑️</button>` : ''}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openModalActivo(isEdit = false) {
+            document.getElementById('modalActivoError').classList.add('hidden');
+            if (!isEdit) {
+                document.getElementById('formActivo').reset();
+                document.getElementById('actId').value = '';
+                document.getElementById('modalActivoTitle').textContent = 'Registrar Activo';
+            } else {
+                document.getElementById('modalActivoTitle').textContent = 'Editar Activo';
+            }
+            
+            const modal = document.getElementById('modalActivo');
+            const content = document.getElementById('modalActivoContent');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeModalActivo() {
+            const modal = document.getElementById('modalActivo');
+            const content = document.getElementById('modalActivoContent');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function editarActivo(activo) {
+            document.getElementById('actId').value = activo.id;
+            document.getElementById('actSerie').value = activo.serie || '';
+            document.getElementById('actMarcaModelo').value = activo.marca_modelo || '';
+            document.getElementById('actProcesador').value = activo.procesador || '';
+            document.getElementById('actMemoria').value = activo.memoria || '';
+            document.getElementById('actAlmacenamiento').value = activo.almacenamiento || '';
+            document.getElementById('actSO').value = activo.sistema_operativo || '';
+            document.getElementById('actHostname').value = activo.hostname || '';
+            document.getElementById('actIP').value = activo.ip || '';
+            document.getElementById('actArea').value = activo.area || '';
+            document.getElementById('actEstado').value = activo.estado || 'Disponible';
+            document.getElementById('actUsuario').value = activo.usuario || '';
+            document.getElementById('actComentarios').value = activo.comentarios || '';
+            openModalActivo(true);
+        }
+
+        async function handleActivoSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('actId').value;
+            const data = {
+                serie: document.getElementById('actSerie').value,
+                marca_modelo: document.getElementById('actMarcaModelo').value,
+                procesador: document.getElementById('actProcesador').value,
+                memoria: document.getElementById('actMemoria').value,
+                almacenamiento: document.getElementById('actAlmacenamiento').value,
+                sistema_operativo: document.getElementById('actSO').value,
+                hostname: document.getElementById('actHostname').value,
+                ip: document.getElementById('actIP').value,
+                area: document.getElementById('actArea').value,
+                estado: document.getElementById('actEstado').value,
+                usuario: document.getElementById('actUsuario').value,
+                comentarios: document.getElementById('actComentarios').value
+            };
+
+            const url = id ? '/api/activos/' + id : '/api/activos';
+            const method = id ? 'PUT' : 'POST';
+
+            try {
+                const res = await fetch(url, {
+                    method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                if (!res.ok) throw new Error(result.error || 'Error al guardar activo');
+                
+                closeModalActivo();
+                cargarActivos();
+            } catch (err) {
+                const errDiv = document.getElementById('modalActivoError');
+                errDiv.textContent = err.message;
+                errDiv.classList.remove('hidden');
+            }
+        }
+
+        async function eliminarActivo(id) {
+            if (!confirm('¿Estás seguro de que deseas eliminar este activo?')) return;
+            try {
+                const res = await fetch('/api/activos/' + id, { method: 'DELETE' });
+                const result = await res.json();
+                if (!res.ok) throw new Error(result.error || 'Error al eliminar');
+                cargarActivos();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
         // Event listeners & initialization
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('loginButton').addEventListener('click', handleLogin);
@@ -2544,6 +2831,7 @@
             document.getElementById('tabLinkTecnicos').addEventListener('click', (e) => { e.preventDefault(); switchTab('tecnicos'); });
             document.getElementById('tabLinkCursos').addEventListener('click', (e) => { e.preventDefault(); switchTab('cursos'); });
             document.getElementById('tabLinkSoporte').addEventListener('click', (e) => { e.preventDefault(); switchTab('soporte'); cargarProyectosSoporte(); });
+            document.getElementById('tabLinkActivos').addEventListener('click', (e) => { e.preventDefault(); switchTab('activos'); cargarActivos(); });
 
             // Technician Modal events
             btnAgregarTecnico.addEventListener('click', openModal);
@@ -2613,6 +2901,12 @@
                 filtroFechaSoporte.value = '';
                 renderTablaTrabajosSoporte();
             });
+            // Activos Informáticos Events
+            document.getElementById('btnAgregarActivo').addEventListener('click', () => openModalActivo(false));
+            document.getElementById('modalActivoClose').addEventListener('click', closeModalActivo);
+            document.getElementById('modalActivoCancel').addEventListener('click', closeModalActivo);
+            document.getElementById('formActivo').addEventListener('submit', handleActivoSubmit);
+            document.getElementById('filtroActivos').addEventListener('input', renderTablaActivos);
 
             checkSession();
         });
