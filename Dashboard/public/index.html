@@ -387,6 +387,7 @@
                                 <tr class="bg-slate-50 text-slate-500 uppercase text-xs font-bold border-b border-slate-100">
                                     <th class="p-4">Serie</th>
                                     <th class="p-4">Marca/Modelo</th>
+                                    <th class="p-4">Especificaciones</th>
                                     <th class="p-4">Usuario</th>
                                     <th class="p-4">Estado</th>
                                     <th class="p-4">IP / Hostname</th>
@@ -2701,6 +2702,13 @@
                 tr.innerHTML = `
                     <td class="p-4 font-medium text-slate-900">${a.serie}</td>
                     <td class="p-4">${a.marca_modelo || '-'}</td>
+                    <td class="p-4 text-xs text-slate-600">
+                        ${a.procesador ? '<span class="font-semibold text-slate-700">CPU:</span> ' + a.procesador + '<br>' : ''}
+                        ${a.memoria ? '<span class="font-semibold text-slate-700">RAM:</span> ' + a.memoria + '<br>' : ''}
+                        ${a.almacenamiento ? '<span class="font-semibold text-slate-700">Disco:</span> ' + a.almacenamiento + '<br>' : ''}
+                        ${a.sistema_operativo ? '<span class="font-semibold text-slate-700">OS:</span> ' + a.sistema_operativo : ''}
+                        ${!a.procesador && !a.memoria && !a.almacenamiento && !a.sistema_operativo ? '-' : ''}
+                    </td>
                     <td class="p-4">${a.usuario || '-'}</td>
                     <td class="p-4">
                         <span class="px-2 py-1 rounded-md text-xs font-bold ${badgeColor}">${a.estado}</span>
