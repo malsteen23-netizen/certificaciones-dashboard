@@ -1495,6 +1495,21 @@
                 document.getElementById('tabLinkSoporte').classList.add('flex');
             }
 
+            // Permisos de Activos Informáticos
+            if (user.role === 'admin' || user.role === 'auditor') {
+                document.getElementById('tabLinkActivos').classList.remove('hidden');
+                document.getElementById('tabLinkActivos').classList.add('flex');
+                if (user.role === 'auditor') {
+                    document.getElementById('btnAgregarActivo').classList.add('hidden');
+                } else {
+                    document.getElementById('btnAgregarActivo').classList.remove('hidden');
+                }
+            } else {
+                document.getElementById('tabLinkActivos').classList.add('hidden');
+                document.getElementById('tabLinkActivos').classList.remove('flex');
+            }
+
+
             const importCursosCard = document.getElementById('importCursosCard');
             importCursosCard.classList.remove('hidden');
             document.getElementById('importExcelCard').classList.remove('hidden');
@@ -2718,7 +2733,7 @@
                         ${a.hostname ? 'Host: ' + a.hostname : ''}
                     </td>
                     <td class="p-4 text-center space-x-2">
-                        <button class="text-blue-500 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 p-1.5 rounded transition" onclick='editarActivo(${JSON.stringify(a).replace(/'/g, "&#39;")})' title="Editar">✏️</button>
+                        ${currentUser?.role === 'admin' ? `<button class="text-blue-500 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 p-1.5 rounded transition" onclick='editarActivo(${JSON.stringify(a).replace(/'/g, "&#39;")})' title="Editar">✏️</button>` : ''}
                         ${currentUser?.role === 'admin' ? `<button class="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-1.5 rounded transition" onclick="eliminarActivo(${a.id})" title="Eliminar">🗑️</button>` : ''}
                     </td>
                 `;

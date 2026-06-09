@@ -1214,7 +1214,7 @@ app.put('/api/trabajos/:id', requireRole(['admin']), (req, res) => {
 // ============================================================================
 
 // API endpoint: Obtener todos los activos
-app.get('/api/activos', requireRole(['admin', 'tecnico']), (req, res) => {
+app.get('/api/activos', requireRole(['admin', 'auditor']), (req, res) => {
     const query = 'SELECT * FROM activos_informaticos ORDER BY id DESC';
     db.query(query, (err, results) => {
         if (err) return res.status(500).json({ error: err.message });
@@ -1223,7 +1223,7 @@ app.get('/api/activos', requireRole(['admin', 'tecnico']), (req, res) => {
 });
 
 // API endpoint: Crear un activo
-app.post('/api/activos', requireRole(['admin', 'tecnico']), (req, res) => {
+app.post('/api/activos', requireRole(['admin']), (req, res) => {
     const { serie, marca_modelo, procesador, memoria, almacenamiento, sistema_operativo, hostname, area, ip, estado, usuario, comentarios } = req.body;
     if (!serie) {
         return res.status(400).json({ error: 'La serie es requerida' });
@@ -1247,7 +1247,7 @@ app.post('/api/activos', requireRole(['admin', 'tecnico']), (req, res) => {
 });
 
 // API endpoint: Editar un activo
-app.put('/api/activos/:id', requireRole(['admin', 'tecnico']), (req, res) => {
+app.put('/api/activos/:id', requireRole(['admin']), (req, res) => {
     const { id } = req.params;
     const { serie, marca_modelo, procesador, memoria, almacenamiento, sistema_operativo, hostname, area, ip, estado, usuario, comentarios } = req.body;
     if (!serie) {
