@@ -2670,9 +2670,7 @@
 
         async function cargarActivos() {
             try {
-                const res = await fetch('/api/activos');
-                if (!res.ok) throw new Error('Error al cargar activos');
-                activosData = await res.json();
+                activosData = await apiRequest('/activos');
                 renderTablaActivos();
             } catch (err) {
                 console.error(err);
@@ -2713,7 +2711,7 @@
                     </td>
                     <td class="p-4 text-center space-x-2">
                         <button class="text-blue-500 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 p-1.5 rounded transition" onclick='editarActivo(${JSON.stringify(a).replace(/'/g, "&#39;")})' title="Editar">✏️</button>
-                        ${currentRole === 'admin' ? `<button class="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-1.5 rounded transition" onclick="eliminarActivo(${a.id})" title="Eliminar">🗑️</button>` : ''}
+                        ${currentUser?.role === 'admin' ? `<button class="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-1.5 rounded transition" onclick="eliminarActivo(${a.id})" title="Eliminar">🗑️</button>` : ''}
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -2784,23 +2782,20 @@
                 comentarios: document.getElementById('actComentarios').value
             };
 
-            const url = id ? '/api/activos/' + id : '/api/activos';
+            const url = id ? '/activos/' + id : '/activos';
             const method = id ? 'PUT' : 'POST';
 
             try {
-                const res = await fetch(url, {
+                await apiRequest(url, {
                     method,
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(data)
+                    body: data
                 });
-                const result = await res.json();
-                if (!res.ok) throw new Error(result.error || 'Error al guardar activo');
                 
                 closeModalActivo();
                 cargarActivos();
             } catch (err) {
                 const errDiv = document.getElementById('modalActivoError');
-                errDiv.textContent = err.message;
+                errDiv.textContent = err.message || 'Error al guardar activo';
                 errDiv.classList.remove('hidden');
             }
         }
@@ -2808,12 +2803,10 @@
         async function eliminarActivo(id) {
             if (!confirm('¿Estás seguro de que deseas eliminar este activo?')) return;
             try {
-                const res = await fetch('/api/activos/' + id, { method: 'DELETE' });
-                const result = await res.json();
-                if (!res.ok) throw new Error(result.error || 'Error al eliminar');
+                await apiRequest('/activos/' + id, { method: 'DELETE' });
                 cargarActivos();
             } catch (err) {
-                alert(err.message);
+                alert(err.message || 'Error al eliminar');
             }
         }
 
