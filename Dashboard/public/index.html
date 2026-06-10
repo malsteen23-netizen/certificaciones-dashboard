@@ -354,6 +354,7 @@
                                     <th class="p-4">Trabajos Realizados</th>
                                     <th class="p-4">Ticket</th>
                                     <th class="p-4">Descripción</th>
+                                    <th class="p-4">Estado</th>
                                     <th id="th-acciones-soporte" class="p-4 text-center hidden w-20">Acciones</th>
                                 </tr>
                             </thead>
@@ -837,9 +838,19 @@
                             <input id="tsFechaTrabajo" type="date" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
                         </div>
                     </div>
-                    <div>
-                        <label class="block text-slate-700 font-medium mb-1 text-sm" id="labelEquipoSerie">Equipo (Serie)* <span class="text-xs text-slate-400 font-normal ml-1">(Para múltiples, separar con comas)</span></label>
-                        <input id="tsEquipoSerie" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. SN-12345, SN-67890" />
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm" id="labelEquipoSerie">Equipo (Serie)* <span class="text-xs text-slate-400 font-normal ml-1">(Para múltiples, separar con comas)</span></label>
+                            <input id="tsEquipoSerie" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. SN-12345, SN-67890" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Estado*</label>
+                            <select id="tsEstado" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white">
+                                <option value="Asignado">Asignado</option>
+                                <option value="En revisión">En revisión</option>
+                                <option value="Finalizado">Finalizado</option>
+                            </select>
+                        </div>
                     </div>
                     
                     <div>
@@ -1186,6 +1197,7 @@
                     <td class="p-4 flex flex-wrap gap-1">${tiposStr}</td>
                     <td class="p-4">${t.ticket_serie ? `<span class="bg-slate-100 px-2 py-1 rounded text-xs">${t.ticket_serie}</span>` : '-'}</td>
                     <td class="p-4 max-w-xs truncate" title="${t.descripcion || ''}">${t.descripcion || '-'}</td>
+                    <td class="p-4"><span class="bg-indigo-50 text-indigo-700 text-xs px-2 py-1 rounded-md font-medium border border-indigo-100">${t.estado || 'Asignado'}</span></td>
                     ${accionesHtml}
                 `;
                 tablaTrabajosSoporte.appendChild(tr);
@@ -1308,6 +1320,7 @@
             modalTrabajoSoporteError.classList.add('hidden');
             modalTrabajoSoporte.classList.remove('hidden');
             document.getElementById('tsFechaTrabajo').value = new Date().toISOString().substring(0,10);
+            document.getElementById('tsEstado').value = 'Asignado';
             document.querySelector('#modalTrabajoSoporte h3').innerText = 'Agregar Trabajo de Soporte';
             document.getElementById('labelEquipoSerie').innerHTML = 'Equipo (Serie)* <span class="text-xs text-slate-400 font-normal ml-1">(Para múltiples, separar con comas)</span>';
             document.getElementById('modalTrabajoSoporteSubmit').innerText = 'Guardar Trabajo';
@@ -1342,6 +1355,7 @@
 
             document.getElementById('tsEquipoSerie').value = t.equipo_serie || '';
             document.getElementById('tsFechaTrabajo').value = t.fecha_trabajo ? t.fecha_trabajo.substring(0,10) : '';
+            document.getElementById('tsEstado').value = t.estado || 'Asignado';
             document.getElementById('tsTicketSerie').value = t.ticket_serie || '';
             document.getElementById('tsTicketFecha').value = t.ticket_fecha ? t.ticket_fecha.substring(0,10) : '';
             document.getElementById('tsDescripcion').value = t.descripcion || '';
@@ -1411,7 +1425,8 @@
                     tipo_trabajo: tipo_trabajo,
                     ticket_serie: document.getElementById('tsTicketSerie').value,
                     ticket_fecha: document.getElementById('tsTicketFecha').value || null,
-                    descripcion: document.getElementById('tsDescripcion').value
+                    descripcion: document.getElementById('tsDescripcion').value,
+                    estado: document.getElementById('tsEstado').value
                 };
 
                 if (trabajoIdActual) {

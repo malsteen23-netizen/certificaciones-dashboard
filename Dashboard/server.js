@@ -1138,7 +1138,7 @@ app.get('/api/trabajos', requireLogin, (req, res) => {
 });
 
 app.post('/api/trabajos', requireRole(['admin']), async (req, res) => {
-    const { proyecto_id, equipo_serie, tecnico_usuario, tipo_trabajo, ticket_serie, ticket_fecha, fecha_trabajo, descripcion } = req.body;
+    const { proyecto_id, equipo_serie, tecnico_usuario, tipo_trabajo, ticket_serie, ticket_fecha, fecha_trabajo, descripcion, estado } = req.body;
     const final_tecnico = tecnico_usuario || req.session.username;
 
     if (!proyecto_id || !equipo_serie || !tipo_trabajo || !fecha_trabajo || !final_tecnico) {
@@ -1152,8 +1152,8 @@ app.post('/api/trabajos', requireRole(['admin']), async (req, res) => {
 
     const query = `
         INSERT INTO trabajos_soporte 
-        (proyecto_id, tecnico_usuario, equipo_serie, tipo_trabajo, ticket_serie, ticket_fecha, fecha_trabajo, descripcion)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        (proyecto_id, tecnico_usuario, equipo_serie, tipo_trabajo, ticket_serie, ticket_fecha, fecha_trabajo, descripcion, estado)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
 
     try {
@@ -1167,7 +1167,8 @@ app.post('/api/trabajos', requireRole(['admin']), async (req, res) => {
                     ticket_serie || null,
                     ticket_fecha || null,
                     fecha_trabajo,
-                    descripcion || null
+                    descripcion || null,
+                    estado || 'Asignado'
                 ], (err) => {
                     if (err) return reject(err);
                     resolve();
@@ -1182,7 +1183,7 @@ app.post('/api/trabajos', requireRole(['admin']), async (req, res) => {
 
 app.put('/api/trabajos/:id', requireRole(['admin']), (req, res) => {
     const { id } = req.params;
-    const { equipo_serie, tecnico_usuario, tipo_trabajo, ticket_serie, ticket_fecha, fecha_trabajo, descripcion } = req.body;
+    const { equipo_serie, tecnico_usuario, tipo_trabajo, ticket_serie, ticket_fecha, fecha_trabajo, descripcion, estado } = req.body;
 
     if (!equipo_serie || !tipo_trabajo || !fecha_trabajo || !tecnico_usuario) {
         return res.status(400).json({ error: 'Faltan campos obligatorios' });
@@ -1190,7 +1191,7 @@ app.put('/api/trabajos/:id', requireRole(['admin']), (req, res) => {
 
     const query = `
         UPDATE trabajos_soporte 
-        SET equipo_serie = ?, tecnico_usuario = ?, tipo_trabajo = ?, ticket_serie = ?, ticket_fecha = ?, fecha_trabajo = ?, descripcion = ?
+        SET equipo_serie = ?, tecnico_usuario = ?, tipo_trabajo = ?, ticket_serie = ?, ticket_fecha = ?, fecha_trabajo = ?, descripcion = ?, estado = ?
         WHERE id = ?
     `;
 
@@ -1202,6 +1203,7 @@ app.put('/api/trabajos/:id', requireRole(['admin']), (req, res) => {
         ticket_fecha || null,
         fecha_trabajo,
         descripcion || null,
+        estado || 'Asignado',
         id
     ], (err) => {
         if (err) return res.status(500).json({ error: err.message });
