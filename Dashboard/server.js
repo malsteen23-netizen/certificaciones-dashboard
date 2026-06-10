@@ -1332,6 +1332,103 @@ app.get('/api/inventario/history', (req, res) => {
     });
 });
 
+// --- INVENTARIO ADICIONAL ENDPOINTS ---
+
+app.put('/api/inventario/assets/:id', (req, res) => {
+    const { serial_number, equipment_type, brand, model, status } = req.body;
+    db.query('UPDATE inv_assets SET serial_number=?, asset_type=?, brand=?, model=?, status=? WHERE id=?', 
+        [serial_number, equipment_type, brand, model, status, req.params.id], 
+        (err) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json({ message: 'Actualizado' });
+        });
+});
+
+app.delete('/api/inventario/assets/:id', (req, res) => {
+    db.query('DELETE FROM inv_assets WHERE id=?', [req.params.id], (err) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ message: 'Eliminado' });
+    });
+});
+
+app.post('/api/inventario/projects', (req, res) => {
+    const { company_name, project_name, location } = req.body;
+    db.query('INSERT INTO inv_projects (name, company, location) VALUES (?, ?, ?)', 
+        [project_name || company_name, company_name, location], 
+        (err) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json({ message: 'Creado' });
+        });
+});
+
+app.put('/api/inventario/projects/:id', (req, res) => {
+    const { company_name, project_name, location } = req.body;
+    db.query('UPDATE inv_projects SET name=?, company=?, location=? WHERE id=?', 
+        [project_name || company_name, company_name, location, req.params.id], 
+        (err) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json({ message: 'Actualizado' });
+        });
+});
+
+app.delete('/api/inventario/projects/:id', (req, res) => {
+    db.query('DELETE FROM inv_projects WHERE id=?', [req.params.id], (err) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ message: 'Eliminado' });
+    });
+});
+
+app.post('/api/inventario/assignments', (req, res) => {
+    const { serial_number, project_id, assigned_user, assigned_date } = req.body;
+    // We need asset_id from serial_number
+    db.query('SELECT id FROM inv_assets WHERE serial_number=?', [serial_number], (err, assets) => {
+        if (err || assets.length === 0) return res.status(404).json({ error: 'Activo no encontrado' });
+        const asset_id = assets[0].id;
+        db.query('INSERT INTO inv_assignments (asset_id, project_id, assigned_user, status, assigned_date) VALUES (?, ?, ?, ?, ?)',
+            [asset_id, project_id, assigned_user, 'activo', assigned_date || new Date()],
+            (err) => {
+                if (err) return res.status(500).json({ error: err.message });
+                db.query('UPDATE inv_assets SET status=? WHERE id=?', ['alquilado', asset_id], () => {
+                    res.json({ message: 'Asignado' });
+                });
+            });
+    });
+});
+
+app.put('/api/inventario/assignments/:id', (req, res) => {
+    const { status, return_date } = req.body;
+    db.query('UPDATE inv_assignments SET status=?, return_date=? WHERE id=?', 
+        [status, return_date, req.params.id], 
+        (err) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json({ message: 'Actualizado' });
+        });
+});
+
+app.get('/api/inventario/users', (req, res) => {
+    db.query('SELECT id, username, email, full_name, role, is_active FROM inv_users ORDER BY username', (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(results);
+    });
+});
+
+app.post('/api/inventario/users', (req, res) => {
+    const { username, full_name, password_hash, role } = req.body;
+    db.query('INSERT INTO inv_users (username, full_name, password_hash, role) VALUES (?, ?, ?, ?)', 
+        [username, full_name, password_hash, role], 
+        (err) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json({ message: 'Creado' });
+        });
+});
+
+app.delete('/api/inventario/users/:id', (req, res) => {
+    db.query('DELETE FROM inv_users WHERE id=?', [req.params.id], (err) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ message: 'Eliminado' });
+    });
+});
+
 // -----------------------------------
 
 // Iniciar servidor o exportar para Vercel

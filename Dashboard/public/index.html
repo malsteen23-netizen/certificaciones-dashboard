@@ -408,34 +408,134 @@
             </div>
 
             <!-- CONTENIDO PESTAÑA: INVENTARIO -->
-            <div id="tabContentInventario" class="hidden space-y-8">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-white p-6 rounded-2xl shadow-sm border border-slate-100 gap-4">
-                    <div>
-                        <h3 class="text-lg font-bold text-slate-800">Inventario de Activos (Módulo Migrado)</h3>
-                        <p class="text-sm text-slate-500">Gestión de activos, proyectos y asignaciones del módulo de Inventario TI.</p>
+            <div id="tabContentInventario" class="hidden space-y-6">
+                <!-- Header con Título y Navegación Interna (Pills) -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4 pb-4 border-b border-slate-100">
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                                <span>📦</span> Inventario de Activos TI
+                            </h3>
+                            <p class="text-sm text-slate-500">Gestión completa de equipos, proyectos, asignaciones y usuarios.</p>
+                        </div>
+                    </div>
+                    <!-- Píldoras de Navegación Interna -->
+                    <div class="flex flex-wrap gap-2" id="invNavPills">
+                        <button class="inv-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-blue-600 text-white shadow-sm" data-target="invDashboard">Dashboard</button>
+                        <button class="inv-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200" data-target="invActivos">Activos</button>
+                        <button class="inv-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200" data-target="invEmpresas">Empresas</button>
+                        <button class="inv-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200" data-target="invAsignaciones">Asignaciones</button>
+                        <button class="inv-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200" data-target="invUsuarios">Usuarios</button>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-                        <h4 class="text-md font-bold mb-4">Activos</h4>
-                        <div class="overflow-y-auto max-h-96">
+                <!-- CONTENEDORES DE LAS SUB-PESTAÑAS -->
+                
+                <!-- 1. Dashboard -->
+                <div id="invDashboard" class="inv-tab-content space-y-6">
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 text-center">
+                            <span class="text-slate-400 text-xs font-bold uppercase">Total</span>
+                            <div id="invStatTotal" class="text-3xl font-extrabold text-slate-800 mt-1">-</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 text-center">
+                            <span class="text-green-500 text-xs font-bold uppercase">Disponibles</span>
+                            <div id="invStatDisp" class="text-3xl font-extrabold text-green-600 mt-1">-</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 text-center">
+                            <span class="text-blue-500 text-xs font-bold uppercase">Alquilados</span>
+                            <div id="invStatAlq" class="text-3xl font-extrabold text-blue-600 mt-1">-</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 text-center">
+                            <span class="text-orange-500 text-xs font-bold uppercase">Mantenimiento</span>
+                            <div id="invStatMant" class="text-3xl font-extrabold text-orange-600 mt-1">-</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 text-center">
+                            <span class="text-indigo-500 text-xs font-bold uppercase">Proyectos</span>
+                            <div id="invStatProj" class="text-3xl font-extrabold text-indigo-600 mt-1">-</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 text-center">
+                            <span class="text-teal-500 text-xs font-bold uppercase">Con Garantía</span>
+                            <div id="invStatGar" class="text-3xl font-extrabold text-teal-600 mt-1">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Activos -->
+                <div id="invActivos" class="inv-tab-content hidden space-y-4">
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-4">
+                            <h4 class="font-bold text-slate-800">Directorio de Activos</h4>
+                            <button id="btnInvNuevoActivo" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold transition shadow-sm">
+                                + Nuevo Activo
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
                             <table class="w-full text-left text-sm">
-                                <thead>
-                                    <tr class="text-slate-500 border-b"><th class="py-2">Serie</th><th class="py-2">Modelo</th><th class="py-2">Estado</th></tr>
+                                <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+                                    <tr><th class="p-3">Serie</th><th class="p-3">Tipo/Marca</th><th class="p-3">Modelo</th><th class="p-3">Estado</th><th class="p-3 text-center">Acciones</th></tr>
                                 </thead>
-                                <tbody id="invTablaActivos"></tbody>
+                                <tbody id="invTbodyActivos" class="divide-y divide-slate-100"></tbody>
                             </table>
                         </div>
                     </div>
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-                        <h4 class="text-md font-bold mb-4">Asignaciones Activas</h4>
-                        <div class="overflow-y-auto max-h-96">
+                </div>
+
+                <!-- 3. Empresas -->
+                <div id="invEmpresas" class="inv-tab-content hidden space-y-4">
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-4">
+                            <h4 class="font-bold text-slate-800">Directorio de Empresas/Proyectos</h4>
+                            <button id="btnInvNuevaEmpresa" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold transition shadow-sm">
+                                + Nueva Empresa
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
                             <table class="w-full text-left text-sm">
-                                <thead>
-                                    <tr class="text-slate-500 border-b"><th class="py-2">Activo</th><th class="py-2">Proyecto</th><th class="py-2">Usuario</th></tr>
+                                <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+                                    <tr><th class="p-3">Empresa</th><th class="p-3">Proyecto</th><th class="p-3">Estado</th><th class="p-3 text-center">Acciones</th></tr>
                                 </thead>
-                                <tbody id="invTablaAsignaciones"></tbody>
+                                <tbody id="invTbodyEmpresas" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Asignaciones -->
+                <div id="invAsignaciones" class="inv-tab-content hidden space-y-4">
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-4">
+                            <h4 class="font-bold text-slate-800">Registro de Asignaciones</h4>
+                            <button id="btnInvNuevaAsig" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold transition shadow-sm">
+                                + Asignar Equipo
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+                                    <tr><th class="p-3">Fecha</th><th class="p-3">Activo</th><th class="p-3">Usuario Asignado</th><th class="p-3">Proyecto</th><th class="p-3">Estado</th><th class="p-3 text-center">Acciones</th></tr>
+                                </thead>
+                                <tbody id="invTbodyAsig" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Usuarios -->
+                <div id="invUsuarios" class="inv-tab-content hidden space-y-4">
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-4">
+                            <h4 class="font-bold text-slate-800">Usuarios del Inventario</h4>
+                            <button id="btnInvNuevoUsuario" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold transition shadow-sm">
+                                + Nuevo Usuario
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+                                    <tr><th class="p-3">Usuario</th><th class="p-3">Nombre Completo</th><th class="p-3">Rol</th><th class="p-3 text-center">Acciones</th></tr>
+                                </thead>
+                                <tbody id="invTbodyUsuarios" class="divide-y divide-slate-100"></tbody>
                             </table>
                         </div>
                     </div>
@@ -974,6 +1074,161 @@
         </div>
     </div>
 
+    <!-- Modales Módulo Inventario -->
+    <!-- Modal Activo Inventario -->
+    <div id="modalInvActivo" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden" id="modalInvActivoContent">
+            <div class="p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-2xl font-bold text-slate-900" id="modalInvActivoTitle">Registrar Activo (Inventario)</h3>
+                    <button id="modalInvActivoClose" class="text-slate-400 hover:text-slate-600 text-2xl font-bold focus:outline-none">&times;</button>
+                </div>
+                <form id="formInvActivo" class="space-y-4">
+                    <input type="hidden" id="invActId" />
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Serie*</label>
+                        <input id="invActSerie" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Tipo de Equipo</label>
+                            <input id="invActTipo" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Laptop, Desktop, etc." />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Marca</label>
+                            <input id="invActMarca" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Modelo</label>
+                            <input id="invActModelo" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Estado</label>
+                            <select id="invActEstado" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="Disponible">Disponible</option>
+                                <option value="Alquilado">Alquilado</option>
+                                <option value="Mantenimiento">Mantenimiento</option>
+                                <option value="Baja">De baja</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
+                        <button type="button" id="modalInvActivoCancel" class="rounded-xl border border-slate-200 text-slate-700 px-5 py-2.5 font-semibold hover:bg-slate-50 transition text-sm">Cancelar</button>
+                        <button type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Empresa -->
+    <div id="modalInvEmpresa" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden" id="modalInvEmpresaContent">
+            <div class="p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-2xl font-bold text-slate-900" id="modalInvEmpresaTitle">Registrar Empresa</h3>
+                    <button id="modalInvEmpresaClose" class="text-slate-400 hover:text-slate-600 text-2xl font-bold focus:outline-none">&times;</button>
+                </div>
+                <form id="formInvEmpresa" class="space-y-4">
+                    <input type="hidden" id="invEmpId" />
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Nombre de Empresa*</label>
+                        <input id="invEmpNombre" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Nombre del Proyecto</label>
+                        <input id="invEmpProyecto" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Ubicación</label>
+                        <input id="invEmpUbicacion" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
+                        <button type="button" id="modalInvEmpresaCancel" class="rounded-xl border border-slate-200 text-slate-700 px-5 py-2.5 font-semibold hover:bg-slate-50 transition text-sm">Cancelar</button>
+                        <button type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Asignación -->
+    <div id="modalInvAsig" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden" id="modalInvAsigContent">
+            <div class="p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-2xl font-bold text-slate-900">Asignar Equipo</h3>
+                    <button id="modalInvAsigClose" class="text-slate-400 hover:text-slate-600 text-2xl font-bold focus:outline-none">&times;</button>
+                </div>
+                <form id="formInvAsig" class="space-y-4">
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Activo (Serie)*</label>
+                        <input id="invAsigSerie" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Proyecto / Empresa*</label>
+                        <select id="invAsigProyecto" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <!-- JS will populate -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Usuario Asignado</label>
+                        <input id="invAsigUsuario" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Nombre de quien recibe el equipo" />
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Fecha de Asignación</label>
+                        <input id="invAsigFecha" type="date" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
+                        <button type="button" id="modalInvAsigCancel" class="rounded-xl border border-slate-200 text-slate-700 px-5 py-2.5 font-semibold hover:bg-slate-50 transition text-sm">Cancelar</button>
+                        <button type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Asignar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Usuario Inventario -->
+    <div id="modalInvUsuario" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden" id="modalInvUsuarioContent">
+            <div class="p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-2xl font-bold text-slate-900" id="modalInvUsuarioTitle">Registrar Usuario</h3>
+                    <button id="modalInvUsuarioClose" class="text-slate-400 hover:text-slate-600 text-2xl font-bold focus:outline-none">&times;</button>
+                </div>
+                <form id="formInvUsuario" class="space-y-4">
+                    <input type="hidden" id="invUserId" />
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Username*</label>
+                        <input id="invUserUsername" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Nombre Completo</label>
+                        <input id="invUserNombre" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Contraseña (Solo para crear o cambiar)</label>
+                        <input id="invUserPass" type="password" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Rol</label>
+                        <select id="invUserRole" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="admin">Administrador</option>
+                            <option value="user">Usuario</option>
+                        </select>
+                    </div>
+                    <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
+                        <button type="button" id="modalInvUsuarioCancel" class="rounded-xl border border-slate-200 text-slate-700 px-5 py-2.5 font-semibold hover:bg-slate-50 transition text-sm">Cancelar</button>
+                        <button type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP SCRIPTS -->
     <script>
         const API_URL = '/api';
         let chartTecnicosInstance = null;
@@ -3011,28 +3266,7 @@
 
             checkSession();
         });
-
-        // INVENTARIO MODULE JS
-        async function cargarInventario() {
-            try {
-                const [assetsRes, assignmentsRes] = await Promise.all([
-                    fetch('/api/inventario/assets'),
-                    fetch('/api/inventario/assignments')
-                ]);
-                const assets = await assetsRes.json();
-                const assignments = await assignmentsRes.json();
-                
-                const tbodyA = document.getElementById('invTablaActivos');
-                tbodyA.innerHTML = assets.map(a => `<tr class="border-b border-slate-50 hover:bg-slate-50"><td class="py-2">${a.serial_number}</td><td class="py-2">${a.model}</td><td class="py-2">
-                    <span class="px-2 py-1 rounded-full text-xs font-semibold ${a.status === 'disponible' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}">${a.status}</span>
-                </td></tr>`).join('');
-
-                const tbodyAsg = document.getElementById('invTablaAsignaciones');
-                tbodyAsg.innerHTML = assignments.map(a => `<tr class="border-b border-slate-50 hover:bg-slate-50"><td class="py-2">${a.serial_number}</td><td class="py-2">${a.project_name || '-'}</td><td class="py-2">${a.assigned_user}</td></tr>`).join('');
-            } catch (err) {
-                console.error('Error cargando inventario:', err);
-            }
-        }
     </script>
+    <script src="/inventario.js"></script>
 </body>
 </html>
