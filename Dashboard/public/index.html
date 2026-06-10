@@ -78,6 +78,9 @@
                     <a href="#" id="tabLinkActivos" class="flex items-center gap-3 py-3 px-4 rounded-xl font-medium transition-all duration-200 hover:bg-slate-800/80">
                         <span>💻</span> Activos Informáticos
                     </a>
+                    <a href="#" id="tabLinkInventario" class="flex items-center gap-3 py-3 px-4 rounded-xl font-medium transition-all duration-200 hover:bg-slate-800/80">
+                        <span>📦</span> Inventario
+                    </a>
                 </nav>
             </div>
             <div class="pt-6 border-t border-slate-800 space-y-2">
@@ -403,6 +406,42 @@
                     </div>
                 </div>
             </div>
+
+            <!-- CONTENIDO PESTAÑA: INVENTARIO -->
+            <div id="tabContentInventario" class="hidden space-y-8">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-white p-6 rounded-2xl shadow-sm border border-slate-100 gap-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800">Inventario de Activos (Módulo Migrado)</h3>
+                        <p class="text-sm text-slate-500">Gestión de activos, proyectos y asignaciones del módulo de Inventario TI.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                        <h4 class="text-md font-bold mb-4">Activos</h4>
+                        <div class="overflow-y-auto max-h-96">
+                            <table class="w-full text-left text-sm">
+                                <thead>
+                                    <tr class="text-slate-500 border-b"><th class="py-2">Serie</th><th class="py-2">Modelo</th><th class="py-2">Estado</th></tr>
+                                </thead>
+                                <tbody id="invTablaActivos"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                        <h4 class="text-md font-bold mb-4">Asignaciones Activas</h4>
+                        <div class="overflow-y-auto max-h-96">
+                            <table class="w-full text-left text-sm">
+                                <thead>
+                                    <tr class="text-slate-500 border-b"><th class="py-2">Activo</th><th class="py-2">Proyecto</th><th class="py-2">Usuario</th></tr>
+                                </thead>
+                                <tbody id="invTablaAsignaciones"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </main>
     </div>
 
@@ -1626,6 +1665,12 @@
                 content: document.getElementById('tabContentActivos'),
                 title: 'Inventario de Activos Informáticos',
                 subTitle: 'Gestión y seguimiento de equipos asignados'
+            },
+            inventario: {
+                link: document.getElementById('tabLinkInventario'),
+                content: document.getElementById('tabContentInventario'),
+                title: 'Inventario IT',
+                subTitle: 'Gestión de activos y asignaciones'
             }
         };
 
@@ -2887,6 +2932,7 @@
             document.getElementById('tabLinkCursos').addEventListener('click', (e) => { e.preventDefault(); switchTab('cursos'); });
             document.getElementById('tabLinkSoporte').addEventListener('click', (e) => { e.preventDefault(); switchTab('soporte'); cargarProyectosSoporte(); });
             document.getElementById('tabLinkActivos').addEventListener('click', (e) => { e.preventDefault(); switchTab('activos'); cargarActivos(); });
+            document.getElementById('tabLinkInventario').addEventListener('click', (e) => { e.preventDefault(); switchTab('inventario'); cargarInventario(); });
 
             // Technician Modal events
             btnAgregarTecnico.addEventListener('click', openModal);
@@ -2965,6 +3011,28 @@
 
             checkSession();
         });
+
+        // INVENTARIO MODULE JS
+        async function cargarInventario() {
+            try {
+                const [assetsRes, assignmentsRes] = await Promise.all([
+                    fetch('/api/inventario/assets'),
+                    fetch('/api/inventario/assignments')
+                ]);
+                const assets = await assetsRes.json();
+                const assignments = await assignmentsRes.json();
+                
+                const tbodyA = document.getElementById('invTablaActivos');
+                tbodyA.innerHTML = assets.map(a => `<tr class="border-b border-slate-50 hover:bg-slate-50"><td class="py-2">${a.serial_number}</td><td class="py-2">${a.model}</td><td class="py-2">
+                    <span class="px-2 py-1 rounded-full text-xs font-semibold ${a.status === 'disponible' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}">${a.status}</span>
+                </td></tr>`).join('');
+
+                const tbodyAsg = document.getElementById('invTablaAsignaciones');
+                tbodyAsg.innerHTML = assignments.map(a => `<tr class="border-b border-slate-50 hover:bg-slate-50"><td class="py-2">${a.serial_number}</td><td class="py-2">${a.project_name || '-'}</td><td class="py-2">${a.assigned_user}</td></tr>`).join('');
+            } catch (err) {
+                console.error('Error cargando inventario:', err);
+            }
+        }
     </script>
 </body>
 </html>

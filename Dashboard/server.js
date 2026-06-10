@@ -1277,6 +1277,63 @@ app.delete('/api/activos/:id', requireRole(['admin']), (req, res) => {
     });
 });
 
+// --- NUEVOS ENDPOINTS INVENTARIO ---
+
+app.get('/api/inventario/assets', (req, res) => {
+    db.query('SELECT * FROM inv_assets ORDER BY id DESC', (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(results);
+    });
+});
+
+app.post('/api/inventario/assets', requireRole(['admin']), (req, res) => {
+    const { serial_number, asset_tag, hostname, area, ip_address, brand, model, asset_type, processor, ram_gb, storage_gb, storage_type, operating_system, purchase_date, has_warranty, warranty_expiry, status, notes } = req.body;
+    const query = `
+        INSERT INTO inv_assets (serial_number, asset_tag, hostname, area, ip_address, brand, model, asset_type, processor, ram_gb, storage_gb, storage_type, operating_system, purchase_date, has_warranty, warranty_expiry, status, notes)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `;
+    db.query(query, [serial_number, asset_tag, hostname, area, ip_address, brand, model, asset_type, processor, ram_gb, storage_gb, storage_type, operating_system, purchase_date || null, has_warranty || false, warranty_expiry || null, status || 'disponible', notes], (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ message: 'Activo creado con éxito' });
+    });
+});
+
+app.get('/api/inventario/assignments', (req, res) => {
+    const query = `
+        SELECT a.*, ast.serial_number, ast.brand, ast.model, p.name as project_name 
+        FROM inv_assignments a
+        LEFT JOIN inv_assets ast ON a.asset_id = ast.id
+        LEFT JOIN inv_projects p ON a.project_id = p.id
+        ORDER BY a.id DESC
+    `;
+    db.query(query, (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(results);
+    });
+});
+
+app.get('/api/inventario/projects', (req, res) => {
+    db.query('SELECT * FROM inv_projects ORDER BY name ASC', (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(results);
+    });
+});
+
+app.get('/api/inventario/history', (req, res) => {
+    const query = `
+        SELECT h.*, a.serial_number 
+        FROM inv_asset_history h
+        LEFT JOIN inv_assets a ON h.asset_id = a.id
+        ORDER BY h.created_at DESC
+    `;
+    db.query(query, (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(results);
+    });
+});
+
+// -----------------------------------
+
 // Iniciar servidor o exportar para Vercel
 const PORT = process.env.PORT || 3000;
 if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
