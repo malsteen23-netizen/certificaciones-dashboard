@@ -819,6 +819,12 @@
                     <button id="modalTrabajoSoporteClose" class="text-slate-400 hover:text-slate-600 text-2xl font-bold focus:outline-none">&times;</button>
                 </div>
                 <form id="formTrabajoSoporte" class="space-y-4">
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Proyecto*</label>
+                        <select id="tsProyectoId" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white">
+                            <option value="">Seleccionar Proyecto...</option>
+                        </select>
+                    </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-slate-700 font-medium mb-1 text-sm">Técnico*</label>
@@ -1307,6 +1313,14 @@
             document.getElementById('modalTrabajoSoporteSubmit').innerText = 'Guardar Trabajo';
             
             await loadTecnicosSelect();
+
+            const selectProyecto = document.getElementById('tsProyectoId');
+            selectProyecto.innerHTML = '<option value="">Seleccionar Proyecto...</option>';
+            proyectosSoporteActuales.forEach(p => {
+                selectProyecto.innerHTML += `<option value="${p.id}">${p.titulo}</option>`;
+            });
+            selectProyecto.value = selectProyectoActivo.value;
+
             setTimeout(() => { document.getElementById('modalTrabajoSoporteContent').classList.remove('scale-95', 'opacity-0'); }, 10);
         }
 
@@ -1318,6 +1332,13 @@
             modalTrabajoSoporteError.classList.add('hidden');
             
             await loadTecnicosSelect(t.tecnico_usuario);
+
+            const selectProyecto = document.getElementById('tsProyectoId');
+            selectProyecto.innerHTML = '<option value="">Seleccionar Proyecto...</option>';
+            proyectosSoporteActuales.forEach(p => {
+                selectProyecto.innerHTML += `<option value="${p.id}">${p.titulo}</option>`;
+            });
+            selectProyecto.value = t.proyecto_id || selectProyectoActivo.value;
 
             document.getElementById('tsEquipoSerie').value = t.equipo_serie || '';
             document.getElementById('tsFechaTrabajo').value = t.fecha_trabajo ? t.fecha_trabajo.substring(0,10) : '';
@@ -1383,7 +1404,7 @@
                 }
 
                 const body = {
-                    proyecto_id: selectProyectoActivo.value,
+                    proyecto_id: document.getElementById('tsProyectoId').value,
                     equipo_serie: document.getElementById('tsEquipoSerie').value,
                     tecnico_usuario: document.getElementById('tsTecnicoUsuario').value,
                     fecha_trabajo: document.getElementById('tsFechaTrabajo').value,
