@@ -5,8 +5,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const invTabBtns = document.querySelectorAll('.inv-tab-btn');
     invTabBtns.forEach(btn => {
         btn.addEventListener('click', (e) => {
-            const targetId = e.target.getAttribute('data-target');
-            switchInventarioSubTab(targetId);
+            const targetId = e.currentTarget.getAttribute('data-target');
+            if (targetId) switchInventarioSubTab(targetId);
         });
     });
 
@@ -51,10 +51,17 @@ function setupInvModals() {
     });
 
     // Form Submits
-    document.getElementById('formInvActivo').addEventListener('submit', handleInvActivoSubmit);
-    document.getElementById('formInvEmpresa').addEventListener('submit', handleInvEmpresaSubmit);
-    document.getElementById('formInvAsig').addEventListener('submit', handleInvAsigSubmit);
-    document.getElementById('formInvUsuario').addEventListener('submit', handleInvUsuarioSubmit);
+    const formInvAct = document.getElementById('formInvActivo');
+    if(formInvAct) formInvAct.addEventListener('submit', handleInvActivoSubmit);
+    
+    const formInvEmp = document.getElementById('formInvEmpresa');
+    if(formInvEmp) formInvEmp.addEventListener('submit', handleInvEmpresaSubmit);
+    
+    const formInvAsg = document.getElementById('formInvAsig');
+    if(formInvAsg) formInvAsg.addEventListener('submit', handleInvAsigSubmit);
+    
+    const formInvUsr = document.getElementById('formInvUsuario');
+    if(formInvUsr) formInvUsr.addEventListener('submit', handleInvUsuarioSubmit);
 }
 
 // Helpers
