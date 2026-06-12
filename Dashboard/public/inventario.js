@@ -147,8 +147,8 @@ async function cargarInvDashboard() {
     const now = new Date();
     
     cachedAssets.forEach(a => {
-        const status = (a.status || '').toLowerCase();
-        if (status === 'disponible') disponibles++;
+        const status = (a.status || '').toLowerCase().trim();
+        if (status === 'disponible' || status === 'en stock') disponibles++;
         else if (status === 'alquilado') alquilados++;
         else if (status === 'mantenimiento') mantenimiento++;
         
@@ -224,7 +224,8 @@ function renderFilteredAssets() {
     const tbody = document.getElementById("invDashboardTable");
     tbody.innerHTML = filtered.map(a => {
         const asg = a.assignment;
-        const color = (a.status || '').toLowerCase() === 'disponible' ? 'bg-green-100 text-green-700' : ((a.status || '').toLowerCase() === 'alquilado' ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700');
+        const statusLower = (a.status || '').toLowerCase().trim();
+        const color = (statusLower === 'disponible' || statusLower === 'en stock') ? 'bg-green-100 text-green-700' : (statusLower === 'alquilado' ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700');
         
         return `
             <tr class="hover:bg-slate-50 transition-colors">
@@ -314,10 +315,20 @@ function renderInvActivosFiltered() {
         filtered = filtered.filter(a => a.assignment && String(a.assignment.project_id) === String(projectId));
     }
     if (statusF) {
-        filtered = filtered.filter(a => (a.status || '').toLowerCase() === statusF);
+        if (statusF === 'disponible') {
+            filtered = filtered.filter(a => {
+                const s = (a.status || '').toLowerCase().trim();
+                return s === 'disponible' || s === 'en stock';
+            });
+        } else {
+            filtered = filtered.filter(a => (a.status || '').toLowerCase().trim() === statusF);
+        }
     }
     if (typeF) {
-        filtered = filtered.filter(a => (a.equipment_type || '').toLowerCase() === typeF);
+        filtered = filtered.filter(a => {
+            const type = (a.asset_type || a.equipment_type || '').toLowerCase();
+            return type === typeF;
+        });
     }
     // Dummy filters for CPU, RAM, Warranty (if backend adds these fields later, they would match here)
     // For now, if user types CPU, let's pretend it matches if the model includes the CPU name just as an example
@@ -335,7 +346,8 @@ function renderInvActivosFiltered() {
     const tbody = document.getElementById('invTbodyActivos');
     tbody.innerHTML = filtered.map(a => {
         const asg = a.assignment;
-        const color = (a.status || '').toLowerCase() === 'disponible' ? 'bg-green-100 text-green-700' : ((a.status || '').toLowerCase() === 'alquilado' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-700');
+        const statusLower = (a.status || '').toLowerCase().trim();
+        const color = (statusLower === 'disponible' || statusLower === 'en stock') ? 'bg-green-100 text-green-700' : (statusLower === 'alquilado' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-700');
         
         const empresaTxt = asg ? `<div class="font-medium text-slate-800">${asg.project_name}</div><div class="text-xs text-slate-500">${asg.assigned_user || ''}</div>` : '<span class="text-slate-400">-</span>';
 
@@ -345,7 +357,7 @@ function renderInvActivosFiltered() {
                     <input type="checkbox" class="inv-act-checkbox rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" value="${a.id}">
                 </td>
                 <td class="p-3 border-b border-slate-100 font-medium">${a.serial_number}</td>
-                <td class="p-3 border-b border-slate-100">${a.equipment_type || '-'} ${a.brand ? ` / ${a.brand}` : ''}</td>
+                <td class="p-3 border-b border-slate-100">${a.asset_type || a.equipment_type || '-'} ${a.brand ? ` / ${a.brand}` : ''}</td>
                 <td class="p-3 border-b border-slate-100">${a.model || '-'}</td>
                 <td class="p-3 border-b border-slate-100">${empresaTxt}</td>
                 <td class="p-3 border-b border-slate-100">
