@@ -189,10 +189,10 @@ async function cargarInvDashboard() {
 
     // Populate Project Filter
     const selectProject = document.getElementById("filterProjectInv");
-    if (selectProject.options.length <= 1) {
-        selectProject.innerHTML = '<option value="">Todas las empresas</option>' + 
-            cachedProjects.map(p => `<option value="${p.id}">${p.company_name} - ${p.project_name || ''}</option>`).join('');
-    }
+    const currentValProject = selectProject.value;
+    selectProject.innerHTML = '<option value="">Todas las empresas</option>' + 
+        cachedProjects.map(p => `<option value="${p.id}">${p.company_name} - ${p.project_name || ''}</option>`).join('');
+    selectProject.value = currentValProject;
 
     // Load Table
     renderFilteredAssets();
@@ -273,12 +273,12 @@ async function cargarInvActivos() {
     allAsignaciones = await assignmentsRes.json();
     const projs = await projectsRes.json();
 
-    // Llenar el select de proyectos si está vacío
+    // Llenar el select de proyectos
     const selectProj = document.getElementById('invActFilterProject');
-    if (selectProj.options.length <= 1) {
-        selectProj.innerHTML = '<option value="">Todas las empresas</option>' + 
-            projs.map(p => `<option value="${p.id}">${p.company_name} - ${p.project_name || ''}</option>`).join('');
-    }
+    const currentValProj = selectProj.value;
+    selectProj.innerHTML = '<option value="">Todas las empresas</option>' + 
+        projs.map(p => `<option value="${p.id}">${p.company_name} - ${p.project_name || ''}</option>`).join('');
+    selectProj.value = currentValProj;
 
     renderInvActivosFiltered();
 }
@@ -573,10 +573,10 @@ async function cargarInvAsignaciones() {
     allEmpresasAsigTab = await projectsRes.json();
 
     const selectFilter = document.getElementById('invAsigFilterProject');
-    if (selectFilter.options.length <= 1) {
-        selectFilter.innerHTML = '<option value="">Todas las empresas</option>' + 
-            allEmpresasAsigTab.map(p => `<option value="${p.id}">${p.company_name} - ${p.project_name || ''}</option>`).join('');
-    }
+    const currentValFilter = selectFilter.value;
+    selectFilter.innerHTML = '<option value="">Todas las empresas</option>' + 
+        allEmpresasAsigTab.map(p => `<option value="${p.id}">${p.company_name} - ${p.project_name || ''}</option>`).join('');
+    selectFilter.value = currentValFilter;
 
     renderInvAsignacionesFiltered();
 }
