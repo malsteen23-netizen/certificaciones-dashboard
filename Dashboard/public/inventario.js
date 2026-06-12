@@ -241,9 +241,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnApply) btnApply.addEventListener('click', renderFilteredAssets);
     
     const inputSerial = document.getElementById('filterSerialInv');
-    if (inputSerial) inputSerial.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') renderFilteredAssets();
-    });
+    if (inputSerial) {
+        inputSerial.addEventListener('input', renderFilteredAssets);
+    }
+
+    const selectProject = document.getElementById('filterProjectInv');
+    if (selectProject) {
+        selectProject.addEventListener('change', renderFilteredAssets);
+    }
 });
 
 // --- 2. ACTIVOS ---
