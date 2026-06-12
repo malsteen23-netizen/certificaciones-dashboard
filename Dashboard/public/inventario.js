@@ -149,7 +149,7 @@ async function cargarInvDashboard() {
     cachedAssets.forEach(a => {
         const status = (a.status || '').toLowerCase().trim();
         if (status === 'disponible' || status === 'en stock') disponibles++;
-        else if (status === 'alquilado') alquilados++;
+        else if (status === 'alquilado' || status === 'asignado') alquilados++;
         else if (status === 'mantenimiento') mantenimiento++;
         
         if (a.has_warranty && a.warranty_expiry && new Date(a.warranty_expiry) > now) {
@@ -225,7 +225,7 @@ function renderFilteredAssets() {
     tbody.innerHTML = filtered.map(a => {
         const asg = a.assignment;
         const statusLower = (a.status || '').toLowerCase().trim();
-        const color = (statusLower === 'disponible' || statusLower === 'en stock') ? 'bg-green-100 text-green-700' : (statusLower === 'alquilado' ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700');
+        const color = (statusLower === 'disponible' || statusLower === 'en stock') ? 'bg-green-100 text-green-700' : ((statusLower === 'alquilado' || statusLower === 'asignado') ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700');
         
         return `
             <tr class="hover:bg-slate-50 transition-colors">
@@ -320,6 +320,11 @@ function renderInvActivosFiltered() {
                 const s = (a.status || '').toLowerCase().trim();
                 return s === 'disponible' || s === 'en stock';
             });
+        } else if (statusF === 'alquilado') {
+            filtered = filtered.filter(a => {
+                const s = (a.status || '').toLowerCase().trim();
+                return s === 'alquilado' || s === 'asignado';
+            });
         } else {
             filtered = filtered.filter(a => (a.status || '').toLowerCase().trim() === statusF);
         }
@@ -347,7 +352,7 @@ function renderInvActivosFiltered() {
     tbody.innerHTML = filtered.map(a => {
         const asg = a.assignment;
         const statusLower = (a.status || '').toLowerCase().trim();
-        const color = (statusLower === 'disponible' || statusLower === 'en stock') ? 'bg-green-100 text-green-700' : (statusLower === 'alquilado' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-700');
+        const color = (statusLower === 'disponible' || statusLower === 'en stock') ? 'bg-green-100 text-green-700' : ((statusLower === 'alquilado' || statusLower === 'asignado') ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-700');
         
         const empresaTxt = asg ? `<div class="font-medium text-slate-800">${asg.project_name}</div><div class="text-xs text-slate-500">${asg.assigned_user || ''}</div>` : '<span class="text-slate-400">-</span>';
 
