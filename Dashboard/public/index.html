@@ -78,10 +78,7 @@
                     <a href="#" id="tabLinkActivos" class="flex items-center gap-3 py-3 px-4 rounded-xl font-medium transition-all duration-200 hover:bg-slate-800/80">
                         <span>💻</span> Activos Informáticos
                     </a>
-                    <a href="#" id="tabLinkInventario" class="flex items-center gap-3 py-3 px-4 rounded-xl font-medium transition-all duration-200 hover:bg-slate-800/80">
-                        <span>📦</span> Inventario
-                    </a>
-                </nav>
+                                    </nav>
             </div>
             <div class="pt-6 border-t border-slate-800 space-y-2">
                 <button id="btnOpenChangePassword" type="button" class="w-full rounded-xl bg-slate-800/60 hover:bg-slate-850 text-slate-300 hover:text-white py-2.5 font-semibold transition-all duration-200 flex items-center justify-center gap-2 text-sm border border-slate-800 hover:border-transparent">
@@ -3538,9 +3535,7 @@
             document.getElementById('tabLinkCursos').addEventListener('click', (e) => { e.preventDefault(); switchTab('cursos'); });
             document.getElementById('tabLinkSoporte').addEventListener('click', (e) => { e.preventDefault(); switchTab('soporte'); cargarProyectosSoporte(); });
             document.getElementById('tabLinkActivos').addEventListener('click', (e) => { e.preventDefault(); switchTab('activos'); cargarActivos(); });
-            document.getElementById('tabLinkInventario').addEventListener('click', (e) => { e.preventDefault(); switchTab('inventario'); cargarInventario(); });
-
-            // Technician Modal events
+                        // Technician Modal events
             btnAgregarTecnico.addEventListener('click', openModal);
             document.getElementById('modalTecnicoClose').addEventListener('click', closeModal);
             document.getElementById('modalTecnicoCancel').addEventListener('click', closeModal);
@@ -3618,6 +3613,5 @@
             checkSession();
         });
     </script>
-    <script src="inventario.js"></script>
-</body>
+    </body>
 </html>
