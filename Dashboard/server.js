@@ -1300,7 +1300,9 @@ app.post('/api/inventario/assets', requireRole(['admin']), (req, res) => {
 
 app.get('/api/inventario/assignments', (req, res) => {
     const query = `
-        SELECT a.*, ast.serial_number, ast.brand, ast.model, p.name as project_name 
+        SELECT a.id, a.asset_id, a.project_id, a.assigned_user, a.assigned_email, a.assigned_department, a.rental_start, a.rental_end, a.return_date, a.monthly_rate, a.notes, a.is_active, a.created_by, a.created_at, a.updated_at,
+               CASE WHEN a.is_active THEN 'activo' ELSE 'inactivo' END AS status,
+               ast.serial_number, ast.brand, ast.model, p.name as project_name 
         FROM inv_assignments a
         LEFT JOIN inv_assets ast ON a.asset_id = ast.id
         LEFT JOIN inv_projects p ON a.project_id = p.id
@@ -1313,7 +1315,7 @@ app.get('/api/inventario/assignments', (req, res) => {
 });
 
 app.get('/api/inventario/projects', (req, res) => {
-    db.query('SELECT * FROM inv_projects ORDER BY name ASC', (err, results) => {
+    db.query('SELECT id, name AS project_name, client_name AS company_name, location, status FROM inv_projects ORDER BY name ASC', (err, results) => {
         if (err) return res.status(500).json({ error: err.message });
         res.json(results);
     });
@@ -1353,8 +1355,8 @@ app.delete('/api/inventario/assets/:id', (req, res) => {
 
 app.post('/api/inventario/projects', (req, res) => {
     const { company_name, project_name, location } = req.body;
-    db.query('INSERT INTO inv_projects (name, company, location) VALUES (?, ?, ?)', 
-        [project_name || company_name, company_name, location], 
+    db.query('INSERT INTO inv_projects (name, client_name, location, status) VALUES (?, ?, ?, ?)', 
+        [project_name || company_name, company_name, location, 'activo'], 
         (err) => {
             if (err) return res.status(500).json({ error: err.message });
             res.json({ message: 'Creado' });
@@ -1363,7 +1365,7 @@ app.post('/api/inventario/projects', (req, res) => {
 
 app.put('/api/inventario/projects/:id', (req, res) => {
     const { company_name, project_name, location } = req.body;
-    db.query('UPDATE inv_projects SET name=?, company=?, location=? WHERE id=?', 
+    db.query('UPDATE inv_projects SET name=?, client_name=?, location=? WHERE id=?', 
         [project_name || company_name, company_name, location, req.params.id], 
         (err) => {
             if (err) return res.status(500).json({ error: err.message });
@@ -1384,8 +1386,8 @@ app.post('/api/inventario/assignments', (req, res) => {
     db.query('SELECT id FROM inv_assets WHERE serial_number=?', [serial_number], (err, assets) => {
         if (err || assets.length === 0) return res.status(404).json({ error: 'Activo no encontrado' });
         const asset_id = assets[0].id;
-        db.query('INSERT INTO inv_assignments (asset_id, project_id, assigned_user, status, assigned_date) VALUES (?, ?, ?, ?, ?)',
-            [asset_id, project_id, assigned_user, 'activo', assigned_date || new Date()],
+        db.query('INSERT INTO inv_assignments (asset_id, project_id, assigned_user, is_active, rental_start) VALUES (?, ?, ?, ?, ?)',
+            [asset_id, project_id, assigned_user, true, assigned_date || new Date()],
             (err) => {
                 if (err) return res.status(500).json({ error: err.message });
                 db.query('UPDATE inv_assets SET status=? WHERE id=?', ['alquilado', asset_id], () => {
@@ -1397,8 +1399,8 @@ app.post('/api/inventario/assignments', (req, res) => {
 
 app.put('/api/inventario/assignments/:id', (req, res) => {
     const { status, return_date } = req.body;
-    db.query('UPDATE inv_assignments SET status=?, return_date=? WHERE id=?', 
-        [status, return_date, req.params.id], 
+    db.query('UPDATE inv_assignments SET is_active=?, return_date=? WHERE id=?', 
+        [status === 'activo', return_date, req.params.id], 
         (err) => {
             if (err) return res.status(500).json({ error: err.message });
             res.json({ message: 'Actualizado' });
