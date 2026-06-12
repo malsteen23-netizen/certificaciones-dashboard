@@ -1248,6 +1248,72 @@ app.put('/api/trabajos/:id', requireRole(['admin']), (req, res) => {
     });
 });
 
+// ============================================================================
+// API: Módulo de Activos Informáticos
+// ============================================================================
+
+// API endpoint: Obtener todos los activos
+app.get('/api/activos', requireRole(['admin', 'tecnico']), (req, res) => {
+    const query = 'SELECT * FROM activos_informaticos ORDER BY id DESC';
+    db.query(query, (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(results);
+    });
+});
+
+// API endpoint: Crear un activo
+app.post('/api/activos', requireRole(['admin', 'tecnico']), (req, res) => {
+    const { serie, marca_modelo, procesador, memoria, almacenamiento, sistema_operativo, hostname, area, ip, estado, usuario, comentarios } = req.body;
+    if (!serie) {
+        return res.status(400).json({ error: 'La serie es requerida' });
+    }
+    const query = `
+        INSERT INTO activos_informaticos 
+        (serie, marca_modelo, procesador, memoria, almacenamiento, sistema_operativo, hostname, area, ip, estado, usuario, comentarios) 
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `;
+    db.query(query, [
+        serie.trim(), marca_modelo || null, procesador || null, memoria || null, almacenamiento || null, sistema_operativo || null, hostname || null, area || null, ip || null, estado || 'Disponible', usuario || null, comentarios || null
+    ], (err) => {
+        if (err) {
+            if (err.code === 'ER_DUP_ENTRY' || (err.message && err.message.includes('unique constraint'))) {
+                return res.status(400).json({ error: 'La serie ya está registrada' });
+            }
+            return res.status(500).json({ error: err.message });
+        }
+        res.json({ message: 'Activo creado con éxito', serie });
+    });
+});
+
+// API endpoint: Editar un activo
+app.put('/api/activos/:id', requireRole(['admin', 'tecnico']), (req, res) => {
+    const { id } = req.params;
+    const { serie, marca_modelo, procesador, memoria, almacenamiento, sistema_operativo, hostname, area, ip, estado, usuario, comentarios } = req.body;
+    if (!serie) {
+        return res.status(400).json({ error: 'La serie es requerida' });
+    }
+    const query = `
+        UPDATE activos_informaticos SET 
+        serie = ?, marca_modelo = ?, procesador = ?, memoria = ?, almacenamiento = ?, sistema_operativo = ?, hostname = ?, area = ?, ip = ?, estado = ?, usuario = ?, comentarios = ?
+        WHERE id = ?
+    `;
+    db.query(query, [
+        serie.trim(), marca_modelo || null, procesador || null, memoria || null, almacenamiento || null, sistema_operativo || null, hostname || null, area || null, ip || null, estado || 'Disponible', usuario || null, comentarios || null, id
+    ], (err) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ message: 'Activo actualizado con éxito', id });
+    });
+});
+
+// API endpoint: Eliminar un activo
+app.delete('/api/activos/:id', requireRole(['admin']), (req, res) => {
+    const { id } = req.params;
+    db.query('DELETE FROM activos_informaticos WHERE id = ?', [id], (err) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ message: 'Activo eliminado con éxito', id });
+    });
+});
+
 // Iniciar servidor o exportar para Vercel
 const PORT = process.env.PORT || 3000;
 if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
