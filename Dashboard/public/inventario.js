@@ -117,31 +117,134 @@ async function loadInventarioData(targetId) {
     }
 }
 
+let invStatusChart;
+let cachedAssets = [];
+let cachedAssignments = [];
+let cachedProjects = [];
+
 // --- 1. DASHBOARD ---
 async function cargarInvDashboard() {
-    const res = await fetch('/api/inventario/assets');
-    const assets = await res.json();
+    // Fetch all required data
+    const [assetsRes, projectsRes, assignmentsRes] = await Promise.all([
+        fetch('/api/inventario/assets'),
+        fetch('/api/inventario/projects'),
+        fetch('/api/inventario/assignments')
+    ]);
     
-    let total = assets.length;
-    let disponibles = 0, alquilados = 0, mantenimiento = 0;
+    cachedAssets = await assetsRes.json();
+    cachedProjects = await projectsRes.json();
+    cachedAssignments = await assignmentsRes.json();
     
-    assets.forEach(a => {
+    // Fill stats
+    let disponibles = 0, alquilados = 0, mantenimiento = 0, conGarantia = 0;
+    const now = new Date();
+    
+    cachedAssets.forEach(a => {
         const status = (a.status || '').toLowerCase();
         if (status === 'disponible') disponibles++;
-        if (status === 'alquilado') alquilados++;
-        if (status === 'mantenimiento') mantenimiento++;
+        else if (status === 'alquilado') alquilados++;
+        else if (status === 'mantenimiento') mantenimiento++;
+        
+        if (a.has_warranty && a.warranty_expiry && new Date(a.warranty_expiry) > now) {
+            conGarantia++;
+        }
     });
 
-    const resProj = await fetch('/api/inventario/projects');
-    const projects = await resProj.json();
-
-    document.getElementById('invStatTotal').innerText = total;
+    document.getElementById('invStatTotal').innerText = cachedAssets.length;
     document.getElementById('invStatDisp').innerText = disponibles;
     document.getElementById('invStatAlq').innerText = alquilados;
     document.getElementById('invStatMant').innerText = mantenimiento;
-    document.getElementById('invStatProj').innerText = projects.length;
-    document.getElementById('invStatGar').innerText = '-';
+    document.getElementById('invStatProj').innerText = cachedProjects.length;
+    document.getElementById('invStatGar').innerText = conGarantia;
+
+    // Build Chart
+    const ctx = document.getElementById("invChartStatus");
+    if (invStatusChart) invStatusChart.destroy();
+    if (window.Chart) {
+        invStatusChart = new Chart(ctx, {
+            type: "doughnut",
+            data: {
+                labels: ["Disponibles", "Alquilados", "Mantenimiento"],
+                datasets: [{
+                    data: [disponibles, alquilados, mantenimiento],
+                    backgroundColor: ["#16a34a", "#2563eb", "#ea580c"],
+                    borderWidth: 0
+                }],
+            },
+            options: { 
+                plugins: { legend: { position: "bottom" } },
+                cutout: '70%',
+                responsive: true,
+                maintainAspectRatio: false
+            },
+        });
+    }
+
+    // Populate Project Filter
+    const selectProject = document.getElementById("filterProjectInv");
+    if (selectProject.options.length <= 1) {
+        selectProject.innerHTML = '<option value="">Todas las empresas</option>' + 
+            cachedProjects.map(p => `<option value="${p.id}">${p.company_name} - ${p.project_name || ''}</option>`).join('');
+    }
+
+    // Load Table
+    renderFilteredAssets();
 }
+
+function renderFilteredAssets() {
+    const projectId = document.getElementById("filterProjectInv").value;
+    const serialQuery = document.getElementById("filterSerialInv").value.toLowerCase().trim();
+
+    // Attach active assignment to each asset
+    const activeAsgByAsset = {};
+    cachedAssignments.forEach(asg => {
+        if (asg.status === 'activo') activeAsgByAsset[asg.serial_number] = asg;
+    });
+
+    let filtered = cachedAssets.map(a => {
+        const asg = activeAsgByAsset[a.serial_number];
+        return { ...a, assignment: asg };
+    });
+
+    // Apply filters
+    if (projectId) {
+        filtered = filtered.filter(a => a.assignment && String(a.assignment.project_id) === String(projectId));
+    }
+    if (serialQuery) {
+        filtered = filtered.filter(a => a.serial_number.toLowerCase().includes(serialQuery));
+    }
+
+    const tbody = document.getElementById("invDashboardTable");
+    tbody.innerHTML = filtered.map(a => {
+        const asg = a.assignment;
+        const color = a.status.toLowerCase() === 'disponible' ? 'bg-green-100 text-green-700' : (a.status.toLowerCase() === 'alquilado' ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700');
+        
+        return `
+            <tr class="hover:bg-slate-50 transition-colors">
+                <td class="p-3 font-medium text-slate-700">${a.serial_number}</td>
+                <td class="p-3">${a.brand || ''} ${a.model || ''}</td>
+                <td class="p-3">
+                    <span class="px-2 py-1 rounded-full text-[10px] font-bold uppercase ${color}">${a.status || 'N/A'}</span>
+                </td>
+                <td class="p-3">${asg ? asg.project_name : '<span class="text-slate-400">-</span>'}</td>
+                <td class="p-3">${asg ? asg.assigned_user : '<span class="text-slate-400">-</span>'}</td>
+            </tr>
+        `;
+    }).join('');
+
+    document.getElementById("invFilteredCount").innerText = filtered.length;
+}
+
+// Attach event listeners for dashboard filters
+document.addEventListener('DOMContentLoaded', () => {
+    const btnApply = document.getElementById('btnInvFilterApply');
+    if (btnApply) btnApply.addEventListener('click', renderFilteredAssets);
+    
+    const inputSerial = document.getElementById('filterSerialInv');
+    if (inputSerial) inputSerial.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') renderFilteredAssets();
+    });
+});
 
 // --- 2. ACTIVOS ---
 async function cargarInvActivos() {

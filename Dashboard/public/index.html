@@ -433,30 +433,79 @@
                 
                 <!-- 1. Dashboard -->
                 <div id="invDashboard" class="inv-tab-content space-y-6">
+                    <!-- Filtros -->
+                    <div class="flex flex-col md:flex-row gap-4 items-center justify-between bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                        <div class="flex flex-wrap items-center gap-3 w-full">
+                            <select id="filterProjectInv" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[200px] flex-grow md:flex-grow-0">
+                                <option value="">Todas las empresas</option>
+                            </select>
+                            <input type="text" id="filterSerialInv" placeholder="Buscar por serie..." class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[200px] flex-grow md:flex-grow-0" />
+                            <button id="btnInvFilterApply" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold transition shadow-sm flex items-center justify-center gap-2">
+                                Aplicar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- KPIs -->
                     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
                         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 text-center">
-                            <span class="text-slate-400 text-xs font-bold uppercase">Total</span>
+                            <span class="text-slate-400 text-xs font-bold uppercase flex items-center justify-center gap-1">Total</span>
                             <div id="invStatTotal" class="text-3xl font-extrabold text-slate-800 mt-1">-</div>
                         </div>
                         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 text-center">
-                            <span class="text-green-500 text-xs font-bold uppercase">Disponibles</span>
+                            <span class="text-green-500 text-xs font-bold uppercase flex items-center justify-center gap-1">Disponibles</span>
                             <div id="invStatDisp" class="text-3xl font-extrabold text-green-600 mt-1">-</div>
                         </div>
                         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 text-center">
-                            <span class="text-blue-500 text-xs font-bold uppercase">Alquilados</span>
+                            <span class="text-blue-500 text-xs font-bold uppercase flex items-center justify-center gap-1">Alquilados</span>
                             <div id="invStatAlq" class="text-3xl font-extrabold text-blue-600 mt-1">-</div>
                         </div>
                         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 text-center">
-                            <span class="text-orange-500 text-xs font-bold uppercase">Mantenimiento</span>
+                            <span class="text-orange-500 text-xs font-bold uppercase flex items-center justify-center gap-1">Mantenimiento</span>
                             <div id="invStatMant" class="text-3xl font-extrabold text-orange-600 mt-1">-</div>
                         </div>
                         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 text-center">
-                            <span class="text-indigo-500 text-xs font-bold uppercase">Proyectos</span>
+                            <span class="text-indigo-500 text-xs font-bold uppercase flex items-center justify-center gap-1">Proyectos</span>
                             <div id="invStatProj" class="text-3xl font-extrabold text-indigo-600 mt-1">-</div>
                         </div>
                         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 text-center">
-                            <span class="text-teal-500 text-xs font-bold uppercase">Con Garantía</span>
+                            <span class="text-teal-500 text-xs font-bold uppercase flex items-center justify-center gap-1">Garantía</span>
                             <div id="invStatGar" class="text-3xl font-extrabold text-teal-600 mt-1">-</div>
+                        </div>
+                    </div>
+
+                    <!-- Gráfica y Tabla -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Gráfica -->
+                        <div class="lg:col-span-1 bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col">
+                            <h4 class="font-bold text-slate-800 mb-4">Estado del inventario</h4>
+                            <div class="flex-grow flex items-center justify-center min-h-[250px] relative w-full">
+                                <canvas id="invChartStatus"></canvas>
+                            </div>
+                        </div>
+                        
+                        <!-- Tabla -->
+                        <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+                            <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                                <h4 class="font-bold text-slate-800">Equipos filtrados</h4>
+                                <span class="bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm" id="invFilteredCount">0</span>
+                            </div>
+                            <div class="overflow-y-auto max-h-[350px]">
+                                <table class="w-full text-left text-sm">
+                                    <thead class="bg-white text-slate-500 text-xs uppercase sticky top-0 shadow-sm z-10 border-b border-slate-100">
+                                        <tr>
+                                            <th class="p-3">Serie</th>
+                                            <th class="p-3">Equipo</th>
+                                            <th class="p-3">Estado</th>
+                                            <th class="p-3">Empresa</th>
+                                            <th class="p-3">Usuario</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="invDashboardTable" class="divide-y divide-slate-100">
+                                        <!-- JS -->
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
