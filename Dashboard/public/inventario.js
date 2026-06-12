@@ -218,7 +218,13 @@ function renderFilteredAssets() {
         filtered = filtered.filter(a => a.assignment && String(a.assignment.project_id) === String(projectId));
     }
     if (serialQuery) {
-        filtered = filtered.filter(a => (a.serial_number || '').toLowerCase().includes(serialQuery));
+        filtered = filtered.filter(a => {
+            const sn = (a.serial_number || '').toLowerCase();
+            const st = (a.status || '').toLowerCase();
+            const br = (a.brand || '').toLowerCase();
+            const mo = (a.model || '').toLowerCase();
+            return sn.includes(serialQuery) || st.includes(serialQuery) || br.includes(serialQuery) || mo.includes(serialQuery) || (serialQuery === 'en stock' && st === 'disponible') || (serialQuery === 'disponible' && st === 'en stock');
+        });
     }
 
     const tbody = document.getElementById("invDashboardTable");
@@ -305,11 +311,13 @@ function renderInvActivosFiltered() {
 
     // Apply filters
     if (searchQ) {
-        filtered = filtered.filter(a => 
-            (a.serial_number && a.serial_number.toLowerCase().includes(searchQ)) ||
-            (a.brand && a.brand.toLowerCase().includes(searchQ)) ||
-            (a.model && a.model.toLowerCase().includes(searchQ))
-        );
+        filtered = filtered.filter(a => {
+            const sn = (a.serial_number || '').toLowerCase();
+            const br = (a.brand || '').toLowerCase();
+            const mo = (a.model || '').toLowerCase();
+            const st = (a.status || '').toLowerCase();
+            return sn.includes(searchQ) || br.includes(searchQ) || mo.includes(searchQ) || st.includes(searchQ) || (searchQ === 'en stock' && st === 'disponible') || (searchQ === 'disponible' && st === 'en stock');
+        });
     }
     if (projectId) {
         filtered = filtered.filter(a => a.assignment && String(a.assignment.project_id) === String(projectId));
