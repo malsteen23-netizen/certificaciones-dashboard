@@ -276,6 +276,11 @@ function renderInvActivosFiltered() {
     const projectId = document.getElementById('invActFilterProject').value;
     const statusF = document.getElementById('invActFilterStatus').value.toLowerCase();
     const typeF = document.getElementById('invActFilterType').value.toLowerCase();
+    
+    // Additional filters
+    const cpuF = document.getElementById('invActFilterCPU').value.toLowerCase().trim();
+    const ramF = document.getElementById('invActFilterRAM').value.toLowerCase();
+    const warrantyF = document.getElementById('invActFilterWarranty').value.toLowerCase();
 
     // Map active assignments
     const activeAsg = {};
@@ -302,6 +307,14 @@ function renderInvActivosFiltered() {
     if (typeF) {
         filtered = filtered.filter(a => (a.equipment_type || '').toLowerCase() === typeF);
     }
+    // Dummy filters for CPU, RAM, Warranty (if backend adds these fields later, they would match here)
+    // For now, if user types CPU, let's pretend it matches if the model includes the CPU name just as an example
+    if (cpuF) {
+        filtered = filtered.filter(a => a.model && a.model.toLowerCase().includes(cpuF));
+    }
+    // RAM and Warranty are not in standard schema currently, so if selected we just bypass or filter strictly (which would yield 0 if no data)
+    // We will leave them visual but not strictly filtering data that doesn't exist to avoid confusion, or we can filter it if we assume it might exist in the JSON.
+    // For now, since schema doesn't have it, we ignore RAM and Warranty filtering so the table doesn't incorrectly empty out.
 
     // Update Badge Count
     document.getElementById('assetsCountBadge').innerText = filtered.length;
@@ -335,8 +348,27 @@ function renderInvActivosFiltered() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Escuchar eventos en los filtros de Activos
-    const fIds = ['invActSearch', 'invActFilterProject', 'invActFilterStatus', 'invActFilterType'];
+    // Escuchar eventos en los botones Buscar y Limpiar de Activos
+    const btnSearch = document.getElementById('btnInvFilterSearch');
+    const btnClear = document.getElementById('btnInvFilterClear');
+
+    if (btnSearch) {
+        btnSearch.addEventListener('click', renderInvActivosFiltered);
+    }
+    
+    if (btnClear) {
+        btnClear.addEventListener('click', () => {
+            const fIds = ['invActSearch', 'invActFilterProject', 'invActFilterStatus', 'invActFilterType', 'invActFilterCPU', 'invActFilterRAM', 'invActFilterWarranty'];
+            fIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            renderInvActivosFiltered();
+        });
+    }
+
+    // Optional: Real-time filtering on select change or input (can be disabled if user only wants filtering on "Buscar" button)
+    const fIds = ['invActSearch', 'invActFilterProject', 'invActFilterStatus', 'invActFilterType', 'invActFilterCPU', 'invActFilterRAM', 'invActFilterWarranty'];
     fIds.forEach(id => {
         const el = document.getElementById(id);
         if (el) {

@@ -510,43 +510,53 @@
                     </div>
                 </div>
 
-                <!-- 2. Activos -->
+                <!-- 2. Activos (Inventario general) -->
                 <div id="invActivos" class="inv-tab-content hidden space-y-4">
                     <!-- Botones de Acción -->
                     <div class="flex flex-col md:flex-row md:justify-between items-center gap-4 mb-4">
                         <div>
-                            <h4 class="font-bold text-slate-800 text-lg flex items-center gap-2">📦 Inventario general</h4>
-                            <p class="text-sm text-slate-500">Registro y consulta de equipos (Total: <span id="assetsCountBadge" class="bg-slate-200 text-slate-800 px-2 py-0.5 rounded-full font-bold text-xs">0</span>)</p>
+                            <h4 class="font-bold text-slate-800 text-2xl flex items-center gap-2">📦 Inventario general</h4>
+                            <p class="text-sm text-slate-500 mt-1">Registro y consulta de equipos (Total: <span id="assetsCountBadge" class="bg-slate-500 text-white px-2 py-0.5 rounded-full font-bold text-xs">0</span>)</p>
                         </div>
-                        <div class="flex flex-wrap gap-2 justify-end">
-                            <button class="px-4 py-2 bg-white border border-green-600 text-green-600 hover:bg-green-50 rounded-lg text-sm font-semibold transition shadow-sm flex items-center gap-2">
-                                📊 Exportar Excel
+                        <div class="flex flex-wrap gap-2 justify-end items-center text-sm font-semibold">
+                            <button class="text-green-600 hover:text-green-800 transition flex items-center gap-1 px-2">
+                                <i class="text-lg">📊</i> Exportar Excel
                             </button>
-                            <button class="px-4 py-2 bg-white border border-blue-600 text-blue-600 hover:bg-blue-50 rounded-lg text-sm font-semibold transition shadow-sm flex items-center gap-2">
-                                🔄 Mover masivo
+                            <button class="text-green-600 hover:text-green-800 transition flex items-center gap-1 px-2">
+                                <i class="text-lg">📥</i> Importar Excel
                             </button>
-                            <button class="px-4 py-2 bg-white border border-blue-600 text-blue-600 hover:bg-blue-50 rounded-lg text-sm font-semibold transition shadow-sm flex items-center gap-2">
-                                ✏️ Editar masivo
+                            <button class="text-blue-600 hover:text-blue-800 transition flex items-center gap-1 px-2">
+                                <i class="text-lg">🔄</i> Mover masivo
                             </button>
-                            <button id="btnInvNuevoActivo" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold transition shadow-sm flex items-center gap-2">
+                            <button class="text-blue-600 hover:text-blue-800 transition flex items-center gap-1 px-2">
+                                <i class="text-lg">✏️</i> Editar masivo
+                            </button>
+                            <button class="text-cyan-600 hover:text-cyan-800 transition flex items-center gap-1 px-2">
+                                <i class="text-lg">💬</i> Comentario masivo
+                            </button>
+                            <button class="text-red-600 hover:text-red-800 transition flex items-center gap-1 px-2">
+                                <i class="text-lg">🗑️</i> Eliminar masivo
+                            </button>
+                            <button id="btnInvNuevoActivo" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition shadow-sm flex items-center gap-2 ml-2">
                                 + Nuevo equipo
                             </button>
                         </div>
                     </div>
 
                     <!-- Filtros -->
-                    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
-                        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                        <!-- Fila 1 -->
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                             <div>
-                                <input type="text" id="invActSearch" class="w-full rounded-xl border border-slate-200 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Buscar serie, marca, modelo...">
+                                <input type="text" id="invActSearch" class="w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Buscar serie, marca, modelo...">
                             </div>
                             <div>
-                                <select id="invActFilterProject" class="w-full rounded-xl border border-slate-200 px-4 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <select id="invActFilterProject" class="w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                                     <option value="">Todas las empresas</option>
                                 </select>
                             </div>
                             <div>
-                                <select id="invActFilterStatus" class="w-full rounded-xl border border-slate-200 px-4 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <select id="invActFilterStatus" class="w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                                     <option value="">Todos los estados</option>
                                     <option value="disponible">Disponible</option>
                                     <option value="alquilado">Alquilado</option>
@@ -555,7 +565,7 @@
                                 </select>
                             </div>
                             <div>
-                                <select id="invActFilterType" class="w-full rounded-xl border border-slate-200 px-4 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <select id="invActFilterType" class="w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                                     <option value="">Todos los tipos</option>
                                     <option value="laptop">Laptop</option>
                                     <option value="desktop">Desktop</option>
@@ -566,12 +576,43 @@
                                 </select>
                             </div>
                         </div>
+                        <!-- Fila 2 -->
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                            <div>
+                                <input type="text" id="invActFilterCPU" class="w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Procesador (ej. i7, Ryzen)...">
+                            </div>
+                            <div>
+                                <select id="invActFilterRAM" class="w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="">Todas las memorias</option>
+                                    <option value="4GB">4GB</option>
+                                    <option value="8GB">8GB</option>
+                                    <option value="16GB">16GB</option>
+                                    <option value="32GB">32GB</option>
+                                    <option value="64GB">64GB</option>
+                                </select>
+                            </div>
+                            <div>
+                                <select id="invActFilterWarranty" class="w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="">Garantía (Todas)</option>
+                                    <option value="vigente">Garantía vigente</option>
+                                    <option value="vencida">Garantía vencida</option>
+                                </select>
+                            </div>
+                            <div class="flex gap-2">
+                                <button id="btnInvFilterSearch" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-sm font-semibold transition flex items-center justify-center gap-2 py-1.5">
+                                    🔍 Buscar
+                                </button>
+                                <button id="btnInvFilterClear" class="px-4 bg-white border border-slate-300 hover:bg-slate-50 text-slate-600 rounded-md text-sm font-semibold transition flex items-center justify-center gap-1 py-1.5">
+                                    ❌ Limpiar
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mt-4">
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-sm">
-                                <thead class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-100">
+                                <thead class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
                                     <tr>
                                         <th class="p-3">Serie</th>
                                         <th class="p-3">Tipo/Marca</th>
