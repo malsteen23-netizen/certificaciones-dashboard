@@ -3523,6 +3523,17 @@
         // Event listeners & initialization
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('loginButton').addEventListener('click', handleLogin);
+            
+            // Permitir ingresar presionando Enter
+            const handleEnterKey = (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleLogin();
+                }
+            };
+            document.getElementById('username').addEventListener('keydown', handleEnterKey);
+            document.getElementById('password').addEventListener('keydown', handleEnterKey);
+
             logoutButton.addEventListener('click', handleLogout);
             document.getElementById('logoutButtonHeader').addEventListener('click', handleLogout);
             refreshButton.addEventListener('click', cargarDashboard);

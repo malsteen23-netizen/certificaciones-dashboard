@@ -312,16 +312,26 @@ app.post('/api/login', (req, res) => {
         return res.status(400).json({ error: 'Usuario y contraseña son requeridos' });
     }
 
+    console.log(`[LOGIN] Intento de acceso - Usuario: "${username}"`);
     const query = 'SELECT id, username, password_hash, role FROM usuarios WHERE LOWER(username) = LOWER(?) LIMIT 1';
     db.query(query, [username], (err, results) => {
-        if (err) return res.status(500).json({ error: err.message });
-        if (!results.length) return res.status(401).json({ error: 'Credenciales inválidas' });
-
-        const user = results[0];
-        if (user.password_hash !== hashPassword(password)) {
+        if (err) {
+            console.error(`[LOGIN] Error de base de datos para usuario "${username}":`, err.message);
+            return res.status(500).json({ error: err.message });
+        }
+        if (!results.length) {
+            console.warn(`[LOGIN] Credenciales inválidas - Usuario no encontrado: "${username}"`);
             return res.status(401).json({ error: 'Credenciales inválidas' });
         }
 
+        const user = results[0];
+        const inputHash = hashPassword(password);
+        if (user.password_hash !== inputHash) {
+            console.warn(`[LOGIN] Credenciales inválidas - Contraseña incorrecta para el usuario: "${username}"`);
+            return res.status(401).json({ error: 'Credenciales inválidas' });
+        }
+
+        console.log(`[LOGIN] Acceso concedido - Usuario: "${username}" (Rol: ${user.role})`);
         const token = createSession(user);
         res.setHeader('Set-Cookie', `auth_token=${token}; HttpOnly; Path=/; Max-Age=${SESSION_TTL / 1000}`);
         return res.json({ id: user.id, username: user.username, role: user.role });
