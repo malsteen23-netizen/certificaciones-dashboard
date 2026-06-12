@@ -1353,6 +1353,189 @@ app.delete('/api/inventario/assets/:id', (req, res) => {
     });
 });
 
+// --- Acciones Masivas y Excel (Inventario) ---
+
+app.post('/api/inventario/assets/mass-delete', (req, res) => {
+    const { ids } = req.body;
+    if (!ids || !ids.length) return res.status(400).json({ error: 'No IDs provided' });
+    
+    const placeholders = ids.map(() => '?').join(',');
+    db.query(`DELETE FROM inv_assets WHERE id IN (${placeholders})`, ids, (err) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ message: 'Activos eliminados' });
+    });
+});
+
+app.put('/api/inventario/assets/mass-update', (req, res) => {
+    const { ids, updates } = req.body;
+    if (!ids || !ids.length || !updates || Object.keys(updates).length === 0) {
+        return res.status(400).json({ error: 'Invalid data' });
+    }
+    
+    const fields = [];
+    const values = [];
+    for (const [key, val] of Object.entries(updates)) {
+        fields.push(`${key}=?`);
+        values.push(val);
+    }
+    
+    const placeholders = ids.map(() => '?').join(',');
+    const query = `UPDATE inv_assets SET ${fields.join(', ')} WHERE id IN (${placeholders})`;
+    
+    db.query(query, [...values, ...ids], (err) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ message: 'Activos actualizados' });
+    });
+});
+
+app.post('/api/inventario/assets/mass-comment', (req, res) => {
+    const { ids, comment } = req.body;
+    if (!ids || !ids.length || !comment) return res.status(400).json({ error: 'Invalid data' });
+    
+    const placeholders = ids.map(() => '?').join(',');
+    const query = `UPDATE inv_assets SET notes = CASE WHEN notes IS NULL OR notes = '' THEN ? ELSE CONCAT(notes, '\n', ?) END WHERE id IN (${placeholders})`;
+    
+    db.query(query, [comment, comment, ...ids], (err) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ message: 'Comentarios añadidos' });
+    });
+});
+
+app.post('/api/inventario/assets/mass-move', (req, res) => {
+    const { ids, project_id, assigned_user } = req.body;
+    if (!ids || !ids.length) return res.status(400).json({ error: 'No IDs provided' });
+
+    const newStatus = project_id ? 'alquilado' : 'disponible';
+    const placeholders = ids.map(() => '?').join(',');
+    
+    db.query(`UPDATE inv_assets SET status = ? WHERE id IN (${placeholders})`, [newStatus, ...ids], (err) => {
+        if (err) return res.status(500).json({ error: err.message });
+
+        db.query(`UPDATE inv_assignments SET is_active = false, return_date = CURRENT_TIMESTAMP WHERE asset_id IN (${placeholders}) AND is_active = true`, ids, (err2) => {
+            if (err2) return res.status(500).json({ error: err2.message });
+
+            if (project_id) {
+                const values = ids.map(id => [id, project_id, assigned_user || null, true]);
+                db.query(`INSERT INTO inv_assignments (asset_id, project_id, assigned_user, is_active) VALUES ?`, [values], (err3) => {
+                    if (err3) return res.status(500).json({ error: err3.message });
+                    res.json({ message: 'Asignaciones actualizadas' });
+                });
+            } else {
+                res.json({ message: 'Asignaciones removidas' });
+            }
+        });
+    });
+});
+
+app.get('/api/inventario/assets/export-excel', (req, res) => {
+    const query = `
+        SELECT a.*, p.client_name as company_name, p.name as project_name, asg.assigned_user 
+        FROM inv_assets a 
+        LEFT JOIN inv_assignments asg ON a.id = asg.asset_id AND asg.is_active = true
+        LEFT JOIN inv_projects p ON asg.project_id = p.id
+    `;
+    db.query(query, (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        
+        const worksheet = xlsx.utils.json_to_sheet(results.map(r => ({
+            'ID': r.id,
+            'Serie': r.serial_number,
+            'Etiqueta': r.asset_tag,
+            'Hostname': r.hostname,
+            'Área': r.area,
+            'IP': r.ip_address,
+            'Marca': r.brand,
+            'Modelo': r.model,
+            'Tipo': r.asset_type,
+            'Procesador': r.processor,
+            'RAM': r.ram_gb,
+            'Almacenamiento (GB)': r.storage_gb,
+            'Tipo Almacenamiento': r.storage_type,
+            'Sistema Operativo': r.operating_system,
+            'Fecha Compra': r.purchase_date,
+            'Garantía': r.has_warranty ? 'Sí' : 'No',
+            'Vencimiento Garantía': r.warranty_expiry,
+            'Estado': r.status,
+            'Empresa': r.company_name,
+            'Proyecto Actual': r.project_name,
+            'Usuario Asignado': r.assigned_user,
+            'Notas': r.notes
+        })));
+        
+        const workbook = xlsx.utils.book_new();
+        xlsx.utils.book_append_sheet(workbook, worksheet, "Activos");
+        
+        const buf = xlsx.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+        res.setHeader('Content-Disposition', 'attachment; filename="Inventario_Activos.xlsx"');
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.send(buf);
+    });
+});
+
+app.post('/api/inventario/assets/import-excel', upload.single('file'), (req, res) => {
+    if (!req.file) return res.status(400).json({ error: 'Archivo Excel requerido' });
+    
+    try {
+        const workbook = xlsx.read(req.file.buffer, { type: 'buffer' });
+        const sheetName = workbook.SheetNames[0];
+        const rows = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]);
+        
+        if (!rows || rows.length === 0) return res.status(400).json({ error: 'El archivo está vacío' });
+        
+        let inserted = 0;
+        let skipped = 0;
+        let pending = rows.length;
+        
+        rows.forEach(row => {
+            const serie = row['Serie'] || row['serial_number'];
+            if (!serie) {
+                skipped++;
+                pending--;
+                if (pending === 0) return res.json({ inserted, skipped });
+                return;
+            }
+            
+            const asset_tag = row['Etiqueta'] || row['asset_tag'] || null;
+            const hostname = row['Hostname'] || row['hostname'] || null;
+            const area = row['Área'] || row['area'] || null;
+            const ip_address = row['IP'] || row['ip_address'] || null;
+            const brand = row['Marca'] || row['brand'] || null;
+            const model = row['Modelo'] || row['model'] || null;
+            const asset_type = row['Tipo'] || row['asset_type'] || null;
+            const processor = row['Procesador'] || row['processor'] || null;
+            const ram_gb = row['RAM'] || row['ram_gb'] || null;
+            const storage_gb = row['Almacenamiento (GB)'] || row['storage_gb'] || null;
+            const storage_type = row['Tipo Almacenamiento'] || row['storage_type'] || null;
+            const os = row['Sistema Operativo'] || row['operating_system'] || null;
+            const status = row['Estado'] || row['status'] || 'disponible';
+            const notes = row['Notas'] || row['notes'] || null;
+            
+            const query = `
+                INSERT INTO inv_assets 
+                (serial_number, asset_tag, hostname, area, ip_address, brand, model, asset_type, processor, ram_gb, storage_gb, storage_type, operating_system, status, notes)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `;
+            
+            db.query(query, [serie, asset_tag, hostname, area, ip_address, brand, model, asset_type, processor, ram_gb, storage_gb, storage_type, os, status, notes], (err) => {
+                if (err) {
+                    skipped++;
+                } else {
+                    inserted++;
+                }
+                
+                pending--;
+                if (pending === 0) {
+                    res.json({ inserted, skipped });
+                }
+            });
+        });
+        
+    } catch (e) {
+        console.error('Error procesando Excel de inventario:', e);
+        res.status(500).json({ error: 'Error interno al procesar el archivo' });
+    }
+});
+
 app.post('/api/inventario/projects', (req, res) => {
     const { company_name, project_name, location } = req.body;
     db.query('INSERT INTO inv_projects (name, client_name, location, status) VALUES (?, ?, ?, ?)', 

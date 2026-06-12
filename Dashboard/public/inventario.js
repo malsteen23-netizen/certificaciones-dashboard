@@ -341,6 +341,9 @@ function renderInvActivosFiltered() {
 
         return `
             <tr class="hover:bg-slate-50 transition-colors">
+                <td class="p-3 border-b border-slate-100 text-center">
+                    <input type="checkbox" class="inv-act-checkbox rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" value="${a.id}">
+                </td>
                 <td class="p-3 border-b border-slate-100 font-medium">${a.serial_number}</td>
                 <td class="p-3 border-b border-slate-100">${a.equipment_type || '-'} ${a.brand ? ` / ${a.brand}` : ''}</td>
                 <td class="p-3 border-b border-slate-100">${a.model || '-'}</td>
@@ -387,6 +390,190 @@ document.addEventListener('DOMContentLoaded', () => {
             el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', renderInvActivosFiltered);
         }
     });
+
+    // Select All Checkbox
+    const selectAllCheckbox = document.getElementById('invActSelectAll');
+    if (selectAllCheckbox) {
+        selectAllCheckbox.addEventListener('change', (e) => {
+            document.querySelectorAll('.inv-act-checkbox').forEach(cb => {
+                cb.checked = e.target.checked;
+            });
+        });
+    }
+
+    function getSelectedActivos() {
+        return Array.from(document.querySelectorAll('.inv-act-checkbox:checked')).map(cb => cb.value);
+    }
+
+    // Mass Delete
+    document.getElementById('btnInvMassDelete').addEventListener('click', async () => {
+        const ids = getSelectedActivos();
+        if (ids.length === 0) return alert('Selecciona al menos un equipo.');
+        if (!confirm(`¿Seguro que deseas eliminar ${ids.length} equipo(s)?`)) return;
+        
+        try {
+            const res = await fetch('/api/inventario/assets/mass-delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ids })
+            });
+            if (res.ok) {
+                cargarInvActivos();
+                if (selectAllCheckbox) selectAllCheckbox.checked = false;
+                alert('Equipos eliminados correctamente.');
+            } else {
+                alert('Error al eliminar masivamente');
+            }
+        } catch (e) { console.error(e); }
+    });
+
+    // Mass Move
+    document.getElementById('btnInvMassMove').addEventListener('click', () => {
+        const ids = getSelectedActivos();
+        if (ids.length === 0) return alert('Selecciona al menos un equipo.');
+        
+        // Populate projects select in modal
+        const projSelect = document.getElementById('invMassMoveProject');
+        projSelect.innerHTML = '<option value="">(Quitar asignación)</option>' + 
+            cachedProjects.map(p => `<option value="${p.id}">${p.company_name} - ${p.project_name || ''}</option>`).join('');
+            
+        document.getElementById('modalInvMassMove').classList.remove('hidden');
+    });
+
+    document.getElementById('modalInvMassMoveClose').addEventListener('click', () => document.getElementById('modalInvMassMove').classList.add('hidden'));
+    document.getElementById('modalInvMassMoveCancel').addEventListener('click', () => document.getElementById('modalInvMassMove').classList.add('hidden'));
+    document.getElementById('formInvMassMove').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const ids = getSelectedActivos();
+        const project_id = document.getElementById('invMassMoveProject').value || null;
+        const assigned_user = document.getElementById('invMassMoveUser').value;
+
+        try {
+            const res = await fetch('/api/inventario/assets/mass-move', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ids, project_id, assigned_user })
+            });
+            if (res.ok) {
+                document.getElementById('modalInvMassMove').classList.add('hidden');
+                cargarInvActivos();
+                if (selectAllCheckbox) selectAllCheckbox.checked = false;
+                alert('Asignaciones actualizadas correctamente.');
+            }
+        } catch(err) { console.error(err); }
+    });
+
+    // Mass Edit
+    document.getElementById('btnInvMassEdit').addEventListener('click', () => {
+        const ids = getSelectedActivos();
+        if (ids.length === 0) return alert('Selecciona al menos un equipo.');
+        document.getElementById('modalInvMassEdit').classList.remove('hidden');
+    });
+
+    document.getElementById('modalInvMassEditClose').addEventListener('click', () => document.getElementById('modalInvMassEdit').classList.add('hidden'));
+    document.getElementById('modalInvMassEditCancel').addEventListener('click', () => document.getElementById('modalInvMassEdit').classList.add('hidden'));
+    document.getElementById('formInvMassEdit').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const ids = getSelectedActivos();
+        const updates = {};
+        
+        const status = document.getElementById('invMassEditStatus').value;
+        const brand = document.getElementById('invMassEditBrand').value.trim();
+        const model = document.getElementById('invMassEditModel').value.trim();
+        
+        if (status) updates.status = status;
+        if (brand) updates.brand = brand;
+        if (model) updates.model = model;
+
+        if (Object.keys(updates).length === 0) {
+            return alert('No hay cambios para aplicar.');
+        }
+
+        try {
+            const res = await fetch('/api/inventario/assets/mass-update', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ids, updates })
+            });
+            if (res.ok) {
+                document.getElementById('modalInvMassEdit').classList.add('hidden');
+                cargarInvActivos();
+                if (selectAllCheckbox) selectAllCheckbox.checked = false;
+                alert('Equipos actualizados correctamente.');
+            }
+        } catch(err) { console.error(err); }
+    });
+
+    // Mass Comment
+    document.getElementById('btnInvMassComment').addEventListener('click', () => {
+        const ids = getSelectedActivos();
+        if (ids.length === 0) return alert('Selecciona al menos un equipo.');
+        document.getElementById('invMassCommentText').value = '';
+        document.getElementById('modalInvMassComment').classList.remove('hidden');
+    });
+
+    document.getElementById('modalInvMassCommentClose').addEventListener('click', () => document.getElementById('modalInvMassComment').classList.add('hidden'));
+    document.getElementById('modalInvMassCommentCancel').addEventListener('click', () => document.getElementById('modalInvMassComment').classList.add('hidden'));
+    document.getElementById('formInvMassComment').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const ids = getSelectedActivos();
+        const comment = document.getElementById('invMassCommentText').value.trim();
+
+        if (!comment) return;
+
+        try {
+            const res = await fetch('/api/inventario/assets/mass-comment', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ids, comment })
+            });
+            if (res.ok) {
+                document.getElementById('modalInvMassComment').classList.add('hidden');
+                cargarInvActivos();
+                if (selectAllCheckbox) selectAllCheckbox.checked = false;
+                alert('Comentarios añadidos correctamente.');
+            }
+        } catch(err) { console.error(err); }
+    });
+
+    // Export Excel
+    document.getElementById('btnInvExportExcel').addEventListener('click', () => {
+        window.location.href = '/api/inventario/assets/export-excel';
+    });
+
+    // Import Excel
+    const btnImport = document.getElementById('btnInvImportExcel');
+    const fileImport = document.getElementById('fileInvImportExcel');
+    btnImport.addEventListener('click', () => fileImport.click());
+    
+    fileImport.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+            const res = await fetch('/api/inventario/assets/import-excel', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const data = await res.json();
+            if (res.ok) {
+                alert(`Importación completada. Insertados: ${data.inserted}. Omitidos/Existentes: ${data.skipped}.`);
+                cargarInvActivos();
+            } else {
+                alert('Error en importación: ' + (data.error || 'Desconocido'));
+            }
+        } catch(err) {
+            console.error(err);
+            alert('Error en conexión');
+        } finally {
+            fileImport.value = '';
+        }
+    });
+
 });
 
 async function handleInvActivoSubmit(e) {
