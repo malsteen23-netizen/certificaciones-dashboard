@@ -516,28 +516,61 @@ async function editInvEmpresa(id) {
 
 
 // --- 4. ASIGNACIONES ---
+let allAsignacionesTab = [];
+let allEmpresasAsigTab = [];
+
 async function cargarInvAsignaciones() {
-    const res = await fetch('/api/inventario/assignments');
-    const assignments = await res.json();
-    const tbody = document.getElementById('invTbodyAsig');
+    const [assignmentsRes, projectsRes] = await Promise.all([
+        fetch('/api/inventario/assignments'),
+        fetch('/api/inventario/projects')
+    ]);
     
-    tbody.innerHTML = assignments.map(a => `
-        <tr class="hover:bg-slate-50 transition-colors">
-            <td class="p-3 border-b border-slate-100 text-slate-500">${new Date(a.assigned_date).toLocaleDateString()}</td>
-            <td class="p-3 border-b border-slate-100 font-medium">${a.serial_number}</td>
-            <td class="p-3 border-b border-slate-100">${a.assigned_user || '-'}</td>
-            <td class="p-3 border-b border-slate-100">${a.project_name || '-'}</td>
-            <td class="p-3 border-b border-slate-100">
-                <span class="px-2 py-1 rounded-full text-[10px] font-bold uppercase ${a.status === 'activo' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600'}">
-                    ${a.status || 'Activo'}
-                </span>
-            </td>
-            <td class="p-3 border-b border-slate-100 text-center">
-                ${a.status === 'activo' ? `<button onclick="returnInvAsig(${a.id})" class="text-blue-600 hover:text-blue-800 text-xs font-bold mx-1">Devolver</button>` : `<span class="text-xs text-slate-400">Devuelto</span>`}
-            </td>
-        </tr>
-    `).join('');
+    allAsignacionesTab = await assignmentsRes.json();
+    allEmpresasAsigTab = await projectsRes.json();
+
+    const selectFilter = document.getElementById('invAsigFilterProject');
+    if (selectFilter.options.length <= 1) {
+        selectFilter.innerHTML = '<option value="">Todas las empresas</option>' + 
+            allEmpresasAsigTab.map(p => `<option value="${p.id}">${p.company_name} - ${p.project_name || ''}</option>`).join('');
+    }
+
+    renderInvAsignacionesFiltered();
 }
+
+function renderInvAsignacionesFiltered() {
+    const projectId = document.getElementById('invAsigFilterProject').value;
+    
+    let filtered = allAsignacionesTab;
+    if (projectId) {
+        filtered = filtered.filter(a => String(a.project_id) === String(projectId));
+    }
+
+    const tbody = document.getElementById('invTbodyAsig');
+    tbody.innerHTML = filtered.map(a => {
+        const estadoColor = a.status === 'activo' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600';
+        const btnAccion = a.status === 'activo' ? `<button onclick="returnInvAsig(${a.id})" class="text-blue-600 hover:text-blue-800 text-xs font-bold mx-1">Devolver</button>` : `<span class="text-xs text-slate-400">Devuelto</span>`;
+        
+        return `
+            <tr class="hover:bg-slate-50 transition-colors">
+                <td class="p-3 border-b border-slate-100">${a.brand || ''} ${a.model || ''}</td>
+                <td class="p-3 border-b border-slate-100 font-medium"><code>${a.serial_number}</code></td>
+                <td class="p-3 border-b border-slate-100">${a.project_name || '-'}</td>
+                <td class="p-3 border-b border-slate-100">${a.assigned_user || '-'}</td>
+                <td class="p-3 border-b border-slate-100 text-slate-500">${new Date(a.assigned_date).toLocaleDateString()}</td>
+                <td class="p-3 border-b border-slate-100 text-slate-500">${a.return_date ? new Date(a.return_date).toLocaleDateString() : '-'}</td>
+                <td class="p-3 border-b border-slate-100">
+                    <span class="px-2 py-1 rounded-full text-[10px] font-bold uppercase ${estadoColor}">${a.status || 'Activo'}</span>
+                </td>
+                <td class="p-3 border-b border-slate-100 text-center">${btnAccion}</td>
+            </tr>
+        `;
+    }).join('');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const filterAsig = document.getElementById('invAsigFilterProject');
+    if (filterAsig) filterAsig.addEventListener('change', renderInvAsignacionesFiltered);
+});
 
 async function populateProjectSelect() {
     const res = await fetch('/api/inventario/projects');

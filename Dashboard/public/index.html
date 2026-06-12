@@ -630,17 +630,41 @@
 
                 <!-- 4. Asignaciones -->
                 <div id="invAsignaciones" class="inv-tab-content hidden space-y-4">
-                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
-                        <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-4">
-                            <h4 class="font-bold text-slate-800">Registro de Asignaciones</h4>
-                            <button id="btnInvNuevaAsig" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold transition shadow-sm">
-                                + Asignar Equipo
+                    <div class="flex flex-col md:flex-row md:justify-between items-center gap-4 mb-4">
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-lg flex items-center gap-2">👤 Asignaciones</h4>
+                            <p class="text-sm text-slate-500">Equipos alquilados por empresa y usuario</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 justify-end">
+                            <button id="btnInvNuevaAsig" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold transition shadow-sm flex items-center gap-2">
+                                + Nueva asignación
                             </button>
                         </div>
+                    </div>
+                    
+                    <!-- Filtros -->
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                        <div class="flex flex-wrap items-center gap-3 w-full">
+                            <select id="invAsigFilterProject" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 w-full md:max-w-xs">
+                                <option value="">Todas las empresas</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-sm">
-                                <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
-                                    <tr><th class="p-3">Fecha</th><th class="p-3">Activo</th><th class="p-3">Usuario Asignado</th><th class="p-3">Proyecto</th><th class="p-3">Estado</th><th class="p-3 text-center">Acciones</th></tr>
+                                <thead class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-100">
+                                    <tr>
+                                        <th class="p-3">Equipo</th>
+                                        <th class="p-3">Serie</th>
+                                        <th class="p-3">Empresa</th>
+                                        <th class="p-3">Usuario</th>
+                                        <th class="p-3">Inicio</th>
+                                        <th class="p-3">Fin previsto</th>
+                                        <th class="p-3">Estado</th>
+                                        <th class="p-3 text-center">Acciones</th>
+                                    </tr>
                                 </thead>
                                 <tbody id="invTbodyAsig" class="divide-y divide-slate-100"></tbody>
                             </table>
