@@ -218,13 +218,13 @@ function renderFilteredAssets() {
         filtered = filtered.filter(a => a.assignment && String(a.assignment.project_id) === String(projectId));
     }
     if (serialQuery) {
-        filtered = filtered.filter(a => a.serial_number.toLowerCase().includes(serialQuery));
+        filtered = filtered.filter(a => (a.serial_number || '').toLowerCase().includes(serialQuery));
     }
 
     const tbody = document.getElementById("invDashboardTable");
     tbody.innerHTML = filtered.map(a => {
         const asg = a.assignment;
-        const color = a.status.toLowerCase() === 'disponible' ? 'bg-green-100 text-green-700' : (a.status.toLowerCase() === 'alquilado' ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700');
+        const color = (a.status || '').toLowerCase() === 'disponible' ? 'bg-green-100 text-green-700' : ((a.status || '').toLowerCase() === 'alquilado' ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700');
         
         return `
             <tr class="hover:bg-slate-50 transition-colors">
