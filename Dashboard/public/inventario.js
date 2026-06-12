@@ -395,25 +395,80 @@ async function editInvActivo(id) {
 
 
 // --- 3. EMPRESAS (PROYECTOS) ---
+let allEmpresas = [];
+let asigEmpresas = [];
+
 async function cargarInvEmpresas() {
-    const res = await fetch('/api/inventario/projects');
-    const projects = await res.json();
-    const tbody = document.getElementById('invTbodyEmpresas');
+    const [projectsRes, assignmentsRes] = await Promise.all([
+        fetch('/api/inventario/projects'),
+        fetch('/api/inventario/assignments')
+    ]);
+    allEmpresas = await projectsRes.json();
+    asigEmpresas = await assignmentsRes.json();
     
-    tbody.innerHTML = projects.map(p => `
-        <tr class="hover:bg-slate-50 transition-colors">
-            <td class="p-3 border-b border-slate-100 font-medium">${p.company_name}</td>
-            <td class="p-3 border-b border-slate-100">${p.project_name || '-'}</td>
-            <td class="p-3 border-b border-slate-100">
-                <span class="px-2 py-1 rounded-full text-[10px] font-bold uppercase bg-green-100 text-green-700">Activo</span>
-            </td>
-            <td class="p-3 border-b border-slate-100 text-center">
-                <button onclick="editInvEmpresa(${p.id})" class="text-blue-600 hover:text-blue-800 text-xs font-bold mx-1">Editar</button>
-                <button onclick="deleteInvEmpresa(${p.id})" class="text-red-600 hover:text-red-800 text-xs font-bold mx-1">Eliminar</button>
-            </td>
-        </tr>
-    `).join('');
+    renderInvEmpresasFiltered();
 }
+
+function renderInvEmpresasFiltered() {
+    const searchQ = document.getElementById('invEmpSearch').value.toLowerCase().trim();
+    
+    // Count active assignments per project
+    const activeCount = {};
+    asigEmpresas.forEach(asg => {
+        if (asg.status === 'activo') {
+            activeCount[asg.project_id] = (activeCount[asg.project_id] || 0) + 1;
+        }
+    });
+
+    let filtered = allEmpresas;
+
+    if (searchQ) {
+        filtered = filtered.filter(p => 
+            (p.company_name && p.company_name.toLowerCase().includes(searchQ)) ||
+            (p.project_name && p.project_name.toLowerCase().includes(searchQ))
+        );
+    }
+
+    const tbody = document.getElementById('invTbodyEmpresas');
+    tbody.innerHTML = filtered.map(p => {
+        const eqActivos = activeCount[p.id] || 0;
+        
+        // Handling missing fields gracefully (since they weren't in initial schema)
+        const estado = p.status || 'Activo';
+        const cStart = p.contract_start ? new Date(p.contract_start).toLocaleDateString() : '-';
+        const cEnd = p.contract_end ? new Date(p.contract_end).toLocaleDateString() : '-';
+
+        let colorBadge = 'bg-green-100 text-green-700';
+        if (estado.toLowerCase() === 'pausado') colorBadge = 'bg-orange-100 text-orange-700';
+        if (estado.toLowerCase() === 'cerrado') colorBadge = 'bg-slate-100 text-slate-700';
+
+        return `
+            <tr class="hover:bg-slate-50 transition-colors">
+                <td class="p-3 border-b border-slate-100 font-medium">${p.company_name}</td>
+                <td class="p-3 border-b border-slate-100">${p.project_name || '-'}</td>
+                <td class="p-3 border-b border-slate-100">${p.location || '-'}</td>
+                <td class="p-3 border-b border-slate-100">
+                    <span class="px-2 py-1 rounded-full text-[10px] font-bold uppercase ${colorBadge}">${estado}</span>
+                </td>
+                <td class="p-3 border-b border-slate-100"><span class="text-slate-500 text-xs">${cStart} a ${cEnd}</span></td>
+                <td class="p-3 border-b border-slate-100">
+                    <span class="bg-blue-100 text-blue-700 font-bold px-2 py-1 rounded-md text-xs">${eqActivos}</span>
+                </td>
+                <td class="p-3 border-b border-slate-100 text-center">
+                    <button onclick="editInvEmpresa(${p.id})" class="text-blue-600 hover:text-blue-800 text-xs font-bold mx-1">Editar</button>
+                    <button onclick="deleteInvEmpresa(${p.id})" class="text-red-600 hover:text-red-800 text-xs font-bold mx-1">Eliminar</button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const inputSearchEmp = document.getElementById('invEmpSearch');
+    if (inputSearchEmp) {
+        inputSearchEmp.addEventListener('input', renderInvEmpresasFiltered);
+    }
+});
 
 async function handleInvEmpresaSubmit(e) {
     e.preventDefault();
