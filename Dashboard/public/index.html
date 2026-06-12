@@ -2470,10 +2470,14 @@
 
         // Technicians list loader
         async function cargarTecnicos() {
+            const gridTecnicos = document.getElementById('grid-tecnicos');
             try {
                 const techs = await apiRequest('/tecnicos');
-                const gridTecnicos = document.getElementById('grid-tecnicos');
                 gridTecnicos.innerHTML = '';
+                if (!techs || techs.length === 0) {
+                    gridTecnicos.innerHTML = '<div class="col-span-full text-center text-slate-500 py-10">No se encontraron técnicos.</div>';
+                    return;
+                }
                 techs.forEach(tech => {
                     const statusClass = tech.estado === 'Activo' 
                         ? 'bg-green-100 text-green-700' 
@@ -2497,7 +2501,7 @@
                         <div class="flex-1 py-2 space-y-4 w-full overflow-hidden text-center sm:text-left">
                             <div>
                                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Nombre Completo</span>
-                                <p class="text-lg font-bold text-slate-800 truncate">${tech.nombre_completo}</p>
+                                <p class="text-lg font-bold text-slate-800 truncate">${tech.nombre_completo || '-'}</p>
                             </div>
                             <div>
                                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Especialidad / Área</span>
@@ -2513,6 +2517,7 @@
                 });
             } catch (error) {
                 console.error('Error cargando técnicos:', error);
+                gridTecnicos.innerHTML = `<div class="col-span-full text-center text-red-500 py-10">Error al cargar técnicos: ${error.message}</div>`;
             }
         }
 
