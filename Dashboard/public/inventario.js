@@ -394,10 +394,23 @@ async function handleInvActivoSubmit(e) {
     const id = document.getElementById('invActId').value;
     const body = {
         serial_number: document.getElementById('invActSerie').value,
-        equipment_type: document.getElementById('invActTipo').value,
+        asset_tag: document.getElementById('invActEtiqueta').value,
+        hostname: document.getElementById('invActHostname').value,
+        area: document.getElementById('invActArea').value,
+        ip_address: document.getElementById('invActIP').value,
+        asset_type: document.getElementById('invActTipo').value,
         brand: document.getElementById('invActMarca').value,
         model: document.getElementById('invActModelo').value,
-        status: document.getElementById('invActEstado').value
+        processor: document.getElementById('invActProcesador').value,
+        ram_gb: document.getElementById('invActRAM').value || null,
+        storage_gb: document.getElementById('invActAlmacenamiento').value || null,
+        storage_type: document.getElementById('invActTipoAlmacenamiento').value,
+        operating_system: document.getElementById('invActOS').value,
+        purchase_date: document.getElementById('invActFechaCompra').value || null,
+        has_warranty: document.getElementById('invActTieneGarantia').checked,
+        warranty_expiry: document.getElementById('invActVencimientoGarantia').value || null,
+        status: document.getElementById('invActEstado').value,
+        notes: document.getElementById('invActNotas').value
     };
 
     const method = id ? 'PUT' : 'POST';
@@ -428,11 +441,27 @@ async function editInvActivo(id) {
     if(!a) return;
     
     document.getElementById('invActId').value = a.id;
-    document.getElementById('invActSerie').value = a.serial_number;
-    document.getElementById('invActTipo').value = a.equipment_type || '';
+    document.getElementById('invActSerie').value = a.serial_number || '';
+    document.getElementById('invActEtiqueta').value = a.asset_tag || '';
+    document.getElementById('invActHostname').value = a.hostname || '';
+    document.getElementById('invActArea').value = a.area || '';
+    document.getElementById('invActIP').value = a.ip_address || '';
+    document.getElementById('invActTipo').value = a.asset_type || '';
     document.getElementById('invActMarca').value = a.brand || '';
     document.getElementById('invActModelo').value = a.model || '';
+    document.getElementById('invActProcesador').value = a.processor || '';
+    document.getElementById('invActRAM').value = a.ram_gb || '';
+    document.getElementById('invActAlmacenamiento').value = a.storage_gb || '';
+    document.getElementById('invActTipoAlmacenamiento').value = a.storage_type || '';
+    document.getElementById('invActOS').value = a.operating_system || '';
+    
+    // Formatear fechas para los input type="date"
+    document.getElementById('invActFechaCompra').value = a.purchase_date ? a.purchase_date.split('T')[0] : '';
+    document.getElementById('invActTieneGarantia').checked = !!a.has_warranty;
+    document.getElementById('invActVencimientoGarantia').value = a.warranty_expiry ? a.warranty_expiry.split('T')[0] : '';
+    
     document.getElementById('invActEstado').value = a.status || 'Disponible';
+    document.getElementById('invActNotas').value = a.notes || '';
     
     document.getElementById('modalInvActivo').classList.remove('hidden');
 }

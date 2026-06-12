@@ -1289,19 +1289,35 @@
     <!-- Modales Módulo Inventario -->
     <!-- Modal Activo Inventario -->
     <div id="modalInvActivo" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
-        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden" id="modalInvActivoContent">
-            <div class="p-8">
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden" id="modalInvActivoContent">
+            <div class="p-8 max-h-[85vh] overflow-y-auto">
                 <div class="flex items-center justify-between mb-6">
                     <h3 class="text-2xl font-bold text-slate-900" id="modalInvActivoTitle">Registrar Activo (Inventario)</h3>
                     <button id="modalInvActivoClose" class="text-slate-400 hover:text-slate-600 text-2xl font-bold focus:outline-none">&times;</button>
                 </div>
                 <form id="formInvActivo" class="space-y-4">
                     <input type="hidden" id="invActId" />
-                    <div>
-                        <label class="block text-slate-700 font-medium mb-1 text-sm">Serie*</label>
-                        <input id="invActSerie" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Serie*</label>
+                            <input id="invActSerie" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Etiqueta</label>
+                            <input id="invActEtiqueta" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Hostname</label>
+                            <input id="invActHostname" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Área</label>
+                            <input id="invActArea" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">IP</label>
+                            <input id="invActIP" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
                         <div>
                             <label class="block text-slate-700 font-medium mb-1 text-sm">Tipo de Equipo</label>
                             <input id="invActTipo" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Laptop, Desktop, etc." />
@@ -1310,11 +1326,43 @@
                             <label class="block text-slate-700 font-medium mb-1 text-sm">Marca</label>
                             <input id="invActMarca" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
                         </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="block text-slate-700 font-medium mb-1 text-sm">Modelo</label>
                             <input id="invActModelo" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Procesador</label>
+                            <input id="invActProcesador" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">RAM (GB)</label>
+                            <input id="invActRAM" type="number" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Almacenamiento (GB)</label>
+                            <input id="invActAlmacenamiento" type="number" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Tipo Almacenamiento</label>
+                            <input id="invActTipoAlmacenamiento" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="SSD, HDD, etc." />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Sistema Operativo</label>
+                            <input id="invActOS" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Fecha de Compra</label>
+                            <input id="invActFechaCompra" type="date" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div class="flex items-center mt-6">
+                            <label class="flex items-center gap-2 text-slate-700 font-medium text-sm cursor-pointer">
+                                <input type="checkbox" id="invActTieneGarantia" class="rounded border-slate-300 text-blue-600 shadow-sm focus:ring-blue-500 w-4 h-4">
+                                Tiene Garantía
+                            </label>
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Vencimiento Garantía</label>
+                            <input id="invActVencimientoGarantia" type="date" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
                         </div>
                         <div>
                             <label class="block text-slate-700 font-medium mb-1 text-sm">Estado</label>
@@ -1324,6 +1372,10 @@
                                 <option value="Mantenimiento">Mantenimiento</option>
                                 <option value="Baja">De baja</option>
                             </select>
+                        </div>
+                        <div class="col-span-1 md:col-span-2">
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Notas</label>
+                            <textarea id="invActNotas" rows="2" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
                         </div>
                     </div>
                     <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
