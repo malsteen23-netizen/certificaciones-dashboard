@@ -135,16 +135,38 @@ app.use(express.json());
 const upload = multer({ storage: multer.memoryStorage() });
 const sessions = new Map();
 const SESSION_TTL = 1000 * 60 * 60 * 4; // 4 horas
+const SESSION_SECRET = process.env.SESSION_SECRET || 'fallback-secret-key-1234567890123456';
+
+function encrypt(text) {
+    const cipher = crypto.createCipheriv('aes-256-cbc', crypto.scryptSync(SESSION_SECRET, 'salt', 32), Buffer.alloc(16, 0));
+    let encrypted = cipher.update(text, 'utf8', 'hex');
+    encrypted += cipher.final('hex');
+    return encrypted;
+}
+
+function decrypt(text) {
+    try {
+        const decipher = crypto.createDecipheriv('aes-256-cbc', crypto.scryptSync(SESSION_SECRET, 'salt', 32), Buffer.alloc(16, 0));
+        let decrypted = decipher.update(text, 'hex', 'utf8');
+        decrypted += decipher.final('utf8');
+        return decrypted;
+    } catch (e) {
+        return null;
+    }
+}
 
 function hashPassword(password) {
     return crypto.createHash('sha256').update(password).digest('hex');
 }
 
 function createSession(user) {
-    const token = crypto.randomBytes(32).toString('hex');
-    const expires = Date.now() + SESSION_TTL;
-    sessions.set(token, { id: user.id, username: user.username, role: user.role, expires });
-    return token;
+    const sessionData = {
+        id: user.id,
+        username: user.username,
+        role: user.role,
+        expires: Date.now() + SESSION_TTL
+    };
+    return encrypt(JSON.stringify(sessionData));
 }
 
 function parseCookies(cookieHeader) {
@@ -160,14 +182,19 @@ function getSession(req) {
     const cookies = parseCookies(req.headers.cookie);
     const token = cookies.auth_token;
     if (!token) return null;
-    const session = sessions.get(token);
-    if (!session) return null;
-    if (session.expires < Date.now()) {
-        sessions.delete(token);
+    
+    const decrypted = decrypt(token);
+    if (!decrypted) return null;
+    
+    try {
+        const session = JSON.parse(decrypted);
+        if (session.expires < Date.now()) {
+            return null;
+        }
+        return session;
+    } catch (e) {
         return null;
     }
-    session.expires = Date.now() + SESSION_TTL;
-    return session;
 }
 
 function requireLogin(req, res, next) {

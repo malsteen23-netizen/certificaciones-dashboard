@@ -2835,7 +2835,16 @@
                     method: 'GET',
                     credentials: 'include'
                 });
-                if (!response.ok) throw new Error('Error al exportar');
+                if (!response.ok) {
+                    let errorMessage = `Error del servidor (Código ${response.status})`;
+                    try {
+                        const errJson = await response.json();
+                        if (errJson && errJson.error) {
+                            errorMessage = errJson.error;
+                        }
+                    } catch (e) {}
+                    throw new Error(errorMessage);
+                }
                 
                 const blob = await response.blob();
                 const url = window.URL.createObjectURL(blob);
