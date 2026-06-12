@@ -247,28 +247,103 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // --- 2. ACTIVOS ---
+let allActivos = [];
+let allAsignaciones = [];
+
 async function cargarInvActivos() {
-    const res = await fetch('/api/inventario/assets');
-    const assets = await res.json();
-    const tbody = document.getElementById('invTbodyActivos');
+    const [assetsRes, assignmentsRes, projectsRes] = await Promise.all([
+        fetch('/api/inventario/assets'),
+        fetch('/api/inventario/assignments'),
+        fetch('/api/inventario/projects')
+    ]);
     
-    tbody.innerHTML = assets.map(a => `
-        <tr class="hover:bg-slate-50 transition-colors">
-            <td class="p-3 border-b border-slate-100 font-medium">${a.serial_number}</td>
-            <td class="p-3 border-b border-slate-100">${a.equipment_type || '-'} ${a.brand ? ` / ${a.brand}` : ''}</td>
-            <td class="p-3 border-b border-slate-100">${a.model || '-'}</td>
-            <td class="p-3 border-b border-slate-100">
-                <span class="px-2 py-1 rounded-full text-[10px] font-bold uppercase ${a.status === 'Disponible' ? 'bg-green-100 text-green-700' : (a.status === 'Alquilado' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-700')}">
-                    ${a.status || 'N/A'}
-                </span>
-            </td>
-            <td class="p-3 border-b border-slate-100 text-center">
-                <button onclick="editInvActivo(${a.id})" class="text-blue-600 hover:text-blue-800 text-xs font-bold mx-1">Editar</button>
-                <button onclick="deleteInvActivo(${a.id})" class="text-red-600 hover:text-red-800 text-xs font-bold mx-1">Eliminar</button>
-            </td>
-        </tr>
-    `).join('');
+    allActivos = await assetsRes.json();
+    allAsignaciones = await assignmentsRes.json();
+    const projs = await projectsRes.json();
+
+    // Llenar el select de proyectos si está vacío
+    const selectProj = document.getElementById('invActFilterProject');
+    if (selectProj.options.length <= 1) {
+        selectProj.innerHTML = '<option value="">Todas las empresas</option>' + 
+            projs.map(p => `<option value="${p.id}">${p.company_name} - ${p.project_name || ''}</option>`).join('');
+    }
+
+    renderInvActivosFiltered();
 }
+
+function renderInvActivosFiltered() {
+    const searchQ = document.getElementById('invActSearch').value.toLowerCase().trim();
+    const projectId = document.getElementById('invActFilterProject').value;
+    const statusF = document.getElementById('invActFilterStatus').value.toLowerCase();
+    const typeF = document.getElementById('invActFilterType').value.toLowerCase();
+
+    // Map active assignments
+    const activeAsg = {};
+    allAsignaciones.forEach(asg => {
+        if (asg.status === 'activo') activeAsg[asg.serial_number] = asg;
+    });
+
+    let filtered = allActivos.map(a => ({ ...a, assignment: activeAsg[a.serial_number] }));
+
+    // Apply filters
+    if (searchQ) {
+        filtered = filtered.filter(a => 
+            (a.serial_number && a.serial_number.toLowerCase().includes(searchQ)) ||
+            (a.brand && a.brand.toLowerCase().includes(searchQ)) ||
+            (a.model && a.model.toLowerCase().includes(searchQ))
+        );
+    }
+    if (projectId) {
+        filtered = filtered.filter(a => a.assignment && String(a.assignment.project_id) === String(projectId));
+    }
+    if (statusF) {
+        filtered = filtered.filter(a => (a.status || '').toLowerCase() === statusF);
+    }
+    if (typeF) {
+        filtered = filtered.filter(a => (a.equipment_type || '').toLowerCase() === typeF);
+    }
+
+    // Update Badge Count
+    document.getElementById('assetsCountBadge').innerText = filtered.length;
+
+    // Render Table
+    const tbody = document.getElementById('invTbodyActivos');
+    tbody.innerHTML = filtered.map(a => {
+        const asg = a.assignment;
+        const color = (a.status || '').toLowerCase() === 'disponible' ? 'bg-green-100 text-green-700' : ((a.status || '').toLowerCase() === 'alquilado' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-700');
+        
+        const empresaTxt = asg ? `<div class="font-medium text-slate-800">${asg.project_name}</div><div class="text-xs text-slate-500">${asg.assigned_user || ''}</div>` : '<span class="text-slate-400">-</span>';
+
+        return `
+            <tr class="hover:bg-slate-50 transition-colors">
+                <td class="p-3 border-b border-slate-100 font-medium">${a.serial_number}</td>
+                <td class="p-3 border-b border-slate-100">${a.equipment_type || '-'} ${a.brand ? ` / ${a.brand}` : ''}</td>
+                <td class="p-3 border-b border-slate-100">${a.model || '-'}</td>
+                <td class="p-3 border-b border-slate-100">${empresaTxt}</td>
+                <td class="p-3 border-b border-slate-100">
+                    <span class="px-2 py-1 rounded-full text-[10px] font-bold uppercase ${color}">
+                        ${a.status || 'N/A'}
+                    </span>
+                </td>
+                <td class="p-3 border-b border-slate-100 text-center">
+                    <button onclick="editInvActivo(${a.id})" class="text-blue-600 hover:text-blue-800 text-xs font-bold mx-1">Editar</button>
+                    <button onclick="deleteInvActivo(${a.id})" class="text-red-600 hover:text-red-800 text-xs font-bold mx-1">Eliminar</button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Escuchar eventos en los filtros de Activos
+    const fIds = ['invActSearch', 'invActFilterProject', 'invActFilterStatus', 'invActFilterType'];
+    fIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', renderInvActivosFiltered);
+        }
+    });
+});
 
 async function handleInvActivoSubmit(e) {
     e.preventDefault();
