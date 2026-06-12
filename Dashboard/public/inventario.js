@@ -616,24 +616,54 @@ async function returnInvAsig(id) {
 }
 
 // --- 5. USUARIOS ---
+let allUsuariosTab = [];
+
 async function cargarInvUsuarios() {
     const res = await fetch('/api/inventario/users');
-    const users = await res.json();
-    const tbody = document.getElementById('invTbodyUsuarios');
-    
-    tbody.innerHTML = users.map(u => `
-        <tr class="hover:bg-slate-50 transition-colors">
-            <td class="p-3 border-b border-slate-100 font-medium">${u.username}</td>
-            <td class="p-3 border-b border-slate-100">${u.full_name || '-'}</td>
-            <td class="p-3 border-b border-slate-100">
-                <span class="px-2 py-1 rounded-full text-[10px] font-bold uppercase bg-slate-100 text-slate-700">${u.role || 'Usuario'}</span>
-            </td>
-            <td class="p-3 border-b border-slate-100 text-center">
-                <button onclick="deleteInvUsuario(${u.id})" class="text-red-600 hover:text-red-800 text-xs font-bold mx-1">Eliminar</button>
-            </td>
-        </tr>
-    `).join('');
+    allUsuariosTab = await res.json();
+    renderInvUsuariosFiltered();
 }
+
+function renderInvUsuariosFiltered() {
+    const searchQ = document.getElementById('invUserSearch').value.toLowerCase().trim();
+    
+    let filtered = allUsuariosTab;
+    if (searchQ) {
+        filtered = filtered.filter(u => 
+            (u.username && u.username.toLowerCase().includes(searchQ)) ||
+            (u.full_name && u.full_name.toLowerCase().includes(searchQ)) ||
+            (u.email && u.email.toLowerCase().includes(searchQ))
+        );
+    }
+
+    const tbody = document.getElementById('invTbodyUsuarios');
+    tbody.innerHTML = filtered.map(u => {
+        const isActivo = u.is_active !== false && u.is_active !== 0; // default to true if undefined
+        const statusBadge = isActivo 
+            ? '<span class="px-2 py-1 rounded-full text-[10px] font-bold uppercase bg-green-100 text-green-700">Sí</span>'
+            : '<span class="px-2 py-1 rounded-full text-[10px] font-bold uppercase bg-red-100 text-red-700">No</span>';
+
+        return `
+            <tr class="hover:bg-slate-50 transition-colors">
+                <td class="p-3 border-b border-slate-100 font-medium">${u.username}</td>
+                <td class="p-3 border-b border-slate-100">${u.full_name || '-'}</td>
+                <td class="p-3 border-b border-slate-100">${u.email || '-'}</td>
+                <td class="p-3 border-b border-slate-100">
+                    <span class="px-2 py-1 rounded-full text-[10px] font-bold uppercase bg-slate-100 text-slate-700">${u.role || 'Usuario'}</span>
+                </td>
+                <td class="p-3 border-b border-slate-100">${statusBadge}</td>
+                <td class="p-3 border-b border-slate-100 text-center">
+                    <button onclick="deleteInvUsuario(${u.id})" class="text-red-600 hover:text-red-800 text-xs font-bold mx-1">Eliminar</button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const filterUser = document.getElementById('invUserSearch');
+    if (filterUser) filterUser.addEventListener('input', renderInvUsuariosFiltered);
+});
 
 async function handleInvUsuarioSubmit(e) {
     e.preventDefault();

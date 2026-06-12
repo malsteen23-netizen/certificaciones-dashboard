@@ -674,17 +674,37 @@
 
                 <!-- 5. Usuarios -->
                 <div id="invUsuarios" class="inv-tab-content hidden space-y-4">
-                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
-                        <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-4">
-                            <h4 class="font-bold text-slate-800">Usuarios del Inventario</h4>
-                            <button id="btnInvNuevoUsuario" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold transition shadow-sm">
-                                + Nuevo Usuario
+                    <div class="flex flex-col md:flex-row md:justify-between items-center gap-4 mb-4">
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-lg flex items-center gap-2">👥 Usuarios del sistema</h4>
+                            <p class="text-sm text-slate-500">Administración de roles y accesos</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 justify-end">
+                            <button id="btnInvNuevoUsuario" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold transition shadow-sm flex items-center gap-2">
+                                + Nuevo usuario
                             </button>
                         </div>
+                    </div>
+
+                    <!-- Filtros genéricos -->
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                        <div class="flex flex-wrap items-center gap-3 w-full">
+                            <input type="text" id="invUserSearch" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-full md:w-1/3" placeholder="Buscar por usuario o nombre..." />
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-sm">
-                                <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
-                                    <tr><th class="p-3">Usuario</th><th class="p-3">Nombre Completo</th><th class="p-3">Rol</th><th class="p-3 text-center">Acciones</th></tr>
+                                <thead class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-100">
+                                    <tr>
+                                        <th class="p-3">Usuario</th>
+                                        <th class="p-3">Nombre</th>
+                                        <th class="p-3">Correo</th>
+                                        <th class="p-3">Rol</th>
+                                        <th class="p-3">Activo</th>
+                                        <th class="p-3 text-center">Acciones</th>
+                                    </tr>
                                 </thead>
                                 <tbody id="invTbodyUsuarios" class="divide-y divide-slate-100"></tbody>
                             </table>
