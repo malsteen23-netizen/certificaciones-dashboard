@@ -7,7 +7,7 @@ CREATE TABLE public.tecnicos (
   email VARCHAR(100),
   especialidad VARCHAR(100),
   estado VARCHAR(20) DEFAULT 'Activo',
-  foto_url VARCHAR(255)
+  foto_url TEXT
 );
 CREATE INDEX idx_tecnicos_nombre ON public.tecnicos(nombre_completo);
 

@@ -617,8 +617,17 @@ app.post('/api/tecnicos/:usuario/foto', requireRole(['admin', 'tecnico']), uploa
     const filePath = path.join(uploadsDir, fileName);
 
     try {
-        fs.writeFileSync(filePath, req.file.buffer);
-        const fotoUrl = `/uploads/${fileName}`;
+        let fotoUrl;
+        try {
+            // Intenta guardar localmente si el sistema de archivos es de escritura
+            fs.writeFileSync(filePath, req.file.buffer);
+            fotoUrl = `/uploads/${fileName}`;
+        } catch (fsError) {
+            // Fallback a Base64 si el filesystem es de solo lectura (ej. Vercel)
+            console.warn('Filesystem is read-only. Storing image as Base64 in database.', fsError.message);
+            const base64Data = req.file.buffer.toString('base64');
+            fotoUrl = `data:${req.file.mimetype};base64,${base64Data}`;
+        }
 
         db.query('UPDATE tecnicos SET foto_url = ? WHERE usuario = ?', [fotoUrl, usuario], (err) => {
             if (err) return res.status(500).json({ error: err.message });
