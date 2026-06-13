@@ -1315,41 +1315,19 @@ app.delete('/api/activos/:id', requireRole(['admin']), (req, res) => {
 });
 
 
-// ============================================================================
-// API: Módulo de Inventario de Activos TI (PostgreSQL inv_ tables)
-// ============================================================================
 
-// API endpoint: Obtener empresas/proyectos
-app.get('/api/inventory/projects', (req, res) => {
-    pgPool.query('SELECT * FROM inv_projects ORDER BY name ASC', (err, results) => {
-        if (err) return res.status(500).json({ error: err.message });
-        res.json(results.rows);
-    });
-});
-
-// API endpoint: Crear empresa/proyecto
-app.post('/api/inventory/projects', requireRole(['admin']), (req, res) => {
-    const { name, client_name, description, location, status, contract_start, contract_end } = req.body;
-    if (!name) return res.status(400).json({ error: 'El nombre del proyecto es requerido' });
-    pgPool.query(`
-        INSERT INTO inv_projects (name, client_name, description, location, status, contract_start, contract_end)
-        VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id
-    `, [name, client_name || null, description || null, location || null, status || 'active', contract_start || null, contract_end || null], (err, results) => {
-        if (err) return res.status(500).json({ error: err.message });
-        res.json({ message: 'Proyecto creado con éxito', id: results.rows[0].id });
-    });
-});
+// ============================================================================
+// API: Módulo de Inventario de Activos TI (PostgreSQL inv_assets)
+// ============================================================================
 
 // API endpoint: Obtener estadísticas para Dashboard
 app.get('/api/inventory/stats', (req, res) => {
     Promise.all([
         pgPool.query('SELECT COUNT(*) FROM inv_assets'),
         pgPool.query('SELECT status, COUNT(*) FROM inv_assets GROUP BY status'),
-        pgPool.query('SELECT COUNT(*) FROM inv_projects WHERE is_active = true'),
         pgPool.query('SELECT COUNT(*) FROM inv_assets WHERE has_warranty = true AND warranty_expiry >= CURRENT_DATE')
-    ]).then(([totalRes, statusRes, projRes, warRes]) => {
+    ]).then(([totalRes, statusRes, warRes]) => {
         const total = parseInt(totalRes.rows[0].count, 10);
-        const projects = parseInt(projRes.rows[0].count, 10);
         const warranty = parseInt(warRes.rows[0].count, 10);
 
         let disponible = 0;
@@ -1360,7 +1338,7 @@ app.get('/api/inventory/stats', (req, res) => {
         statusRes.rows.forEach(r => {
             const st = String(r.status).toLowerCase();
             if (st === 'disponible') disponible = parseInt(r.count, 10);
-            else if (st === 'alquilado' || st === 'asignado') alquilado += parseInt(r.count, 10);
+            else if (st === 'alquilado' || st === 'asignado') alquilado = parseInt(r.count, 10);
             else if (st === 'mantenimiento') mantenimiento = parseInt(r.count, 10);
             else if (st === 'baja' || st === 'de baja') baja = parseInt(r.count, 10);
         });
@@ -1371,7 +1349,6 @@ app.get('/api/inventory/stats', (req, res) => {
             alquilado,
             mantenimiento,
             baja,
-            projects,
             warranty
         });
     }).catch(err => {
@@ -1389,17 +1366,9 @@ app.get('/api/inventory/chart-status', (req, res) => {
 
 // API endpoint: Obtener activos filtrados
 app.get('/api/inventory/assets', (req, res) => {
-    const { search, project_id, status, asset_type, cpu, ram, warranty } = req.query;
+    const { search, almacen, status, asset_type, cpu, ram, warranty } = req.query;
     let sql = `
-        SELECT a.*, 
-               asg.project_id, 
-               p.name AS project_name, 
-               asg.assigned_user,
-               asg.assigned_email,
-               asg.assigned_department
-        FROM inv_assets a
-        LEFT JOIN inv_assignments asg ON a.id = asg.asset_id AND asg.is_active = true
-        LEFT JOIN inv_projects p ON asg.project_id = p.id
+        SELECT * FROM inv_assets 
         WHERE 1=1
     `;
     const params = [];
@@ -1407,44 +1376,43 @@ app.get('/api/inventory/assets', (req, res) => {
 
     if (search) {
         sql += ` AND (
-            a.serial_number ILIKE $${paramIndex} OR 
-            a.asset_tag ILIKE $${paramIndex} OR 
-            a.hostname ILIKE $${paramIndex} OR 
-            a.brand ILIKE $${paramIndex} OR 
-            a.model ILIKE $${paramIndex} OR 
-            a.notes ILIKE $${paramIndex} OR
-            asg.assigned_user ILIKE $${paramIndex}
+            serial_number ILIKE $${paramIndex} OR 
+            asset_tag ILIKE $${paramIndex} OR 
+            hostname ILIKE $${paramIndex} OR 
+            brand ILIKE $${paramIndex} OR 
+            model ILIKE $${paramIndex} OR 
+            notes ILIKE $${paramIndex}
         )`;
         params.push(`%${search}%`);
         paramIndex++;
     }
 
-    if (project_id) {
-        sql += ` AND asg.project_id = $${paramIndex}`;
-        params.push(parseInt(project_id, 10));
+    if (almacen) {
+        sql += ` AND almacen = $${paramIndex}`;
+        params.push(almacen);
         paramIndex++;
     }
 
     if (status) {
-        sql += ` AND a.status = $${paramIndex}`;
+        sql += ` AND status = $${paramIndex}`;
         params.push(status);
         paramIndex++;
     }
 
     if (asset_type) {
-        sql += ` AND a.asset_type = $${paramIndex}`;
+        sql += ` AND asset_type = $${paramIndex}`;
         params.push(asset_type);
         paramIndex++;
     }
 
     if (cpu) {
-        sql += ` AND a.processor ILIKE $${paramIndex}`;
+        sql += ` AND processor ILIKE $${paramIndex}`;
         params.push(`%${cpu}%`);
         paramIndex++;
     }
 
     if (ram) {
-        sql += ` AND a.ram_gb = $${paramIndex}`;
+        sql += ` AND ram_gb = $${paramIndex}`;
         params.push(parseInt(ram, 10));
         paramIndex++;
     }
@@ -1452,15 +1420,15 @@ app.get('/api/inventory/assets', (req, res) => {
     if (warranty) {
         const today = new Date().toISOString().split('T')[0];
         if (warranty === 'vigente') {
-            sql += ` AND a.has_warranty = true AND a.warranty_expiry >= $${paramIndex}`;
+            sql += ` AND has_warranty = true AND warranty_expiry >= $${paramIndex}`;
         } else if (warranty === 'vencida') {
-            sql += ` AND (a.has_warranty = false OR a.warranty_expiry < $${paramIndex})`;
+            sql += ` AND (has_warranty = false OR warranty_expiry < $${paramIndex})`;
         }
         params.push(today);
         paramIndex++;
     }
 
-    sql += ' ORDER BY a.id DESC';
+    sql += ' ORDER BY id DESC';
 
     pgPool.query(sql, params, (err, results) => {
         if (err) return res.status(500).json({ error: err.message });
@@ -1594,83 +1562,26 @@ app.post('/api/inventory/assets/bulk-edit', requireRole(['admin']), (req, res) =
     });
 });
 
-// API endpoint: Mover masivo
-app.post('/api/inventory/assets/bulk-move', requireRole(['admin']), async (req, res) => {
-    const { ids, almacen, project_id, assigned_user } = req.body;
-    if (!ids || !Array.isArray(ids) || ids.length === 0) {
-        return res.status(400).json({ error: 'IDs de activos requeridos.' });
+// API endpoint: Mover masivo (cambio de almacén)
+app.post('/api/inventory/assets/bulk-move', requireRole(['admin']), (req, res) => {
+    const { ids, almacen } = req.body;
+    if (!ids || !Array.isArray(ids) || ids.length === 0 || !almacen) {
+        return res.status(400).json({ error: 'IDs de activos y almacén son requeridos.' });
     }
 
-    const client = await pgPool.connect();
-    try {
-        await client.query('BEGIN');
+    const idsPlaceholder = ids.map((_, i) => `$${i + 2}`).join(', ');
+    const params = [almacen, ...ids];
 
-        // 1. Update inv_assets
-        let setClauses = [];
-        let params = [];
-        let paramIndex = 1;
+    const sql = `
+        UPDATE inv_assets 
+        SET almacen = $1, updated_at = NOW()
+        WHERE id IN (${idsPlaceholder})
+    `;
 
-        if (almacen) {
-            setClauses.push(`almacen = $${paramIndex}`);
-            params.push(almacen);
-            paramIndex++;
-        }
-
-        if (project_id) {
-            setClauses.push(`status = $${paramIndex}`);
-            params.push('Alquilado');
-            paramIndex++;
-        } else if (almacen) {
-            setClauses.push(`status = $${paramIndex}`);
-            params.push('Disponible');
-            paramIndex++;
-        }
-
-        if (setClauses.length > 0) {
-            setClauses.push(`updated_at = NOW()`);
-            const idsPlaceholder = ids.map(id => `$${paramIndex++}`).join(', ');
-            params.push(...ids);
-
-            const updateAssetsSql = `
-                UPDATE inv_assets 
-                SET ${setClauses.join(', ')} 
-                WHERE id IN (${idsPlaceholder})
-            `;
-            await client.query(updateAssetsSql, params);
-        }
-
-        // 2. Handle Project Assignment if project_id is provided
-        if (project_id) {
-            const idsPlaceholder = ids.map((_, i) => `$${i + 1}`).join(', ');
-            await client.query(`
-                UPDATE inv_assignments 
-                SET is_active = false, return_date = CURRENT_DATE 
-                WHERE asset_id IN (${idsPlaceholder}) AND is_active = true
-            `, ids);
-
-            for (const assetId of ids) {
-                await client.query(`
-                    INSERT INTO inv_assignments (asset_id, project_id, assigned_user, rental_start, is_active)
-                    VALUES ($1, $2, $3, CURRENT_DATE, true)
-                `, [assetId, project_id, assigned_user || 'Sin usuario']);
-            }
-        } else if (almacen) {
-            const idsPlaceholder = ids.map((_, i) => `$${i + 1}`).join(', ');
-            await client.query(`
-                UPDATE inv_assignments 
-                SET is_active = false, return_date = CURRENT_DATE 
-                WHERE asset_id IN (${idsPlaceholder}) AND is_active = true
-            `, ids);
-        }
-
-        await client.query('COMMIT');
-        res.json({ message: 'Movimiento masivo aplicado exitosamente.' });
-    } catch (e) {
-        await client.query('ROLLBACK');
-        res.status(500).json({ error: e.message });
-    } finally {
-        client.release();
-    }
+    pgPool.query(sql, params, (err, result) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ message: `${result.rowCount} equipos trasladados al almacén: ${almacen}.` });
+    });
 });
 
 // API endpoint: Comentario masivo
@@ -1803,32 +1714,28 @@ app.post('/api/inventory/assets/import', upload.single('file'), (req, res) => {
 
 // API endpoint: Exportar a Excel
 app.get('/api/inventory/assets/export', (req, res) => {
-    const { search, project_id, status, asset_type, cpu, ram, warranty } = req.query;
+    const { search, almacen, status, asset_type, cpu, ram, warranty } = req.query;
     let sql = `
-        SELECT a.serial_number AS "Serie",
-               a.asset_tag AS "Etiqueta",
-               a.brand AS "Marca",
-               a.model AS "Modelo",
-               a.asset_type AS "Tipo",
-               a.hostname AS "Hostname",
-               a.area AS "Área",
-               a.ip_address AS "IP",
-               a.processor AS "Procesador",
-               a.ram_gb AS "RAM (GB)",
-               a.storage_gb AS "Almacenamiento (GB)",
-               a.storage_type AS "Tipo Almacenamiento",
-               a.operating_system AS "SO",
-               a.status AS "Estado",
-               a.almacen AS "Almacén",
-               a.purchase_date AS "Fecha Compra",
-               CASE WHEN a.has_warranty THEN 'SI' ELSE 'NO' END AS "Garantía",
-               a.warranty_expiry AS "Vencimiento Garantía",
-               p.name AS "Empresa/Proyecto",
-               asg.assigned_user AS "Usuario Asignado",
-               a.notes AS "Notas"
-        FROM inv_assets a
-        LEFT JOIN inv_assignments asg ON a.id = asg.asset_id AND asg.is_active = true
-        LEFT JOIN inv_projects p ON asg.project_id = p.id
+        SELECT serial_number AS "Serie",
+               asset_tag AS "Etiqueta",
+               brand AS "Marca",
+               model AS "Modelo",
+               asset_type AS "Tipo",
+               hostname AS "Hostname",
+               area AS "Área",
+               ip_address AS "IP",
+               processor AS "Procesador",
+               ram_gb AS "RAM (GB)",
+               storage_gb AS "Almacenamiento (GB)",
+               storage_type AS "Tipo Almacenamiento",
+               operating_system AS "SO",
+               status AS "Estado",
+               almacen AS "Almacén",
+               purchase_date AS "Fecha Compra",
+               CASE WHEN has_warranty THEN 'SI' ELSE 'NO' END AS "Garantía",
+               warranty_expiry AS "Vencimiento Garantía",
+               notes AS "Notas"
+        FROM inv_assets
         WHERE 1=1
     `;
     const params = [];
@@ -1836,54 +1743,53 @@ app.get('/api/inventory/assets/export', (req, res) => {
 
     if (search) {
         sql += ` AND (
-            a.serial_number ILIKE $${paramIndex} OR 
-            a.asset_tag ILIKE $${paramIndex} OR 
-            a.hostname ILIKE $${paramIndex} OR 
-            a.brand ILIKE $${paramIndex} OR 
-            a.model ILIKE $${paramIndex} OR 
-            a.notes ILIKE $${paramIndex} OR
-            asg.assigned_user ILIKE $${paramIndex}
+            serial_number ILIKE $${paramIndex} OR 
+            asset_tag ILIKE $${paramIndex} OR 
+            hostname ILIKE $${paramIndex} OR 
+            brand ILIKE $${paramIndex} OR 
+            model ILIKE $${paramIndex} OR 
+            notes ILIKE $${paramIndex}
         )`;
         params.push(`%${search}%`);
         paramIndex++;
     }
-    if (project_id) {
-        sql += ` AND asg.project_id = $${paramIndex}`;
-        params.push(parseInt(project_id, 10));
+    if (almacen) {
+        sql += ` AND almacen = $${paramIndex}`;
+        params.push(almacen);
         paramIndex++;
     }
     if (status) {
-        sql += ` AND a.status = $${paramIndex}`;
+        sql += ` AND status = $${paramIndex}`;
         params.push(status);
         paramIndex++;
     }
     if (asset_type) {
-        sql += ` AND a.asset_type = $${paramIndex}`;
+        sql += ` AND asset_type = $${paramIndex}`;
         params.push(asset_type);
         paramIndex++;
     }
     if (cpu) {
-        sql += ` AND a.processor ILIKE $${paramIndex}`;
+        sql += ` AND processor ILIKE $${paramIndex}`;
         params.push(`%${cpu}%`);
         paramIndex++;
     }
     if (ram) {
-        sql += ` AND a.ram_gb = $${paramIndex}`;
+        sql += ` AND ram_gb = $${paramIndex}`;
         params.push(parseInt(ram, 10));
         paramIndex++;
     }
     if (warranty) {
         const today = new Date().toISOString().split('T')[0];
         if (warranty === 'vigente') {
-            sql += ` AND a.has_warranty = true AND a.warranty_expiry >= $${paramIndex}`;
+            sql += ` AND has_warranty = true AND warranty_expiry >= $${paramIndex}`;
         } else if (warranty === 'vencida') {
-            sql += ` AND (a.has_warranty = false OR a.warranty_expiry < $${paramIndex})`;
+            sql += ` AND (has_warranty = false OR warranty_expiry < $${paramIndex})`;
         }
         params.push(today);
         paramIndex++;
     }
 
-    sql += ' ORDER BY a.id DESC';
+    sql += ' ORDER BY id DESC';
 
     pgPool.query(sql, params, (err, results) => {
         if (err) return res.status(500).json({ error: err.message });
@@ -1903,91 +1809,6 @@ app.get('/api/inventory/assets/export', (req, res) => {
     });
 });
 
-// API endpoint: Obtener asignaciones
-app.get('/api/inventory/assignments', (req, res) => {
-    const sql = `
-        SELECT asg.*, 
-               a.serial_number, 
-               a.brand, 
-               a.model, 
-               p.name AS project_name
-        FROM inv_assignments asg
-        JOIN inv_assets a ON asg.asset_id = a.id
-        JOIN inv_projects p ON asg.project_id = p.id
-        ORDER BY asg.id DESC
-    `;
-    pgPool.query(sql, (err, results) => {
-        if (err) return res.status(500).json({ error: err.message });
-        res.json(results.rows);
-    });
-});
-
-// API endpoint: Crear asignación
-app.post('/api/inventory/assignments', requireRole(['admin']), (req, res) => {
-    const { asset_id, project_id, assigned_user, assigned_email, assigned_department, rental_start, rental_end, monthly_rate, notes } = req.body;
-    if (!asset_id || !project_id || !assigned_user || !rental_start) {
-        return res.status(400).json({ error: 'Los campos marcados con * son requeridos.' });
-    }
-
-    pgPool.query(`
-        UPDATE inv_assignments SET is_active = false, return_date = CURRENT_DATE 
-        WHERE asset_id = $1 AND is_active = true
-    `, [asset_id], (deactErr) => {
-        if (deactErr) return res.status(500).json({ error: deactErr.message });
-
-        const sql = `
-            INSERT INTO inv_assignments (
-                asset_id, project_id, assigned_user, assigned_email, assigned_department, 
-                rental_start, rental_end, monthly_rate, notes, is_active
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, true)
-            RETURNING id
-        `;
-        const params = [
-            asset_id, project_id, assigned_user, assigned_email || null, assigned_department || null,
-            rental_start, rental_end || null, monthly_rate || null, notes || null
-        ];
-
-        pgPool.query(sql, params, (err, results) => {
-            if (err) return res.status(500).json({ error: err.message });
-            
-            pgPool.query('UPDATE inv_assets SET status = \'Alquilado\' WHERE id = $1', [asset_id], (updateErr) => {
-                if (updateErr) return res.status(500).json({ error: updateErr.message });
-                res.json({ message: 'Asignación creada con éxito', id: results.rows[0].id });
-            });
-        });
-    });
-});
-
-// API endpoint: Obtener usuarios de inventario
-app.get('/api/inventory/users', (req, res) => {
-    pgPool.query('SELECT id, username, email, role, created_at FROM inv_users ORDER BY id DESC', (err, results) => {
-        if (err) return res.status(500).json({ error: err.message });
-        res.json(results.rows);
-    });
-});
-
-// API endpoint: Crear usuario de inventario
-app.post('/api/inventory/users', requireRole(['admin']), (req, res) => {
-    const { username, email, password, role } = req.body;
-    if (!username || !password) {
-        return res.status(400).json({ error: 'Usuario y contraseña son requeridos.' });
-    }
-
-    const passHash = hashPassword(password);
-    pgPool.query(`
-        INSERT INTO inv_users (username, email, password_hash, role)
-        VALUES ($1, $2, $3, $4)
-        RETURNING id
-    `, [username.trim(), email || null, passHash, role || 'user'], (err, results) => {
-        if (err) {
-            if (err.message && err.message.includes('unique constraint')) {
-                return res.status(400).json({ error: 'El nombre de usuario o correo ya está registrado.' });
-            }
-            return res.status(500).json({ error: err.message });
-        }
-        res.json({ message: 'Usuario creado con éxito', id: results.rows[0].id });
-    });
-});
 
 // Iniciar servidor o exportar para Vercel
 const PORT = process.env.PORT || 3000;

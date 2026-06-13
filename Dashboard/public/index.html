@@ -413,16 +413,13 @@
                             <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
                                 <span>📦</span> Inventario de Activos TI
                             </h3>
-                            <p class="text-sm text-slate-500">Gestión completa de equipos, proyectos, asignaciones y usuarios.</p>
+                            <p class="text-sm text-slate-500">Gestión completa de stock de equipos de cómputo y almacenes.</p>
                         </div>
                     </div>
                     <!-- Píldoras de Navegación Interna -->
                     <div class="flex flex-wrap gap-2" id="invNavPills">
                         <button class="inv-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-blue-600 text-white shadow-sm" data-target="invDashboard">Dashboard</button>
                         <button class="inv-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200" data-target="invActivos">Activos</button>
-                        <button class="inv-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200" data-target="invEmpresas">Empresas</button>
-                        <button class="inv-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200" data-target="invAsignaciones">Asignaciones</button>
-                        <button class="inv-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200" data-target="invUsuarios">Usuarios</button>
                     </div>
                 </div>
 
@@ -433,8 +430,12 @@
                     <!-- Filtros -->
                     <div class="flex flex-col md:flex-row gap-4 items-center justify-between bg-white p-4 rounded-xl shadow-sm border border-slate-100">
                         <div class="flex flex-wrap items-center gap-3 w-full">
-                            <select id="filterProjectInv" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[200px] flex-grow md:flex-grow-0">
-                                <option value="">Todas las empresas</option>
+                            <select id="filterAlmacenInv" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[200px] flex-grow md:flex-grow-0">
+                                <option value="">Todos los almacenes</option>
+                                <option value="Almacén Central">Almacén Central</option>
+                                <option value="Almacén Norte">Almacén Norte</option>
+                                <option value="Almacén Sur">Almacén Sur</option>
+                                <option value="Almacén Este">Almacén Este</option>
                             </select>
                             <input type="text" id="filterSerialInv" placeholder="Buscar equipo..." class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[200px] flex-grow md:flex-grow-0" />
                             <button id="btnInvFilterApply" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold transition shadow-sm flex items-center justify-center gap-2">
@@ -462,8 +463,8 @@
                             <div id="invStatMant" class="text-3xl font-extrabold text-orange-600 mt-1">-</div>
                         </div>
                         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 text-center">
-                            <span class="text-indigo-500 text-xs font-bold uppercase flex items-center justify-center gap-1">Proyectos</span>
-                            <div id="invStatProj" class="text-3xl font-extrabold text-indigo-600 mt-1">-</div>
+                            <span class="text-red-500 text-xs font-bold uppercase flex items-center justify-center gap-1">De Baja</span>
+                            <div id="invStatBaja" class="text-3xl font-extrabold text-red-600 mt-1">-</div>
                         </div>
                         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 text-center">
                             <span class="text-teal-500 text-xs font-bold uppercase flex items-center justify-center gap-1">Garantía</span>
@@ -494,8 +495,8 @@
                                             <th class="p-3">Serie</th>
                                             <th class="p-3">Equipo</th>
                                             <th class="p-3">Estado</th>
-                                            <th class="p-3">Empresa</th>
-                                            <th class="p-3">Usuario</th>
+                                            <th class="p-3">Almacén</th>
+                                            <th class="p-3">Notas</th>
                                         </tr>
                                     </thead>
                                     <tbody id="invDashboardTable" class="divide-y divide-slate-100">
@@ -549,8 +550,12 @@
                                 <input type="text" id="invActSearch" class="w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Buscar serie, marca, modelo, estado...">
                             </div>
                             <div>
-                                <select id="invActFilterProject" class="w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                    <option value="">Todas las empresas</option>
+                                <select id="invActFilterAlmacen" class="w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="">Todos los almacenes</option>
+                                    <option value="Almacén Central">Almacén Central</option>
+                                    <option value="Almacén Norte">Almacén Norte</option>
+                                    <option value="Almacén Sur">Almacén Sur</option>
+                                    <option value="Almacén Este">Almacén Este</option>
                                 </select>
                             </div>
                             <div>
@@ -616,7 +621,7 @@
                                         <th class="p-3">Serie</th>
                                         <th class="p-3">Tipo/Marca</th>
                                         <th class="p-3">Modelo</th>
-                                        <th class="p-3">Empresa / Proyecto (Asignado)</th>
+                                        <th class="p-3">Almacén</th>
                                         <th class="p-3">Estado</th>
                                         <th class="p-3 text-center">Acciones</th>
                                     </tr>
@@ -627,130 +632,6 @@
                     </div>
                 </div>
 
-                <!-- 3. Empresas -->
-                <div id="invEmpresas" class="inv-tab-content hidden space-y-4">
-                    <div class="flex flex-col md:flex-row md:justify-between items-center gap-4 mb-4">
-                        <div>
-                            <h4 class="font-bold text-slate-800 text-lg flex items-center gap-2">📁 Empresas</h4>
-                            <p class="text-sm text-slate-500">Proyectos y contratos de alquiler</p>
-                        </div>
-                        <div class="flex flex-wrap gap-2 justify-end">
-                            <button id="btnInvNuevaEmpresa" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold transition shadow-sm flex items-center gap-2">
-                                + Nueva empresa
-                            </button>
-                        </div>
-                    </div>
-                    
-                    <!-- Filtros (Generic search if needed) -->
-                    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
-                        <div class="flex flex-wrap items-center gap-3 w-full">
-                            <input type="text" id="invEmpSearch" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-full md:w-1/3" placeholder="Buscar por empresa o proyecto..." />
-                        </div>
-                    </div>
-
-                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left text-sm">
-                                <thead class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-100">
-                                    <tr>
-                                        <th class="p-3">Empresa</th>
-                                        <th class="p-3">Proyecto</th>
-                                        <th class="p-3">Ubicación</th>
-                                        <th class="p-3">Estado</th>
-                                        <th class="p-3">Contrato</th>
-                                        <th class="p-3">Equipos activos</th>
-                                        <th class="p-3 text-center">Acciones</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="invTbodyEmpresas" class="divide-y divide-slate-100"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 4. Asignaciones -->
-                <div id="invAsignaciones" class="inv-tab-content hidden space-y-4">
-                    <div class="flex flex-col md:flex-row md:justify-between items-center gap-4 mb-4">
-                        <div>
-                            <h4 class="font-bold text-slate-800 text-lg flex items-center gap-2">👤 Asignaciones</h4>
-                            <p class="text-sm text-slate-500">Equipos alquilados por empresa y usuario</p>
-                        </div>
-                        <div class="flex flex-wrap gap-2 justify-end">
-                            <button id="btnInvNuevaAsig" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold transition shadow-sm flex items-center gap-2">
-                                + Nueva asignación
-                            </button>
-                        </div>
-                    </div>
-                    
-                    <!-- Filtros -->
-                    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
-                        <div class="flex flex-wrap items-center gap-3 w-full">
-                            <select id="invAsigFilterProject" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 w-full md:max-w-xs">
-                                <option value="">Todas las empresas</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left text-sm">
-                                <thead class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-100">
-                                    <tr>
-                                        <th class="p-3">Equipo</th>
-                                        <th class="p-3">Serie</th>
-                                        <th class="p-3">Empresa</th>
-                                        <th class="p-3">Usuario</th>
-                                        <th class="p-3">Inicio</th>
-                                        <th class="p-3">Fin previsto</th>
-                                        <th class="p-3">Estado</th>
-                                        <th class="p-3 text-center">Acciones</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="invTbodyAsig" class="divide-y divide-slate-100"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 5. Usuarios -->
-                <div id="invUsuarios" class="inv-tab-content hidden space-y-4">
-                    <div class="flex flex-col md:flex-row md:justify-between items-center gap-4 mb-4">
-                        <div>
-                            <h4 class="font-bold text-slate-800 text-lg flex items-center gap-2">👥 Usuarios del sistema</h4>
-                            <p class="text-sm text-slate-500">Administración de roles y accesos</p>
-                        </div>
-                        <div class="flex flex-wrap gap-2 justify-end">
-                            <button id="btnInvNuevoUsuario" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold transition shadow-sm flex items-center gap-2">
-                                + Nuevo usuario
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Filtros genéricos -->
-                    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
-                        <div class="flex flex-wrap items-center gap-3 w-full">
-                            <input type="text" id="invUserSearch" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-full md:w-1/3" placeholder="Buscar por usuario o nombre..." />
-                        </div>
-                    </div>
-
-                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left text-sm">
-                                <thead class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-100">
-                                    <tr>
-                                        <th class="p-3">Usuario</th>
-                                        <th class="p-3">Nombre</th>
-                                        <th class="p-3">Correo</th>
-                                        <th class="p-3">Rol</th>
-                                        <th class="p-3">Activo</th>
-                                        <th class="p-3 text-center">Acciones</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="invTbodyUsuarios" class="divide-y divide-slate-100"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
             </div>
 
         </main>
@@ -1405,24 +1286,14 @@
                 </div>
                 <form id="formInvMassMove" class="space-y-4">
                     <div>
-                        <label class="block text-slate-700 font-medium mb-1 text-sm">Nuevo Almacén</label>
-                        <select id="invMassMoveAlmacen" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <option value="">(No mover almacén)</option>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Nuevo Almacén*</label>
+                        <select id="invMassMoveAlmacen" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Seleccione almacén de destino...</option>
                             <option value="Almacén Central">Almacén Central</option>
                             <option value="Almacén Norte">Almacén Norte</option>
                             <option value="Almacén Sur">Almacén Sur</option>
                             <option value="Almacén Este">Almacén Este</option>
                         </select>
-                    </div>
-                    <div>
-                        <label class="block text-slate-700 font-medium mb-1 text-sm">Nueva Empresa / Proyecto</label>
-                        <select id="invMassMoveProject" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <option value="">(No asignar a proyecto / Devolver a almacén)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-slate-700 font-medium mb-1 text-sm">Usuario Asignado</label>
-                        <input type="text" id="invMassMoveUser" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
                     </div>
                     <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
                         <button type="button" id="modalInvMassMoveCancel" class="rounded-xl border border-slate-200 text-slate-700 px-5 py-2.5 font-semibold hover:bg-slate-50 transition text-sm">Cancelar</button>
@@ -1492,110 +1363,7 @@
         </div>
     </div>
 
-    <!-- Modal Empresa -->
-    <div id="modalInvEmpresa" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
-        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden" id="modalInvEmpresaContent">
-            <div class="p-8">
-                <div class="flex items-center justify-between mb-6">
-                    <h3 class="text-2xl font-bold text-slate-900" id="modalInvEmpresaTitle">Registrar Empresa</h3>
-                    <button id="modalInvEmpresaClose" class="text-slate-400 hover:text-slate-600 text-2xl font-bold focus:outline-none">&times;</button>
-                </div>
-                <form id="formInvEmpresa" class="space-y-4">
-                    <input type="hidden" id="invEmpId" />
-                    <div>
-                        <label class="block text-slate-700 font-medium mb-1 text-sm">Nombre de Empresa*</label>
-                        <input id="invEmpNombre" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                    </div>
-                    <div>
-                        <label class="block text-slate-700 font-medium mb-1 text-sm">Nombre del Proyecto</label>
-                        <input id="invEmpProyecto" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                    </div>
-                    <div>
-                        <label class="block text-slate-700 font-medium mb-1 text-sm">Ubicación</label>
-                        <input id="invEmpUbicacion" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                    </div>
-                    <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
-                        <button type="button" id="modalInvEmpresaCancel" class="rounded-xl border border-slate-200 text-slate-700 px-5 py-2.5 font-semibold hover:bg-slate-50 transition text-sm">Cancelar</button>
-                        <button type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Guardar</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
 
-    <!-- Modal Asignación -->
-    <div id="modalInvAsig" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
-        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden" id="modalInvAsigContent">
-            <div class="p-8">
-                <div class="flex items-center justify-between mb-6">
-                    <h3 class="text-2xl font-bold text-slate-900">Asignar Equipo</h3>
-                    <button id="modalInvAsigClose" class="text-slate-400 hover:text-slate-600 text-2xl font-bold focus:outline-none">&times;</button>
-                </div>
-                <form id="formInvAsig" class="space-y-4">
-                    <div>
-                        <label class="block text-slate-700 font-medium mb-1 text-sm">Activo (Serie)*</label>
-                        <input id="invAsigSerie" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                    </div>
-                    <div>
-                        <label class="block text-slate-700 font-medium mb-1 text-sm">Proyecto / Empresa*</label>
-                        <select id="invAsigProyecto" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <!-- JS will populate -->
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-slate-700 font-medium mb-1 text-sm">Usuario Asignado</label>
-                        <input id="invAsigUsuario" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Nombre de quien recibe el equipo" />
-                    </div>
-                    <div>
-                        <label class="block text-slate-700 font-medium mb-1 text-sm">Fecha de Asignación</label>
-                        <input id="invAsigFecha" type="date" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                    </div>
-                    <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
-                        <button type="button" id="modalInvAsigCancel" class="rounded-xl border border-slate-200 text-slate-700 px-5 py-2.5 font-semibold hover:bg-slate-50 transition text-sm">Cancelar</button>
-                        <button type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Asignar</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Usuario Inventario -->
-    <div id="modalInvUsuario" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
-        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden" id="modalInvUsuarioContent">
-            <div class="p-8">
-                <div class="flex items-center justify-between mb-6">
-                    <h3 class="text-2xl font-bold text-slate-900" id="modalInvUsuarioTitle">Registrar Usuario</h3>
-                    <button id="modalInvUsuarioClose" class="text-slate-400 hover:text-slate-600 text-2xl font-bold focus:outline-none">&times;</button>
-                </div>
-                <form id="formInvUsuario" class="space-y-4">
-                    <input type="hidden" id="invUserId" />
-                    <div>
-                        <label class="block text-slate-700 font-medium mb-1 text-sm">Username*</label>
-                        <input id="invUserUsername" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                    </div>
-                    <div>
-                        <label class="block text-slate-700 font-medium mb-1 text-sm">Nombre Completo</label>
-                        <input id="invUserNombre" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                    </div>
-                    <div>
-                        <label class="block text-slate-700 font-medium mb-1 text-sm">Contraseña (Solo para crear o cambiar)</label>
-                        <input id="invUserPass" type="password" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                    </div>
-                    <div>
-                        <label class="block text-slate-700 font-medium mb-1 text-sm">Rol</label>
-                        <select id="invUserRole" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <option value="admin">Administrador</option>
-                            <option value="user">Usuario</option>
-                        </select>
-                    </div>
-                    <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
-                        <button type="button" id="modalInvUsuarioCancel" class="rounded-xl border border-slate-200 text-slate-700 px-5 py-2.5 font-semibold hover:bg-slate-50 transition text-sm">Cancelar</button>
-                        <button type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Guardar</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
 
     <!-- MAIN APP SCRIPTS -->
     <script>
@@ -3412,9 +3180,6 @@
                 };
             });
 
-            // Cargar los datos base (proyectos/empresas) para poblar los filtros
-            await cargarInvProyectosList();
-
             // Cargar la sub-pestaña actual
             switchInvSubTab(activeInvTab);
         }
@@ -3446,12 +3211,6 @@
                 cargarInvDashboard();
             } else if (targetId === 'invActivos') {
                 cargarInvActivos();
-            } else if (targetId === 'invEmpresas') {
-                cargarInvEmpresas();
-            } else if (targetId === 'invAsignaciones') {
-                cargarInvAsignaciones();
-            } else if (targetId === 'invUsuarios') {
-                cargarInvUsuarios();
             }
         }
 
@@ -3463,7 +3222,7 @@
                 document.getElementById('invStatDisp').innerText = stats.disponible ?? 0;
                 document.getElementById('invStatAlq').innerText = stats.alquilado ?? 0;
                 document.getElementById('invStatMant').innerText = stats.mantenimiento ?? 0;
-                document.getElementById('invStatProj').innerText = stats.projects ?? 0;
+                document.getElementById('invStatBaja').innerText = stats.baja ?? 0;
                 document.getElementById('invStatGar').innerText = stats.warranty ?? 0;
 
                 // Render Chart
@@ -3471,11 +3230,11 @@
                 renderInvChartStatus(chartData);
 
                 // Render recent/filtered table in Dashboard
-                const filterProj = document.getElementById('filterProjectInv').value;
+                const filterAlmacen = document.getElementById('filterAlmacenInv').value;
                 const filterSerial = document.getElementById('filterSerialInv').value;
                 let url = '/inventory/assets';
                 const queryParts = [];
-                if (filterProj) queryParts.push(`project_id=${filterProj}`);
+                if (filterAlmacen) queryParts.push(`almacen=${encodeURIComponent(filterAlmacen)}`);
                 if (filterSerial) queryParts.push(`search=${filterSerial}`);
                 if (queryParts.length > 0) url += '?' + queryParts.join('&');
 
@@ -3491,8 +3250,8 @@
                         <td class="p-3 font-medium text-slate-900">${a.serial_number}</td>
                         <td class="p-3">${a.brand} ${a.model} (${a.asset_type})</td>
                         <td class="p-3">${statusBadge}</td>
-                        <td class="p-3 font-semibold text-slate-700">${a.project_name || '(Ninguno / Almacén)'}</td>
-                        <td class="p-3 text-slate-600">${a.assigned_user || '-'}</td>
+                        <td class="p-3 font-semibold text-slate-700">${a.almacen || 'Almacén Central'}</td>
+                        <td class="p-3 text-slate-600">${a.notes || '-'}</td>
                     `;
                     tbody.appendChild(tr);
                 });
@@ -3559,7 +3318,7 @@
             try {
                 // Read filter values
                 const search = document.getElementById('invActSearch').value;
-                const project_id = document.getElementById('invActFilterProject').value;
+                const almacen = document.getElementById('invActFilterAlmacen').value;
                 const status = document.getElementById('invActFilterStatus').value;
                 const asset_type = document.getElementById('invActFilterType').value;
                 const cpu = document.getElementById('invActFilterCPU').value;
@@ -3569,7 +3328,7 @@
                 let url = '/inventory/assets';
                 const queryParts = [];
                 if (search) queryParts.push(`search=${encodeURIComponent(search)}`);
-                if (project_id) queryParts.push(`project_id=${project_id}`);
+                if (almacen) queryParts.push(`almacen=${encodeURIComponent(almacen)}`);
                 if (status) queryParts.push(`status=${status}`);
                 if (asset_type) queryParts.push(`asset_type=${asset_type}`);
                 if (cpu) queryParts.push(`cpu=${encodeURIComponent(cpu)}`);
@@ -3619,8 +3378,8 @@
                         <div class="text-xs text-slate-500">${a.processor || '-'} | ${a.ram_gb ? a.ram_gb+'GB' : '-'} RAM</div>
                     </td>
                     <td class="p-3">
-                        <div class="font-semibold text-slate-700">${a.project_name || '(Ninguno / Almacén)'}</div>
-                        <div class="text-xs text-slate-500">${a.assigned_user ? 'Usuario: ' + a.assigned_user : 'Almacén: ' + (a.almacen || 'Almacén Central')}</div>
+                        <div class="font-semibold text-slate-700">${a.almacen || 'Almacén Central'}</div>
+                        <div class="text-xs text-slate-500">${a.notes || '-'}</div>
                     </td>
                     <td class="p-3">${statusBadge}</td>
                     <td class="p-3 text-center space-x-1 whitespace-nowrap">
@@ -3762,12 +3521,6 @@
         // Mover Masivo
         function openModalInvMassMove() {
             if (!checkMassSelection()) return;
-            // Populate projects list in select dropdown
-            const select = document.getElementById('invMassMoveProject');
-            select.innerHTML = '<option value="">(No asignar a proyecto / Devolver a almacén)</option>';
-            invProjectsData.forEach(p => {
-                select.innerHTML += `<option value="${p.id}">${p.name}</option>`;
-            });
             document.getElementById('formInvMassMove').reset();
             openGenericModal('modalInvMassMove', 'modalInvMassMoveContent');
         }
@@ -3775,17 +3528,13 @@
         async function handleInvMassMoveSubmit(e) {
             e.preventDefault();
             const almacen = document.getElementById('invMassMoveAlmacen').value;
-            const project_id = document.getElementById('invMassMoveProject').value;
-            const assigned_user = document.getElementById('invMassMoveUser').value;
 
             try {
                 await apiRequest('/inventory/assets/bulk-move', {
                     method: 'POST',
                     body: {
                         ids: selectedInvAssetIds,
-                        almacen: almacen || null,
-                        project_id: project_id ? parseInt(project_id, 10) : null,
-                        assigned_user: assigned_user || null
+                        almacen: almacen
                     }
                 });
                 closeGenericModal('modalInvMassMove', 'modalInvMassMoveContent');
@@ -3897,7 +3646,7 @@
         function handleInvExportExcel() {
             // Get same filters as loading to export only filtered
             const search = document.getElementById('invActSearch').value;
-            const project_id = document.getElementById('invActFilterProject').value;
+            const almacen = document.getElementById('invActFilterAlmacen').value;
             const status = document.getElementById('invActFilterStatus').value;
             const asset_type = document.getElementById('invActFilterType').value;
             const cpu = document.getElementById('invActFilterCPU').value;
@@ -3907,7 +3656,7 @@
             let query = '';
             const queryParts = [];
             if (search) queryParts.push(`search=${encodeURIComponent(search)}`);
-            if (project_id) queryParts.push(`project_id=${project_id}`);
+            if (almacen) queryParts.push(`almacen=${encodeURIComponent(almacen)}`);
             if (status) queryParts.push(`status=${status}`);
             if (asset_type) queryParts.push(`asset_type=${asset_type}`);
             if (cpu) queryParts.push(`cpu=${encodeURIComponent(cpu)}`);
@@ -3919,241 +3668,7 @@
             window.location.href = `${API_URL}/inventory/assets/export${query}`;
         }
 
-        // --- Helper for loading projects list to filter dropdowns ---
-        async function cargarInvProyectosList() {
-            try {
-                invProjectsData = await apiRequest('/inventory/projects');
-                
-                // Populate filters
-                const filters = ['filterProjectInv', 'invActFilterProject', 'invAsigFilterProject'];
-                filters.forEach(id => {
-                    const select = document.getElementById(id);
-                    if (!select) return;
-                    
-                    const origVal = select.value;
-                    const label = id === 'invAsigFilterProject' ? 'Todas las empresas' : 'Todas las empresas';
-                    select.innerHTML = `<option value="">${label}</option>`;
-                    invProjectsData.forEach(p => {
-                        select.innerHTML += `<option value="${p.id}">${p.name}</option>`;
-                    });
-                    select.value = origVal;
-                });
-            } catch (err) {
-                console.error('Error al cargar proyectos de inventario:', err);
-            }
-        }
 
-        // --- 3. EMPRESAS ---
-        async function cargarInvEmpresas() {
-            try {
-                const search = document.getElementById('invEmpSearch').value.toLowerCase();
-                const projects = await apiRequest('/inventory/projects');
-                const tbody = document.getElementById('invTbodyEmpresas');
-                tbody.innerHTML = '';
-
-                const filtrados = projects.filter(p => {
-                    return p.name.toLowerCase().includes(search) || 
-                           (p.client_name && p.client_name.toLowerCase().includes(search));
-                });
-
-                filtrados.forEach(p => {
-                    const tr = document.createElement('tr');
-                    tr.className = 'hover:bg-slate-50 transition';
-                    
-                    // Simple calculation or counts from db
-                    let statusBadge = p.status === 'active' ? 
-                        '<span class="bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-xs font-bold">Activo</span>' : 
-                        '<span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full text-xs font-bold">Inactivo</span>';
-
-                    tr.innerHTML = `
-                        <td class="p-3 font-bold text-slate-800">${p.client_name || '-'}</td>
-                        <td class="p-3 font-medium text-slate-900">${p.name}</td>
-                        <td class="p-3">${p.location || '-'}</td>
-                        <td class="p-3">${statusBadge}</td>
-                        <td class="p-3 text-xs text-slate-600">
-                            Ini: ${p.contract_start ? p.contract_start.split('T')[0] : '-'}<br>
-                            Fin: ${p.contract_end ? p.contract_end.split('T')[0] : '-'}
-                        </td>
-                        <td class="p-3 font-semibold text-center text-blue-600">-</td>
-                        <td class="p-3 text-center">
-                            <span class="text-xs text-slate-400 font-medium">Gestionado en soporte</span>
-                        </td>
-                    `;
-                    tbody.appendChild(tr);
-                });
-            } catch (err) {
-                console.error('Error al cargar empresas:', err);
-            }
-        }
-
-        function openModalInvEmpresa() {
-            document.getElementById('formInvEmpresa').reset();
-            openGenericModal('modalInvEmpresa', 'modalInvEmpresaContent');
-        }
-
-        async function handleInvEmpresaSubmit(e) {
-            e.preventDefault();
-            const data = {
-                name: document.getElementById('invEmpNombreProyecto').value,
-                client_name: document.getElementById('invEmpClientName').value,
-                description: document.getElementById('invEmpDescription').value,
-                location: document.getElementById('invEmpLocation').value,
-                contract_start: document.getElementById('invEmpStartDate').value || null,
-                contract_end: document.getElementById('invEmpEndDate').value || null,
-                status: 'active'
-            };
-
-            try {
-                await apiRequest('/inventory/projects', { method: 'POST', body: data });
-                closeGenericModal('modalInvEmpresa', 'modalInvEmpresaContent');
-                cargarInvEmpresas();
-                cargarInvProyectosList();
-            } catch (err) {
-                alert(err.message || 'Error al registrar empresa.');
-            }
-        }
-
-        // --- 4. ASIGNACIONES ---
-        async function cargarInvAsignaciones() {
-            try {
-                const projectFilter = document.getElementById('invAsigFilterProject').value;
-                const assignments = await apiRequest('/inventory/assignments');
-                const tbody = document.getElementById('invTbodyAsig');
-                tbody.innerHTML = '';
-
-                const filtradas = assignments.filter(asg => {
-                    return !projectFilter || asg.project_id === parseInt(projectFilter, 10);
-                });
-
-                filtradas.forEach(asg => {
-                    const tr = document.createElement('tr');
-                    tr.className = 'hover:bg-slate-50 transition';
-
-                    const statusBadge = asg.is_active ? 
-                        '<span class="bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full text-xs font-bold">Activo</span>' : 
-                        `<span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full text-xs font-bold">Devuelto (${asg.return_date ? asg.return_date.split('T')[0] : '-'})</span>`;
-
-                    tr.innerHTML = `
-                        <td class="p-3">
-                            <div class="font-bold text-slate-800">${asg.brand} ${asg.model}</div>
-                        </td>
-                        <td class="p-3 font-semibold text-slate-900">${asg.serial_number}</td>
-                        <td class="p-3 font-medium text-slate-800">${asg.project_name}</td>
-                        <td class="p-3">
-                            <div class="font-medium text-slate-900">${asg.assigned_user}</div>
-                            <div class="text-xs text-slate-500">${asg.assigned_email || ''}</div>
-                        </td>
-                        <td class="p-3">${asg.rental_start ? asg.rental_start.split('T')[0] : '-'}</td>
-                        <td class="p-3">${asg.rental_end ? asg.rental_end.split('T')[0] : '-'}</td>
-                        <td class="p-3 text-center">${statusBadge}</td>
-                        <td class="p-3 text-center text-slate-400 text-xs">-</td>
-                    `;
-                    tbody.appendChild(tr);
-                });
-            } catch (err) {
-                console.error('Error al cargar asignaciones:', err);
-            }
-        }
-
-        function openModalInvAsig() {
-            // Populate select inputs dynamically
-            const assetSelect = document.getElementById('invAsigAssetId');
-            assetSelect.innerHTML = '<option value="">Seleccione equipo disponible...</option>';
-            invAssetsData.filter(a => a.status === 'Disponible').forEach(a => {
-                assetSelect.innerHTML += `<option value="${a.id}">${a.serial_number} - ${a.brand} ${a.model}</option>`;
-            });
-
-            const projSelect = document.getElementById('invAsigProjectId');
-            projSelect.innerHTML = '<option value="">Seleccione empresa...</option>';
-            invProjectsData.forEach(p => {
-                projSelect.innerHTML += `<option value="${p.id}">${p.name}</option>`;
-            });
-
-            document.getElementById('formInvAsig').reset();
-            document.getElementById('invAsigRentalStart').value = new Date().toISOString().split('T')[0];
-            openGenericModal('modalInvAsig', 'modalInvAsigContent');
-        }
-
-        async function handleInvAsigSubmit(e) {
-            e.preventDefault();
-            const data = {
-                asset_id: parseInt(document.getElementById('invAsigAssetId').value, 10),
-                project_id: parseInt(document.getElementById('invAsigProjectId').value, 10),
-                assigned_user: document.getElementById('invAsigUser').value,
-                assigned_email: document.getElementById('invAsigEmail').value,
-                assigned_department: document.getElementById('invAsigDept').value,
-                rental_start: document.getElementById('invAsigRentalStart').value,
-                rental_end: document.getElementById('invAsigRentalEnd').value || null,
-                monthly_rate: document.getElementById('invAsigRate').value ? parseFloat(document.getElementById('invAsigRate').value) : null,
-                notes: document.getElementById('invAsigNotes').value
-            };
-
-            try {
-                await apiRequest('/inventory/assignments', { method: 'POST', body: data });
-                closeGenericModal('modalInvAsig', 'modalInvAsigContent');
-                cargarInvAsignaciones();
-                cargarInvAssets(); // update status of asset
-            } catch (err) {
-                alert(err.message || 'Error al guardar asignación.');
-            }
-        }
-
-        // --- 5. USUARIOS ---
-        async function cargarInvUsuarios() {
-            try {
-                const search = document.getElementById('invUserSearch').value.toLowerCase();
-                const users = await apiRequest('/inventory/users');
-                const tbody = document.getElementById('invTbodyUsuarios');
-                tbody.innerHTML = '';
-
-                const filtrados = users.filter(u => {
-                    return u.username.toLowerCase().includes(search) || 
-                           (u.email && u.email.toLowerCase().includes(search));
-                });
-
-                filtrados.forEach(u => {
-                    const tr = document.createElement('tr');
-                    tr.className = 'hover:bg-slate-50 transition';
-
-                    tr.innerHTML = `
-                        <td class="p-3 font-bold text-slate-800">${u.username}</td>
-                        <td class="p-3">-</td>
-                        <td class="p-3">${u.email || '-'}</td>
-                        <td class="p-3">
-                            <span class="px-2 py-0.5 bg-slate-100 text-slate-700 rounded text-xs font-bold uppercase">${u.role}</span>
-                        </td>
-                        <td class="p-3 text-green-600 font-semibold text-center">SI</td>
-                        <td class="p-3 text-center text-slate-400 text-xs">-</td>
-                    `;
-                    tbody.appendChild(tr);
-                });
-            } catch (err) {
-                console.error('Error al cargar usuarios:', err);
-            }
-        }
-
-        function openModalInvUsuario() {
-            document.getElementById('formInvUsuario').reset();
-            openGenericModal('modalInvUsuario', 'modalInvUsuarioContent');
-        }
-
-        async function handleInvUsuarioSubmit(e) {
-            e.preventDefault();
-            const data = {
-                username: document.getElementById('invUserUsername').value,
-                email: document.getElementById('invUserEmail').value,
-                password: document.getElementById('invUserPassword').value,
-                role: document.getElementById('invUserRole').value
-            };
-
-            try {
-                await apiRequest('/inventory/users', { method: 'POST', body: data });
-                closeGenericModal('modalInvUsuario', 'modalInvUsuarioContent');
-                cargarInvUsuarios();
-            } catch (err) {
-                alert(err.message || 'Error al registrar usuario.');
-            }
-        }
 
         // Generic modal animation helpers
         function openGenericModal(modalId, contentId) {
@@ -4278,7 +3793,7 @@
             document.getElementById('btnInvFilterSearch').addEventListener('click', cargarInvAssets);
             document.getElementById('btnInvFilterClear').addEventListener('click', () => {
                 document.getElementById('invActSearch').value = '';
-                document.getElementById('invActFilterProject').value = '';
+                document.getElementById('invActFilterAlmacen').value = '';
                 document.getElementById('invActFilterStatus').value = '';
                 document.getElementById('invActFilterType').value = '';
                 document.getElementById('invActFilterCPU').value = '';
@@ -4314,27 +3829,6 @@
             document.getElementById('formInvMassComment').addEventListener('submit', handleInvMassCommentSubmit);
 
             document.getElementById('btnInvMassDelete').addEventListener('click', handleInvMassDelete);
-
-            // Empresas/Proyectos sub-tab
-            document.getElementById('btnInvNuevaEmpresa').addEventListener('click', openModalInvEmpresa);
-            document.getElementById('modalInvEmpresaClose').addEventListener('click', () => closeGenericModal('modalInvEmpresa', 'modalInvEmpresaContent'));
-            document.getElementById('modalInvEmpresaCancel').addEventListener('click', () => closeGenericModal('modalInvEmpresa', 'modalInvEmpresaContent'));
-            document.getElementById('formInvEmpresa').addEventListener('submit', handleInvEmpresaSubmit);
-            document.getElementById('invEmpSearch').addEventListener('input', cargarInvEmpresas);
-
-            // Asignaciones sub-tab
-            document.getElementById('btnInvNuevaAsig').addEventListener('click', openModalInvAsig);
-            document.getElementById('modalInvAsigClose').addEventListener('click', () => closeGenericModal('modalInvAsig', 'modalInvAsigContent'));
-            document.getElementById('modalInvAsigCancel').addEventListener('click', () => closeGenericModal('modalInvAsig', 'modalInvAsigContent'));
-            document.getElementById('formInvAsig').addEventListener('submit', handleInvAsigSubmit);
-            document.getElementById('invAsigFilterProject').addEventListener('change', cargarInvAsignaciones);
-
-            // Usuarios sub-tab
-            document.getElementById('btnInvNuevoUsuario').addEventListener('click', openModalInvUsuario);
-            document.getElementById('modalInvUsuarioClose').addEventListener('click', () => closeGenericModal('modalInvUsuario', 'modalInvUsuarioContent'));
-            document.getElementById('modalInvUsuarioCancel').addEventListener('click', () => closeGenericModal('modalInvUsuario', 'modalInvUsuarioContent'));
-            document.getElementById('formInvUsuario').addEventListener('submit', handleInvUsuarioSubmit);
-            document.getElementById('invUserSearch').addEventListener('input', cargarInvUsuarios);
 
             checkSession();
         });
