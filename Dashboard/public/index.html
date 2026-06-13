@@ -1372,6 +1372,15 @@
                                 <option value="Baja">De baja</option>
                             </select>
                         </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Almacén</label>
+                            <select id="invActAlmacen" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="Almacén Central">Almacén Central</option>
+                                <option value="Almacén Norte">Almacén Norte</option>
+                                <option value="Almacén Sur">Almacén Sur</option>
+                                <option value="Almacén Este">Almacén Este</option>
+                            </select>
+                        </div>
                         <div class="col-span-1 md:col-span-2">
                             <label class="block text-slate-700 font-medium mb-1 text-sm">Notas</label>
                             <textarea id="invActNotas" rows="2" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
@@ -1396,8 +1405,20 @@
                 </div>
                 <form id="formInvMassMove" class="space-y-4">
                     <div>
-                        <label class="block text-slate-700 font-medium mb-1 text-sm">Nueva Empresa / Proyecto*</label>
-                        <select id="invMassMoveProject" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Nuevo Almacén</label>
+                        <select id="invMassMoveAlmacen" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">(No mover almacén)</option>
+                            <option value="Almacén Central">Almacén Central</option>
+                            <option value="Almacén Norte">Almacén Norte</option>
+                            <option value="Almacén Sur">Almacén Sur</option>
+                            <option value="Almacén Este">Almacén Este</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Nueva Empresa / Proyecto</label>
+                        <select id="invMassMoveProject" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">(No asignar a proyecto / Devolver a almacén)</option>
+                        </select>
                     </div>
                     <div>
                         <label class="block text-slate-700 font-medium mb-1 text-sm">Usuario Asignado</label>
@@ -2265,9 +2286,9 @@
             },
             activos: {
                 link: document.getElementById('tabLinkActivos'),
-                content: document.getElementById('tabContentActivos'),
-                title: 'Inventario de Activos Informáticos',
-                subTitle: 'Gestión y seguimiento de equipos asignados'
+                content: document.getElementById('tabContentInventario'),
+                title: 'Inventario de Activos TI',
+                subTitle: 'Gestión completa de equipos, proyectos, asignaciones y almacenes'
             }
         };
 
@@ -3373,81 +3394,771 @@
         }
 
         // ============================================================================
-        // LÓGICA: ACTIVOS INFORMÁTICOS
+        // LÓGICA: MÓDULO DE INVENTARIO DE ACTIVOS TI (PostgreSQL)
         // ============================================================================
-        let activosData = [];
+        let selectedInvAssetIds = [];
+        let invChartStatusInstance = null;
+        let activeInvTab = 'invDashboard';
+        let invAssetsData = [];
+        let invProjectsData = [];
 
-        async function cargarActivos() {
-            try {
-                activosData = await apiRequest('/activos');
-                renderTablaActivos();
-            } catch (err) {
-                console.error(err);
-                alert('No se pudieron cargar los activos informáticos');
+        async function inicializarInventario() {
+            // Configurar botones de sub-pestañas si aún no se ha hecho
+            const pills = document.querySelectorAll('#invNavPills button');
+            pills.forEach(btn => {
+                btn.onclick = (e) => {
+                    e.preventDefault();
+                    switchInvSubTab(btn.getAttribute('data-target'));
+                };
+            });
+
+            // Cargar los datos base (proyectos/empresas) para poblar los filtros
+            await cargarInvProyectosList();
+
+            // Cargar la sub-pestaña actual
+            switchInvSubTab(activeInvTab);
+        }
+
+        function switchInvSubTab(targetId) {
+            activeInvTab = targetId;
+            const contents = document.querySelectorAll('.inv-tab-content');
+            contents.forEach(div => {
+                if (div.id === targetId) {
+                    div.classList.remove('hidden');
+                } else {
+                    div.classList.add('hidden');
+                }
+            });
+
+            const pills = document.querySelectorAll('#invNavPills button');
+            pills.forEach(btn => {
+                if (btn.getAttribute('data-target') === targetId) {
+                    btn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+                    btn.classList.remove('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200');
+                } else {
+                    btn.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+                    btn.classList.add('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200');
+                }
+            });
+
+            // Cargar datos de la sub-pestaña
+            if (targetId === 'invDashboard') {
+                cargarInvDashboard();
+            } else if (targetId === 'invActivos') {
+                cargarInvActivos();
+            } else if (targetId === 'invEmpresas') {
+                cargarInvEmpresas();
+            } else if (targetId === 'invAsignaciones') {
+                cargarInvAsignaciones();
+            } else if (targetId === 'invUsuarios') {
+                cargarInvUsuarios();
             }
         }
 
-        function renderTablaActivos() {
-            const tbody = document.getElementById('tabla-activos');
-            tbody.innerHTML = '';
+        // --- 1. DASHBOARD ---
+        async function cargarInvDashboard() {
+            try {
+                const stats = await apiRequest('/inventory/stats');
+                document.getElementById('invStatTotal').innerText = stats.total ?? 0;
+                document.getElementById('invStatDisp').innerText = stats.disponible ?? 0;
+                document.getElementById('invStatAlq').innerText = stats.alquilado ?? 0;
+                document.getElementById('invStatMant').innerText = stats.mantenimiento ?? 0;
+                document.getElementById('invStatProj').innerText = stats.projects ?? 0;
+                document.getElementById('invStatGar').innerText = stats.warranty ?? 0;
+
+                // Render Chart
+                const chartData = await apiRequest('/inventory/chart-status');
+                renderInvChartStatus(chartData);
+
+                // Render recent/filtered table in Dashboard
+                const filterProj = document.getElementById('filterProjectInv').value;
+                const filterSerial = document.getElementById('filterSerialInv').value;
+                let url = '/inventory/assets';
+                const queryParts = [];
+                if (filterProj) queryParts.push(`project_id=${filterProj}`);
+                if (filterSerial) queryParts.push(`search=${filterSerial}`);
+                if (queryParts.length > 0) url += '?' + queryParts.join('&');
+
+                const assets = await apiRequest(url);
+                const tbody = document.getElementById('invDashboardTable');
+                tbody.innerHTML = '';
+                document.getElementById('invFilteredCount').innerText = assets.length;
+
+                assets.forEach(a => {
+                    const tr = document.createElement('tr');
+                    let statusBadge = getStatusBadgeHTML(a.status);
+                    tr.innerHTML = `
+                        <td class="p-3 font-medium text-slate-900">${a.serial_number}</td>
+                        <td class="p-3">${a.brand} ${a.model} (${a.asset_type})</td>
+                        <td class="p-3">${statusBadge}</td>
+                        <td class="p-3 font-semibold text-slate-700">${a.project_name || '(Ninguno / Almacén)'}</td>
+                        <td class="p-3 text-slate-600">${a.assigned_user || '-'}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+            } catch (err) {
+                console.error('Error al cargar dashboard de inventario:', err);
+            }
+        }
+
+        function renderInvChartStatus(data) {
+            if (invChartStatusInstance) {
+                invChartStatusInstance.destroy();
+            }
+            const canvas = document.getElementById('invChartStatus');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
             
-            const filtro = document.getElementById('filtroActivos').value.toLowerCase();
-            const filtrados = activosData.filter(a => {
-                const s = a.serie?.toLowerCase() || '';
-                const m = a.marca_modelo?.toLowerCase() || '';
-                const u = a.usuario?.toLowerCase() || '';
-                return s.includes(filtro) || m.includes(filtro) || u.includes(filtro);
+            const labels = data.map(d => d.status);
+            const counts = data.map(d => parseInt(d.count, 10));
+            const backgroundColors = data.map(d => {
+                const st = String(d.status).toLowerCase();
+                if (st === 'disponible') return 'rgba(34, 197, 94, 0.75)'; // green
+                if (st === 'alquilado' || st === 'asignado') return 'rgba(59, 130, 246, 0.75)'; // blue
+                if (st === 'mantenimiento') return 'rgba(249, 115, 22, 0.75)'; // orange
+                if (st === 'baja' || st === 'de baja') return 'rgba(239, 68, 68, 0.75)'; // red
+                return 'rgba(148, 163, 184, 0.75)'; // slate
             });
 
-            filtrados.forEach(a => {
-                let badgeColor = 'bg-slate-100 text-slate-700';
-                if (a.estado === 'Asignado') badgeColor = 'bg-blue-100 text-blue-700';
-                else if (a.estado === 'Disponible') badgeColor = 'bg-green-100 text-green-700';
-                else if (a.estado === 'Mantenimiento') badgeColor = 'bg-amber-100 text-amber-700';
-                else if (a.estado === 'Baja') badgeColor = 'bg-red-100 text-red-700';
+            invChartStatusInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels,
+                    datasets: [{
+                        data: counts,
+                        backgroundColor: backgroundColors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 12, font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
 
+        function getStatusBadgeHTML(status) {
+            let badgeColor = 'bg-slate-100 text-slate-700';
+            const st = String(status).toLowerCase();
+            if (st === 'disponible') badgeColor = 'bg-green-100 text-green-700';
+            else if (st === 'alquilado' || st === 'asignado') badgeColor = 'bg-blue-100 text-blue-700';
+            else if (st === 'mantenimiento') badgeColor = 'bg-orange-100 text-orange-700';
+            else if (st === 'baja' || st === 'de baja') badgeColor = 'bg-red-100 text-red-700';
+            return `<span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeColor}">${status}</span>`;
+        }
+
+        // --- 2. ACTIVOS (INVENTARIO GENERAL) ---
+        async function cargarInvAssets() {
+            try {
+                // Read filter values
+                const search = document.getElementById('invActSearch').value;
+                const project_id = document.getElementById('invActFilterProject').value;
+                const status = document.getElementById('invActFilterStatus').value;
+                const asset_type = document.getElementById('invActFilterType').value;
+                const cpu = document.getElementById('invActFilterCPU').value;
+                const ram = document.getElementById('invActFilterRAM').value;
+                const warranty = document.getElementById('invActFilterWarranty').value;
+
+                let url = '/inventory/assets';
+                const queryParts = [];
+                if (search) queryParts.push(`search=${encodeURIComponent(search)}`);
+                if (project_id) queryParts.push(`project_id=${project_id}`);
+                if (status) queryParts.push(`status=${status}`);
+                if (asset_type) queryParts.push(`asset_type=${asset_type}`);
+                if (cpu) queryParts.push(`cpu=${encodeURIComponent(cpu)}`);
+                if (ram) queryParts.push(`ram=${ram.replace('GB', '')}`);
+                if (warranty) queryParts.push(`warranty=${warranty}`);
+
+                if (queryParts.length > 0) url += '?' + queryParts.join('&');
+
+                invAssetsData = await apiRequest(url);
+                document.getElementById('assetsCountBadge').innerText = invAssetsData.length;
+
+                renderTablaInvActivos();
+                selectedInvAssetIds = [];
+                document.getElementById('invActSelectAll').checked = false;
+
+            } catch (err) {
+                console.error('Error al cargar activos:', err);
+                alert('No se pudieron cargar los equipos.');
+            }
+        }
+
+        function renderTablaInvActivos() {
+            const tbody = document.getElementById('invTbodyActivos');
+            tbody.innerHTML = '';
+
+            invAssetsData.forEach(a => {
                 const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                
+                const isChecked = selectedInvAssetIds.includes(a.id);
+                const statusBadge = getStatusBadgeHTML(a.status);
+
                 tr.innerHTML = `
-                    <td class="p-4 font-medium text-slate-900">${a.serie}</td>
-                    <td class="p-4">${a.marca_modelo || '-'}</td>
-                    <td class="p-4 text-xs text-slate-600">
-                        ${a.procesador ? '<span class="font-semibold text-slate-700">CPU:</span> ' + a.procesador + '<br>' : ''}
-                        ${a.memoria ? '<span class="font-semibold text-slate-700">RAM:</span> ' + a.memoria + '<br>' : ''}
-                        ${a.almacenamiento ? '<span class="font-semibold text-slate-700">Disco:</span> ' + a.almacenamiento + '<br>' : ''}
-                        ${a.sistema_operativo ? '<span class="font-semibold text-slate-700">OS:</span> ' + a.sistema_operativo : ''}
-                        ${!a.procesador && !a.memoria && !a.almacenamiento && !a.sistema_operativo ? '-' : ''}
+                    <td class="p-3 text-center">
+                        <input type="checkbox" data-id="${a.id}" ${isChecked ? 'checked' : ''} class="asset-row-checkbox rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer">
                     </td>
-                    <td class="p-4 font-medium text-slate-800">${a.area || '-'}</td>
-                    <td class="p-4">${a.usuario || '-'}</td>
-                    <td class="p-4">
-                        <span class="px-2 py-1 rounded-md text-xs font-bold ${badgeColor}">${a.estado}</span>
+                    <td class="p-3">
+                        <div class="font-bold text-slate-800">${a.serial_number}</div>
+                        <div class="text-xs text-slate-500">Tag: ${a.asset_tag || '-'}</div>
                     </td>
-                    <td class="p-4 text-xs text-slate-500">
-                        ${a.ip ? '<span class="font-semibold text-slate-700">IP:</span> ' + a.ip + '<br>' : ''}
-                        ${a.hostname ? '<span class="font-semibold text-slate-700">Host:</span> ' + a.hostname : ''}
-                        ${!a.ip && !a.hostname ? '-' : ''}
+                    <td class="p-3">
+                        <div class="font-medium text-slate-800">${a.brand}</div>
+                        <div class="text-xs text-slate-500">${a.asset_type}</div>
                     </td>
-                    <td class="p-4 text-center space-x-2">
-                        ${currentUser?.role === 'admin' ? `<button class="text-blue-500 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 p-1.5 rounded transition" onclick='editarActivo(${JSON.stringify(a).replace(/'/g, "&#39;")})' title="Editar">✏️</button>` : ''}
-                        ${currentUser?.role === 'admin' ? `<button class="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-1.5 rounded transition" onclick="eliminarActivo(${a.id})" title="Eliminar">🗑️</button>` : ''}
+                    <td class="p-3">
+                        <div class="font-medium text-slate-800">${a.model}</div>
+                        <div class="text-xs text-slate-500">${a.processor || '-'} | ${a.ram_gb ? a.ram_gb+'GB' : '-'} RAM</div>
+                    </td>
+                    <td class="p-3">
+                        <div class="font-semibold text-slate-700">${a.project_name || '(Ninguno / Almacén)'}</div>
+                        <div class="text-xs text-slate-500">${a.assigned_user ? 'Usuario: ' + a.assigned_user : 'Almacén: ' + (a.almacen || 'Almacén Central')}</div>
+                    </td>
+                    <td class="p-3">${statusBadge}</td>
+                    <td class="p-3 text-center space-x-1 whitespace-nowrap">
+                        <button class="text-blue-500 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 p-1.5 rounded transition text-xs" onclick='editarInvActivo(${JSON.stringify(a).replace(/'/g, "&#39;")})' title="Editar">✏️</button>
+                        ${currentUser?.role === 'admin' ? `<button class="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-1.5 rounded transition text-xs" onclick="eliminarInvActivo(${a.id})" title="Eliminar">🗑️</button>` : ''}
                     </td>
                 `;
+
+                // Bind checkbox change
+                const checkbox = tr.querySelector('.asset-row-checkbox');
+                checkbox.onchange = (e) => {
+                    const id = parseInt(e.target.getAttribute('data-id'), 10);
+                    if (e.target.checked) {
+                        if (!selectedInvAssetIds.includes(id)) selectedInvAssetIds.push(id);
+                    } else {
+                        selectedInvAssetIds = selectedInvAssetIds.filter(x => x !== id);
+                    }
+                    // Sync select all checkbox
+                    const allCheckboxes = tbody.querySelectorAll('.asset-row-checkbox');
+                    const checkedCheckboxes = tbody.querySelectorAll('.asset-row-checkbox:checked');
+                    document.getElementById('invActSelectAll').checked = (allCheckboxes.length > 0 && allCheckboxes.length === checkedCheckboxes.length);
+                };
+
                 tbody.appendChild(tr);
             });
         }
 
-        function openModalActivo(isEdit = false) {
-            document.getElementById('modalActivoError').classList.add('hidden');
+        // Checkbox select all event handler
+        document.getElementById('invActSelectAll').onchange = (e) => {
+            const isChecked = e.target.checked;
+            const checkboxes = document.querySelectorAll('#invTbodyActivos .asset-row-checkbox');
+            checkboxes.forEach(cb => {
+                cb.checked = isChecked;
+                const id = parseInt(cb.getAttribute('data-id'), 10);
+                if (isChecked) {
+                    if (!selectedInvAssetIds.includes(id)) selectedInvAssetIds.push(id);
+                } else {
+                    selectedInvAssetIds = selectedInvAssetIds.filter(x => x !== id);
+                }
+            });
+        };
+
+        // --- 2.1 MODAL REGISTRO DE ACTIVO INDIVIDUAL ---
+        function openModalInvActivo(isEdit = false) {
             if (!isEdit) {
-                document.getElementById('formActivo').reset();
-                document.getElementById('actId').value = '';
-                document.getElementById('modalActivoTitle').textContent = 'Registrar Activo';
+                document.getElementById('formInvActivo').reset();
+                document.getElementById('invActId').value = '';
+                document.getElementById('modalInvActivoTitle').innerText = 'Registrar Activo (Inventario)';
             } else {
-                document.getElementById('modalActivoTitle').textContent = 'Editar Activo';
+                document.getElementById('modalInvActivoTitle').innerText = 'Editar Activo (Inventario)';
             }
-            
-            const modal = document.getElementById('modalActivo');
-            const content = document.getElementById('modalActivoContent');
+            openGenericModal('modalInvActivo', 'modalInvActivoContent');
+        }
+
+        function closeModalInvActivo() {
+            closeGenericModal('modalInvActivo', 'modalInvActivoContent');
+        }
+
+        function editarInvActivo(a) {
+            document.getElementById('invActId').value = a.id;
+            document.getElementById('invActSerie').value = a.serial_number || '';
+            document.getElementById('invActEtiqueta').value = a.asset_tag || '';
+            document.getElementById('invActHostname').value = a.hostname || '';
+            document.getElementById('invActArea').value = a.area || '';
+            document.getElementById('invActIP').value = a.ip_address || '';
+            document.getElementById('invActTipo').value = a.asset_type || 'laptop';
+            document.getElementById('invActMarca').value = a.brand || '';
+            document.getElementById('invActModelo').value = a.model || '';
+            document.getElementById('invActProcesador').value = a.processor || '';
+            document.getElementById('invActRAM').value = a.ram_gb || '';
+            document.getElementById('invActAlmacenamiento').value = a.storage_gb || '';
+            document.getElementById('invActTipoAlmacenamiento').value = a.storage_type || '';
+            document.getElementById('invActOS').value = a.operating_system || '';
+            document.getElementById('invActFechaCompra').value = a.purchase_date ? a.purchase_date.split('T')[0] : '';
+            document.getElementById('invActTieneGarantia').checked = !!a.has_warranty;
+            document.getElementById('invActVencimientoGarantia').value = a.warranty_expiry ? a.warranty_expiry.split('T')[0] : '';
+            document.getElementById('invActEstado').value = a.status || 'Disponible';
+            document.getElementById('invActAlmacen').value = a.almacen || 'Almacén Central';
+            document.getElementById('invActNotas').value = a.notes || '';
+            openModalInvActivo(true);
+        }
+
+        async function handleInvActivoSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('invActId').value;
+            const data = {
+                serial_number: document.getElementById('invActSerie').value,
+                asset_tag: document.getElementById('invActEtiqueta').value,
+                hostname: document.getElementById('invActHostname').value,
+                area: document.getElementById('invActArea').value,
+                ip_address: document.getElementById('invActIP').value,
+                asset_type: document.getElementById('invActTipo').value,
+                brand: document.getElementById('invActMarca').value,
+                model: document.getElementById('invActModelo').value,
+                processor: document.getElementById('invActProcesador').value,
+                ram_gb: document.getElementById('invActRAM').value ? parseInt(document.getElementById('invActRAM').value, 10) : null,
+                storage_gb: document.getElementById('invActAlmacenamiento').value ? parseInt(document.getElementById('invActAlmacenamiento').value, 10) : null,
+                storage_type: document.getElementById('invActTipoAlmacenamiento').value,
+                operating_system: document.getElementById('invActOS').value,
+                purchase_date: document.getElementById('invActFechaCompra').value || null,
+                has_warranty: document.getElementById('invActTieneGarantia').checked,
+                warranty_expiry: document.getElementById('invActVencimientoGarantia').value || null,
+                status: document.getElementById('invActEstado').value,
+                almacen: document.getElementById('invActAlmacen').value,
+                notes: document.getElementById('invActNotas').value
+            };
+
+            const url = id ? '/inventory/assets/' + id : '/inventory/assets';
+            const method = id ? 'PUT' : 'POST';
+
+            try {
+                await apiRequest(url, { method, body: data });
+                closeModalInvActivo();
+                cargarInvAssets();
+            } catch (err) {
+                alert(err.message || 'Error al guardar el activo.');
+            }
+        }
+
+        async function eliminarInvActivo(id) {
+            if (!confirm('¿Estás seguro de que deseas eliminar este equipo del inventario?')) return;
+            try {
+                await apiRequest('/inventory/assets/' + id, { method: 'DELETE' });
+                cargarInvAssets();
+            } catch (err) {
+                alert(err.message || 'Error al eliminar el activo.');
+            }
+        }
+
+        // --- 2.2 OPERACIONES MASIVAS ---
+        function checkMassSelection() {
+            if (selectedInvAssetIds.length === 0) {
+                alert('Por favor, selecciona al menos un equipo de la tabla usando los checkboxes.');
+                return false;
+            }
+            return true;
+        }
+
+        // Mover Masivo
+        function openModalInvMassMove() {
+            if (!checkMassSelection()) return;
+            // Populate projects list in select dropdown
+            const select = document.getElementById('invMassMoveProject');
+            select.innerHTML = '<option value="">(No asignar a proyecto / Devolver a almacén)</option>';
+            invProjectsData.forEach(p => {
+                select.innerHTML += `<option value="${p.id}">${p.name}</option>`;
+            });
+            document.getElementById('formInvMassMove').reset();
+            openGenericModal('modalInvMassMove', 'modalInvMassMoveContent');
+        }
+
+        async function handleInvMassMoveSubmit(e) {
+            e.preventDefault();
+            const almacen = document.getElementById('invMassMoveAlmacen').value;
+            const project_id = document.getElementById('invMassMoveProject').value;
+            const assigned_user = document.getElementById('invMassMoveUser').value;
+
+            try {
+                await apiRequest('/inventory/assets/bulk-move', {
+                    method: 'POST',
+                    body: {
+                        ids: selectedInvAssetIds,
+                        almacen: almacen || null,
+                        project_id: project_id ? parseInt(project_id, 10) : null,
+                        assigned_user: assigned_user || null
+                    }
+                });
+                closeGenericModal('modalInvMassMove', 'modalInvMassMoveContent');
+                cargarInvAssets();
+            } catch (err) {
+                alert(err.message || 'Error en movimiento masivo.');
+            }
+        }
+
+        // Editar Masivo
+        function openModalInvMassEdit() {
+            if (!checkMassSelection()) return;
+            document.getElementById('formInvMassEdit').reset();
+            openGenericModal('modalInvMassEdit', 'modalInvMassEditContent');
+        }
+
+        async function handleInvMassEditSubmit(e) {
+            e.preventDefault();
+            const status = document.getElementById('invMassEditStatus').value;
+            const brand = document.getElementById('invMassEditBrand').value;
+            const model = document.getElementById('invMassEditModel').value;
+
+            try {
+                await apiRequest('/inventory/assets/bulk-edit', {
+                    method: 'POST',
+                    body: {
+                        ids: selectedInvAssetIds,
+                        status: status || null,
+                        brand: brand || null,
+                        model: model || null
+                    }
+                });
+                closeGenericModal('modalInvMassEdit', 'modalInvMassEditContent');
+                cargarInvAssets();
+            } catch (err) {
+                alert(err.message || 'Error en edición masiva.');
+            }
+        }
+
+        // Comentario Masivo
+        function openModalInvMassComment() {
+            if (!checkMassSelection()) return;
+            document.getElementById('formInvMassComment').reset();
+            openGenericModal('modalInvMassComment', 'modalInvMassCommentContent');
+        }
+
+        async function handleInvMassCommentSubmit(e) {
+            e.preventDefault();
+            const comment = document.getElementById('invMassCommentText').value;
+
+            try {
+                await apiRequest('/inventory/assets/bulk-comment', {
+                    method: 'POST',
+                    body: {
+                        ids: selectedInvAssetIds,
+                        comment
+                    }
+                });
+                closeGenericModal('modalInvMassComment', 'modalInvMassCommentContent');
+                cargarInvAssets();
+            } catch (err) {
+                alert(err.message || 'Error en comentario masivo.');
+            }
+        }
+
+        // Eliminar Masivo
+        async function handleInvMassDelete() {
+            if (!checkMassSelection()) return;
+            if (!confirm(`¿Estás completamente seguro de que deseas eliminar permanentemente los ${selectedInvAssetIds.length} equipos seleccionados?`)) return;
+
+            try {
+                await apiRequest('/inventory/assets/bulk-delete', {
+                    method: 'POST',
+                    body: { ids: selectedInvAssetIds }
+                });
+                cargarInvAssets();
+            } catch (err) {
+                alert(err.message || 'Error al eliminar en lote.');
+            }
+        }
+
+        // --- 2.3 IMPORTAR / EXPORTAR EXCEL ---
+        function triggerInvImportExcel() {
+            document.getElementById('fileInvImportExcel').click();
+        }
+
+        async function handleInvImportExcelChange(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const res = await apiFileRequest('/inventory/assets/import', formData);
+                alert(res.message);
+                if (res.errors && res.errors.length > 0) {
+                    console.warn('Errores de importación:', res.errors);
+                    alert('Se encontraron errores en algunas filas, revisa la consola.');
+                }
+                cargarInvAssets();
+            } catch (err) {
+                alert(err.message || 'Error al importar Excel.');
+            } finally {
+                e.target.value = ''; // Reset input file
+            }
+        }
+
+        function handleInvExportExcel() {
+            // Get same filters as loading to export only filtered
+            const search = document.getElementById('invActSearch').value;
+            const project_id = document.getElementById('invActFilterProject').value;
+            const status = document.getElementById('invActFilterStatus').value;
+            const asset_type = document.getElementById('invActFilterType').value;
+            const cpu = document.getElementById('invActFilterCPU').value;
+            const ram = document.getElementById('invActFilterRAM').value;
+            const warranty = document.getElementById('invActFilterWarranty').value;
+
+            let query = '';
+            const queryParts = [];
+            if (search) queryParts.push(`search=${encodeURIComponent(search)}`);
+            if (project_id) queryParts.push(`project_id=${project_id}`);
+            if (status) queryParts.push(`status=${status}`);
+            if (asset_type) queryParts.push(`asset_type=${asset_type}`);
+            if (cpu) queryParts.push(`cpu=${encodeURIComponent(cpu)}`);
+            if (ram) queryParts.push(`ram=${ram.replace('GB', '')}`);
+            if (warranty) queryParts.push(`warranty=${warranty}`);
+
+            if (queryParts.length > 0) query = '?' + queryParts.join('&');
+
+            window.location.href = `${API_URL}/inventory/assets/export${query}`;
+        }
+
+        // --- Helper for loading projects list to filter dropdowns ---
+        async function cargarInvProyectosList() {
+            try {
+                invProjectsData = await apiRequest('/inventory/projects');
+                
+                // Populate filters
+                const filters = ['filterProjectInv', 'invActFilterProject', 'invAsigFilterProject'];
+                filters.forEach(id => {
+                    const select = document.getElementById(id);
+                    if (!select) return;
+                    
+                    const origVal = select.value;
+                    const label = id === 'invAsigFilterProject' ? 'Todas las empresas' : 'Todas las empresas';
+                    select.innerHTML = `<option value="">${label}</option>`;
+                    invProjectsData.forEach(p => {
+                        select.innerHTML += `<option value="${p.id}">${p.name}</option>`;
+                    });
+                    select.value = origVal;
+                });
+            } catch (err) {
+                console.error('Error al cargar proyectos de inventario:', err);
+            }
+        }
+
+        // --- 3. EMPRESAS ---
+        async function cargarInvEmpresas() {
+            try {
+                const search = document.getElementById('invEmpSearch').value.toLowerCase();
+                const projects = await apiRequest('/inventory/projects');
+                const tbody = document.getElementById('invTbodyEmpresas');
+                tbody.innerHTML = '';
+
+                const filtrados = projects.filter(p => {
+                    return p.name.toLowerCase().includes(search) || 
+                           (p.client_name && p.client_name.toLowerCase().includes(search));
+                });
+
+                filtrados.forEach(p => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50 transition';
+                    
+                    // Simple calculation or counts from db
+                    let statusBadge = p.status === 'active' ? 
+                        '<span class="bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-xs font-bold">Activo</span>' : 
+                        '<span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full text-xs font-bold">Inactivo</span>';
+
+                    tr.innerHTML = `
+                        <td class="p-3 font-bold text-slate-800">${p.client_name || '-'}</td>
+                        <td class="p-3 font-medium text-slate-900">${p.name}</td>
+                        <td class="p-3">${p.location || '-'}</td>
+                        <td class="p-3">${statusBadge}</td>
+                        <td class="p-3 text-xs text-slate-600">
+                            Ini: ${p.contract_start ? p.contract_start.split('T')[0] : '-'}<br>
+                            Fin: ${p.contract_end ? p.contract_end.split('T')[0] : '-'}
+                        </td>
+                        <td class="p-3 font-semibold text-center text-blue-600">-</td>
+                        <td class="p-3 text-center">
+                            <span class="text-xs text-slate-400 font-medium">Gestionado en soporte</span>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error('Error al cargar empresas:', err);
+            }
+        }
+
+        function openModalInvEmpresa() {
+            document.getElementById('formInvEmpresa').reset();
+            openGenericModal('modalInvEmpresa', 'modalInvEmpresaContent');
+        }
+
+        async function handleInvEmpresaSubmit(e) {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('invEmpNombreProyecto').value,
+                client_name: document.getElementById('invEmpClientName').value,
+                description: document.getElementById('invEmpDescription').value,
+                location: document.getElementById('invEmpLocation').value,
+                contract_start: document.getElementById('invEmpStartDate').value || null,
+                contract_end: document.getElementById('invEmpEndDate').value || null,
+                status: 'active'
+            };
+
+            try {
+                await apiRequest('/inventory/projects', { method: 'POST', body: data });
+                closeGenericModal('modalInvEmpresa', 'modalInvEmpresaContent');
+                cargarInvEmpresas();
+                cargarInvProyectosList();
+            } catch (err) {
+                alert(err.message || 'Error al registrar empresa.');
+            }
+        }
+
+        // --- 4. ASIGNACIONES ---
+        async function cargarInvAsignaciones() {
+            try {
+                const projectFilter = document.getElementById('invAsigFilterProject').value;
+                const assignments = await apiRequest('/inventory/assignments');
+                const tbody = document.getElementById('invTbodyAsig');
+                tbody.innerHTML = '';
+
+                const filtradas = assignments.filter(asg => {
+                    return !projectFilter || asg.project_id === parseInt(projectFilter, 10);
+                });
+
+                filtradas.forEach(asg => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50 transition';
+
+                    const statusBadge = asg.is_active ? 
+                        '<span class="bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full text-xs font-bold">Activo</span>' : 
+                        `<span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full text-xs font-bold">Devuelto (${asg.return_date ? asg.return_date.split('T')[0] : '-'})</span>`;
+
+                    tr.innerHTML = `
+                        <td class="p-3">
+                            <div class="font-bold text-slate-800">${asg.brand} ${asg.model}</div>
+                        </td>
+                        <td class="p-3 font-semibold text-slate-900">${asg.serial_number}</td>
+                        <td class="p-3 font-medium text-slate-800">${asg.project_name}</td>
+                        <td class="p-3">
+                            <div class="font-medium text-slate-900">${asg.assigned_user}</div>
+                            <div class="text-xs text-slate-500">${asg.assigned_email || ''}</div>
+                        </td>
+                        <td class="p-3">${asg.rental_start ? asg.rental_start.split('T')[0] : '-'}</td>
+                        <td class="p-3">${asg.rental_end ? asg.rental_end.split('T')[0] : '-'}</td>
+                        <td class="p-3 text-center">${statusBadge}</td>
+                        <td class="p-3 text-center text-slate-400 text-xs">-</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error('Error al cargar asignaciones:', err);
+            }
+        }
+
+        function openModalInvAsig() {
+            // Populate select inputs dynamically
+            const assetSelect = document.getElementById('invAsigAssetId');
+            assetSelect.innerHTML = '<option value="">Seleccione equipo disponible...</option>';
+            invAssetsData.filter(a => a.status === 'Disponible').forEach(a => {
+                assetSelect.innerHTML += `<option value="${a.id}">${a.serial_number} - ${a.brand} ${a.model}</option>`;
+            });
+
+            const projSelect = document.getElementById('invAsigProjectId');
+            projSelect.innerHTML = '<option value="">Seleccione empresa...</option>';
+            invProjectsData.forEach(p => {
+                projSelect.innerHTML += `<option value="${p.id}">${p.name}</option>`;
+            });
+
+            document.getElementById('formInvAsig').reset();
+            document.getElementById('invAsigRentalStart').value = new Date().toISOString().split('T')[0];
+            openGenericModal('modalInvAsig', 'modalInvAsigContent');
+        }
+
+        async function handleInvAsigSubmit(e) {
+            e.preventDefault();
+            const data = {
+                asset_id: parseInt(document.getElementById('invAsigAssetId').value, 10),
+                project_id: parseInt(document.getElementById('invAsigProjectId').value, 10),
+                assigned_user: document.getElementById('invAsigUser').value,
+                assigned_email: document.getElementById('invAsigEmail').value,
+                assigned_department: document.getElementById('invAsigDept').value,
+                rental_start: document.getElementById('invAsigRentalStart').value,
+                rental_end: document.getElementById('invAsigRentalEnd').value || null,
+                monthly_rate: document.getElementById('invAsigRate').value ? parseFloat(document.getElementById('invAsigRate').value) : null,
+                notes: document.getElementById('invAsigNotes').value
+            };
+
+            try {
+                await apiRequest('/inventory/assignments', { method: 'POST', body: data });
+                closeGenericModal('modalInvAsig', 'modalInvAsigContent');
+                cargarInvAsignaciones();
+                cargarInvAssets(); // update status of asset
+            } catch (err) {
+                alert(err.message || 'Error al guardar asignación.');
+            }
+        }
+
+        // --- 5. USUARIOS ---
+        async function cargarInvUsuarios() {
+            try {
+                const search = document.getElementById('invUserSearch').value.toLowerCase();
+                const users = await apiRequest('/inventory/users');
+                const tbody = document.getElementById('invTbodyUsuarios');
+                tbody.innerHTML = '';
+
+                const filtrados = users.filter(u => {
+                    return u.username.toLowerCase().includes(search) || 
+                           (u.email && u.email.toLowerCase().includes(search));
+                });
+
+                filtrados.forEach(u => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50 transition';
+
+                    tr.innerHTML = `
+                        <td class="p-3 font-bold text-slate-800">${u.username}</td>
+                        <td class="p-3">-</td>
+                        <td class="p-3">${u.email || '-'}</td>
+                        <td class="p-3">
+                            <span class="px-2 py-0.5 bg-slate-100 text-slate-700 rounded text-xs font-bold uppercase">${u.role}</span>
+                        </td>
+                        <td class="p-3 text-green-600 font-semibold text-center">SI</td>
+                        <td class="p-3 text-center text-slate-400 text-xs">-</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error('Error al cargar usuarios:', err);
+            }
+        }
+
+        function openModalInvUsuario() {
+            document.getElementById('formInvUsuario').reset();
+            openGenericModal('modalInvUsuario', 'modalInvUsuarioContent');
+        }
+
+        async function handleInvUsuarioSubmit(e) {
+            e.preventDefault();
+            const data = {
+                username: document.getElementById('invUserUsername').value,
+                email: document.getElementById('invUserEmail').value,
+                password: document.getElementById('invUserPassword').value,
+                role: document.getElementById('invUserRole').value
+            };
+
+            try {
+                await apiRequest('/inventory/users', { method: 'POST', body: data });
+                closeGenericModal('modalInvUsuario', 'modalInvUsuarioContent');
+                cargarInvUsuarios();
+            } catch (err) {
+                alert(err.message || 'Error al registrar usuario.');
+            }
+        }
+
+        // Generic modal animation helpers
+        function openGenericModal(modalId, contentId) {
+            const modal = document.getElementById(modalId);
+            const content = document.getElementById(contentId);
             modal.classList.remove('hidden');
             setTimeout(() => {
                 content.classList.remove('scale-95', 'opacity-0');
@@ -3455,77 +4166,14 @@
             }, 10);
         }
 
-        function closeModalActivo() {
-            const modal = document.getElementById('modalActivo');
-            const content = document.getElementById('modalActivoContent');
+        function closeGenericModal(modalId, contentId) {
+            const modal = document.getElementById(modalId);
+            const content = document.getElementById(contentId);
             content.classList.remove('scale-100', 'opacity-100');
             content.classList.add('scale-95', 'opacity-0');
             setTimeout(() => {
                 modal.classList.add('hidden');
             }, 300);
-        }
-
-        function editarActivo(activo) {
-            document.getElementById('actId').value = activo.id;
-            document.getElementById('actSerie').value = activo.serie || '';
-            document.getElementById('actMarcaModelo').value = activo.marca_modelo || '';
-            document.getElementById('actProcesador').value = activo.procesador || '';
-            document.getElementById('actMemoria').value = activo.memoria || '';
-            document.getElementById('actAlmacenamiento').value = activo.almacenamiento || '';
-            document.getElementById('actSO').value = activo.sistema_operativo || '';
-            document.getElementById('actHostname').value = activo.hostname || '';
-            document.getElementById('actIP').value = activo.ip || '';
-            document.getElementById('actArea').value = activo.area || '';
-            document.getElementById('actEstado').value = activo.estado || 'Disponible';
-            document.getElementById('actUsuario').value = activo.usuario || '';
-            document.getElementById('actComentarios').value = activo.comentarios || '';
-            openModalActivo(true);
-        }
-
-        async function handleActivoSubmit(e) {
-            e.preventDefault();
-            const id = document.getElementById('actId').value;
-            const data = {
-                serie: document.getElementById('actSerie').value,
-                marca_modelo: document.getElementById('actMarcaModelo').value,
-                procesador: document.getElementById('actProcesador').value,
-                memoria: document.getElementById('actMemoria').value,
-                almacenamiento: document.getElementById('actAlmacenamiento').value,
-                sistema_operativo: document.getElementById('actSO').value,
-                hostname: document.getElementById('actHostname').value,
-                ip: document.getElementById('actIP').value,
-                area: document.getElementById('actArea').value,
-                estado: document.getElementById('actEstado').value,
-                usuario: document.getElementById('actUsuario').value,
-                comentarios: document.getElementById('actComentarios').value
-            };
-
-            const url = id ? '/activos/' + id : '/activos';
-            const method = id ? 'PUT' : 'POST';
-
-            try {
-                await apiRequest(url, {
-                    method,
-                    body: data
-                });
-                
-                closeModalActivo();
-                cargarActivos();
-            } catch (err) {
-                const errDiv = document.getElementById('modalActivoError');
-                errDiv.textContent = err.message || 'Error al guardar activo';
-                errDiv.classList.remove('hidden');
-            }
-        }
-
-        async function eliminarActivo(id) {
-            if (!confirm('¿Estás seguro de que deseas eliminar este activo?')) return;
-            try {
-                await apiRequest('/activos/' + id, { method: 'DELETE' });
-                cargarActivos();
-            } catch (err) {
-                alert(err.message || 'Error al eliminar');
-            }
         }
 
         // Event listeners & initialization
@@ -3553,7 +4201,7 @@
             document.getElementById('tabLinkTecnicos').addEventListener('click', (e) => { e.preventDefault(); switchTab('tecnicos'); });
             document.getElementById('tabLinkCursos').addEventListener('click', (e) => { e.preventDefault(); switchTab('cursos'); });
             document.getElementById('tabLinkSoporte').addEventListener('click', (e) => { e.preventDefault(); switchTab('soporte'); cargarProyectosSoporte(); });
-            document.getElementById('tabLinkActivos').addEventListener('click', (e) => { e.preventDefault(); switchTab('activos'); cargarActivos(); });
+            document.getElementById('tabLinkActivos').addEventListener('click', (e) => { e.preventDefault(); switchTab('activos'); inicializarInventario(); });
                         // Technician Modal events
             btnAgregarTecnico.addEventListener('click', openModal);
             document.getElementById('modalTecnicoClose').addEventListener('click', closeModal);
@@ -3622,12 +4270,71 @@
                 filtroFechaSoporte.value = '';
                 renderTablaTrabajosSoporte();
             });
-            // Activos Informáticos Events
-            document.getElementById('btnAgregarActivo').addEventListener('click', () => openModalActivo(false));
-            document.getElementById('modalActivoClose').addEventListener('click', closeModalActivo);
-            document.getElementById('modalActivoCancel').addEventListener('click', closeModalActivo);
-            document.getElementById('formActivo').addEventListener('submit', handleActivoSubmit);
-            document.getElementById('filtroActivos').addEventListener('input', renderTablaActivos);
+            // Módulo de Inventario Events
+            // Dashboard
+            document.getElementById('btnInvFilterApply').addEventListener('click', cargarInvDashboard);
+
+            // Activos general listing
+            document.getElementById('btnInvFilterSearch').addEventListener('click', cargarInvAssets);
+            document.getElementById('btnInvFilterClear').addEventListener('click', () => {
+                document.getElementById('invActSearch').value = '';
+                document.getElementById('invActFilterProject').value = '';
+                document.getElementById('invActFilterStatus').value = '';
+                document.getElementById('invActFilterType').value = '';
+                document.getElementById('invActFilterCPU').value = '';
+                document.getElementById('invActFilterRAM').value = '';
+                document.getElementById('invActFilterWarranty').value = '';
+                cargarInvAssets();
+            });
+
+            document.getElementById('btnInvNuevoActivo').addEventListener('click', () => openModalInvActivo(false));
+            document.getElementById('modalInvActivoClose').addEventListener('click', closeModalInvActivo);
+            document.getElementById('modalInvActivoCancel').addEventListener('click', closeModalInvActivo);
+            document.getElementById('formInvActivo').addEventListener('submit', handleInvActivoSubmit);
+
+            // Excel Import/Export
+            document.getElementById('btnInvImportExcel').addEventListener('click', triggerInvImportExcel);
+            document.getElementById('fileInvImportExcel').addEventListener('change', handleInvImportExcelChange);
+            document.getElementById('btnInvExportExcel').addEventListener('click', handleInvExportExcel);
+
+            // Bulk Operations
+            document.getElementById('btnInvMassMove').addEventListener('click', openModalInvMassMove);
+            document.getElementById('modalInvMassMoveClose').addEventListener('click', () => closeGenericModal('modalInvMassMove', 'modalInvMassMoveContent'));
+            document.getElementById('modalInvMassMoveCancel').addEventListener('click', () => closeGenericModal('modalInvMassMove', 'modalInvMassMoveContent'));
+            document.getElementById('formInvMassMove').addEventListener('submit', handleInvMassMoveSubmit);
+
+            document.getElementById('btnInvMassEdit').addEventListener('click', openModalInvMassEdit);
+            document.getElementById('modalInvMassEditClose').addEventListener('click', () => closeGenericModal('modalInvMassEdit', 'modalInvMassEditContent'));
+            document.getElementById('modalInvMassEditCancel').addEventListener('click', () => closeGenericModal('modalInvMassEdit', 'modalInvMassEditContent'));
+            document.getElementById('formInvMassEdit').addEventListener('submit', handleInvMassEditSubmit);
+
+            document.getElementById('btnInvMassComment').addEventListener('click', openModalInvMassComment);
+            document.getElementById('modalInvMassCommentClose').addEventListener('click', () => closeGenericModal('modalInvMassComment', 'modalInvMassCommentContent'));
+            document.getElementById('modalInvMassCommentCancel').addEventListener('click', () => closeGenericModal('modalInvMassComment', 'modalInvMassCommentContent'));
+            document.getElementById('formInvMassComment').addEventListener('submit', handleInvMassCommentSubmit);
+
+            document.getElementById('btnInvMassDelete').addEventListener('click', handleInvMassDelete);
+
+            // Empresas/Proyectos sub-tab
+            document.getElementById('btnInvNuevaEmpresa').addEventListener('click', openModalInvEmpresa);
+            document.getElementById('modalInvEmpresaClose').addEventListener('click', () => closeGenericModal('modalInvEmpresa', 'modalInvEmpresaContent'));
+            document.getElementById('modalInvEmpresaCancel').addEventListener('click', () => closeGenericModal('modalInvEmpresa', 'modalInvEmpresaContent'));
+            document.getElementById('formInvEmpresa').addEventListener('submit', handleInvEmpresaSubmit);
+            document.getElementById('invEmpSearch').addEventListener('input', cargarInvEmpresas);
+
+            // Asignaciones sub-tab
+            document.getElementById('btnInvNuevaAsig').addEventListener('click', openModalInvAsig);
+            document.getElementById('modalInvAsigClose').addEventListener('click', () => closeGenericModal('modalInvAsig', 'modalInvAsigContent'));
+            document.getElementById('modalInvAsigCancel').addEventListener('click', () => closeGenericModal('modalInvAsig', 'modalInvAsigContent'));
+            document.getElementById('formInvAsig').addEventListener('submit', handleInvAsigSubmit);
+            document.getElementById('invAsigFilterProject').addEventListener('change', cargarInvAsignaciones);
+
+            // Usuarios sub-tab
+            document.getElementById('btnInvNuevoUsuario').addEventListener('click', openModalInvUsuario);
+            document.getElementById('modalInvUsuarioClose').addEventListener('click', () => closeGenericModal('modalInvUsuario', 'modalInvUsuarioContent'));
+            document.getElementById('modalInvUsuarioCancel').addEventListener('click', () => closeGenericModal('modalInvUsuario', 'modalInvUsuarioContent'));
+            document.getElementById('formInvUsuario').addEventListener('submit', handleInvUsuarioSubmit);
+            document.getElementById('invUserSearch').addEventListener('input', cargarInvUsuarios);
 
             checkSession();
         });
