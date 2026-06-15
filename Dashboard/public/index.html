@@ -420,6 +420,7 @@
                     <div class="flex flex-wrap gap-2" id="invNavPills">
                         <button class="inv-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-blue-600 text-white shadow-sm" data-target="invDashboard">Dashboard</button>
                         <button class="inv-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200" data-target="invActivos">Activos</button>
+                        <button class="inv-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200" data-target="invAsignaciones">Asignaciones</button>
                     </div>
                 </div>
 
@@ -625,6 +626,43 @@
                                     </tr>
                                 </thead>
                                 <tbody id="invTbodyActivos" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Asignaciones -->
+                <div id="invAsignaciones" class="inv-tab-content hidden space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-white p-6 rounded-2xl shadow-sm border border-slate-100 gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">Asignaciones de Equipos</h3>
+                            <p class="text-sm text-slate-500">Asigna equipos de cómputo a usuarios y proyectos.</p>
+                        </div>
+                        <div>
+                            <button id="btnInvNuevaAsignacion" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition shadow-sm flex items-center gap-2">
+                                + Nueva asignación
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm border-collapse">
+                                <thead class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
+                                    <tr>
+                                        <th class="p-3">Equipo (Serie)</th>
+                                        <th class="p-3">Marca / Modelo</th>
+                                        <th class="p-3">Usuario Asignado</th>
+                                        <th class="p-3">Proyecto</th>
+                                        <th class="p-3">Inicio Asignación</th>
+                                        <th class="p-3">Fin / Retorno</th>
+                                        <th class="p-3">Estado</th>
+                                        <th class="p-3 text-center">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="invTbodyAsignaciones" class="divide-y divide-slate-100">
+                                    <!-- Dynamic assignments -->
+                                </tbody>
                             </table>
                         </div>
                     </div>
@@ -1435,6 +1473,82 @@
                     <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
                         <button type="button" id="modalInvMassCommentCancel" class="rounded-xl border border-slate-200 text-slate-700 px-5 py-2.5 font-semibold hover:bg-slate-50 transition text-sm">Cancelar</button>
                         <button type="submit" class="rounded-xl bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Eliminar Equipos</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Registro de Asignación -->
+    <div id="modalInvAsignacion" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl overflow-hidden" id="modalInvAsignacionContent">
+            <div class="p-8 max-h-[85vh] overflow-y-auto">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-2xl font-bold text-slate-900" id="modalInvAsignacionTitle">Registrar Asignación</h3>
+                    <button id="modalInvAsignacionClose" class="text-slate-400 hover:text-slate-600 text-2xl font-bold focus:outline-none">&times;</button>
+                </div>
+                <form id="formInvAsignacion" class="space-y-4">
+                    <input type="hidden" id="invAsigId" />
+                    
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Equipo (Serie - Marca - Modelo)*</label>
+                        <select id="invAsigAssetId" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Usuario Asignado*</label>
+                            <input id="invAsigUser" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Email del Usuario</label>
+                            <input id="invAsigEmail" type="email" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Área / Departamento</label>
+                            <input id="invAsigDept" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Proyecto*</label>
+                            <select id="invAsigProjectId" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Fecha Inicio*</label>
+                            <input id="invAsigStart" type="date" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Fecha Fin Estimada</label>
+                            <input id="invAsigEnd" type="date" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Tarifa Mensual ($)</label>
+                            <input id="invAsigRate" type="number" step="0.01" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-700 font-medium mb-1 text-sm">Fecha Retorno Efectivo</label>
+                            <input id="invAsigReturn" type="date" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                    </div>
+
+                    <div class="flex items-center">
+                        <label class="flex items-center gap-2 text-slate-700 font-medium text-sm cursor-pointer">
+                            <input type="checkbox" id="invAsigIsActive" checked class="rounded border-slate-300 text-blue-600 shadow-sm focus:ring-blue-500 w-4 h-4">
+                            Asignación Activa
+                        </label>
+                    </div>
+
+                    <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Notas</label>
+                        <textarea id="invAsigNotes" rows="2" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+
+                    <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
+                        <button type="button" id="modalInvAsignacionCancel" class="rounded-xl border border-slate-200 text-slate-700 px-5 py-2.5 font-semibold hover:bg-slate-50 transition text-sm">Cancelar</button>
+                        <button type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Guardar</button>
                     </div>
                 </form>
             </div>
@@ -3289,6 +3403,8 @@
                 cargarInvDashboard();
             } else if (targetId === 'invActivos') {
                 cargarInvAssets();
+            } else if (targetId === 'invAsignaciones') {
+                cargarInvAsignaciones();
             }
         }
 
@@ -3389,6 +3505,177 @@
             else if (st === 'mantenimiento') badgeColor = 'bg-orange-100 text-orange-700';
             else if (st === 'baja' || st === 'de baja') badgeColor = 'bg-red-100 text-red-700';
             return `<span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeColor}">${status}</span>`;
+        }
+
+        // --- 2.5 ASIGNACIONES DE EQUIPOS ---
+        async function cargarInvAsignaciones() {
+            const tbody = document.getElementById('invTbodyAsignaciones');
+            tbody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-slate-500">Cargando asignaciones...</td></tr>';
+            try {
+                const data = await apiRequest('/inventory/assignments');
+                tbody.innerHTML = '';
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-slate-500">No hay asignaciones registradas.</td></tr>';
+                    return;
+                }
+                data.forEach(a => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50 transition border-b border-slate-100';
+                    
+                    const startStr = a.rental_start ? a.rental_start.split('T')[0] : '-';
+                    const endStr = a.rental_end ? a.rental_end.split('T')[0] : 'Indefinido';
+                    const returnStr = a.return_date ? a.return_date.split('T')[0] : '-';
+                    
+                    const isReturned = !!a.return_date;
+                    const statusBadge = a.is_active && !isReturned
+                        ? '<span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-bold">Activo</span>'
+                        : '<span class="px-2 py-1 bg-slate-100 text-slate-600 rounded-full text-xs font-bold">Finalizado</span>';
+                    
+                    tr.innerHTML = `
+                        <td class="p-3 font-semibold text-slate-900">${a.serial_number}</td>
+                        <td class="p-3 text-slate-700">${a.brand} ${a.model}</td>
+                        <td class="p-3">
+                            <div class="font-medium text-slate-800">${a.assigned_user}</div>
+                            <div class="text-xs text-slate-500">${a.assigned_email || '-'} | Dept: ${a.assigned_department || '-'}</div>
+                        </td>
+                        <td class="p-3 text-slate-600">${a.project_name || '-'}</td>
+                        <td class="p-3 text-slate-600">${startStr}</td>
+                        <td class="p-3 text-slate-600">
+                            <div>${endStr}</div>
+                            ${isReturned ? `<div class="text-xs text-green-600 font-medium">Retornado: ${returnStr}</div>` : ''}
+                        </td>
+                        <td class="p-3">${statusBadge}</td>
+                        <td class="p-3 text-center space-x-1 whitespace-nowrap">
+                            <button class="text-blue-500 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 p-1.5 rounded transition text-xs" onclick='editarInvAsignacion(${JSON.stringify(a).replace(/'/g, "&#39;")})' title="Editar">✏️</button>
+                            ${currentUser?.role === 'admin' ? `<button class="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-1.5 rounded transition text-xs" onclick="eliminarInvAsignacion(${a.id})" title="Eliminar">🗑️</button>` : ''}
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error('Error al cargar asignaciones:', err);
+                tbody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-red-600 font-medium">Error al cargar listado de asignaciones.</td></tr>';
+            }
+        }
+
+        async function cargarAssetsDisponibles(currentAssetId = null) {
+            const select = document.getElementById('invAsigAssetId');
+            select.innerHTML = '<option value="">Cargando equipos...</option>';
+            try {
+                let url = '/inventory/assets/available';
+                if (currentAssetId) {
+                    url += `?current_asset_id=${currentAssetId}`;
+                }
+                const assets = await apiRequest(url);
+                select.innerHTML = '<option value="">Seleccione equipo (Serie - Marca - Modelo)...</option>';
+                assets.forEach(a => {
+                    const option = document.createElement('option');
+                    option.value = a.id;
+                    option.textContent = `${a.serial_number} - ${a.brand} - ${a.model}`;
+                    select.appendChild(option);
+                });
+            } catch (err) {
+                console.error('Error al cargar equipos disponibles:', err);
+                select.innerHTML = '<option value="">Error al cargar equipos</option>';
+            }
+        }
+
+        async function cargarProyectosDisponibles() {
+            const select = document.getElementById('invAsigProjectId');
+            select.innerHTML = '<option value="">Cargando proyectos...</option>';
+            try {
+                const projects = await apiRequest('/inventory/projects');
+                select.innerHTML = '<option value="">Seleccione proyecto...</option>';
+                projects.forEach(p => {
+                    const option = document.createElement('option');
+                    option.value = p.id;
+                    option.textContent = p.name;
+                    select.appendChild(option);
+                });
+            } catch (err) {
+                console.error('Error al cargar proyectos:', err);
+                select.innerHTML = '<option value="">Error al cargar proyectos</option>';
+            }
+        }
+
+        async function openModalInvAsignacion(isEdit = false) {
+            if (!isEdit) {
+                document.getElementById('formInvAsignacion').reset();
+                document.getElementById('invAsigId').value = '';
+                document.getElementById('modalInvAsignacionTitle').innerText = 'Registrar Asignación';
+                document.getElementById('invAsigReturn').parentElement.classList.add('hidden');
+                document.getElementById('invAsigIsActive').checked = true;
+                await cargarAssetsDisponibles();
+                await cargarProyectosDisponibles();
+            } else {
+                document.getElementById('modalInvAsignacionTitle').innerText = 'Editar Asignación';
+                document.getElementById('invAsigReturn').parentElement.classList.remove('hidden');
+            }
+            openGenericModal('modalInvAsignacion', 'modalInvAsignacionContent');
+        }
+
+        function closeModalInvAsignacion() {
+            closeGenericModal('modalInvAsignacion', 'modalInvAsignacionContent');
+        }
+
+        async function editarInvAsignacion(a) {
+            document.getElementById('invAsigId').value = a.id;
+            
+            await cargarAssetsDisponibles(a.asset_id);
+            await cargarProyectosDisponibles();
+            
+            document.getElementById('invAsigAssetId').value = a.asset_id;
+            document.getElementById('invAsigProjectId').value = a.project_id;
+            document.getElementById('invAsigUser').value = a.assigned_user || '';
+            document.getElementById('invAsigEmail').value = a.assigned_email || '';
+            document.getElementById('invAsigDept').value = a.assigned_department || '';
+            document.getElementById('invAsigStart').value = a.rental_start ? a.rental_start.split('T')[0] : '';
+            document.getElementById('invAsigEnd').value = a.rental_end ? a.rental_end.split('T')[0] : '';
+            document.getElementById('invAsigRate').value = a.monthly_rate || '';
+            document.getElementById('invAsigReturn').value = a.return_date ? a.return_date.split('T')[0] : '';
+            document.getElementById('invAsigIsActive').checked = !!a.is_active;
+            document.getElementById('invAsigNotes').value = a.notes || '';
+            
+            openModalInvAsignacion(true);
+        }
+
+        async function handleInvAsignacionSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('invAsigId').value;
+            const data = {
+                asset_id: parseInt(document.getElementById('invAsigAssetId').value, 10),
+                project_id: parseInt(document.getElementById('invAsigProjectId').value, 10),
+                assigned_user: document.getElementById('invAsigUser').value,
+                assigned_email: document.getElementById('invAsigEmail').value || null,
+                assigned_department: document.getElementById('invAsigDept').value || null,
+                rental_start: document.getElementById('invAsigStart').value,
+                rental_end: document.getElementById('invAsigEnd').value || null,
+                monthly_rate: document.getElementById('invAsigRate').value ? parseFloat(document.getElementById('invAsigRate').value) : null,
+                return_date: document.getElementById('invAsigReturn').value || null,
+                is_active: document.getElementById('invAsigIsActive').checked,
+                notes: document.getElementById('invAsigNotes').value || null
+            };
+
+            const url = id ? '/inventory/assignments/' + id : '/inventory/assignments';
+            const method = id ? 'PUT' : 'POST';
+
+            try {
+                await apiRequest(url, { method, body: data });
+                closeModalInvAsignacion();
+                cargarInvAsignaciones();
+            } catch (err) {
+                alert(err.message || 'Error al guardar la asignación.');
+            }
+        }
+
+        async function eliminarInvAsignacion(id) {
+            if (!confirm('¿Estás seguro de que deseas eliminar esta asignación? Esto liberará el equipo asignado.')) return;
+            try {
+                await apiRequest('/inventory/assignments/' + id, { method: 'DELETE' });
+                cargarInvAsignaciones();
+            } catch (err) {
+                alert(err.message || 'Error al eliminar la asignación.');
+            }
         }
 
         // --- 2. ACTIVOS (INVENTARIO GENERAL) ---
@@ -3941,6 +4228,12 @@
             document.getElementById('modalInvMassCommentClose').addEventListener('click', () => closeGenericModal('modalInvMassComment', 'modalInvMassCommentContent'));
             document.getElementById('modalInvMassCommentCancel').addEventListener('click', () => closeGenericModal('modalInvMassComment', 'modalInvMassCommentContent'));
             document.getElementById('formInvMassComment').addEventListener('submit', handleInvMassCommentSubmit);
+
+            // Listeners para el Módulo de Asignaciones
+            document.getElementById('btnInvNuevaAsignacion').addEventListener('click', () => openModalInvAsignacion(false));
+            document.getElementById('modalInvAsignacionClose').addEventListener('click', closeModalInvAsignacion);
+            document.getElementById('modalInvAsignacionCancel').addEventListener('click', closeModalInvAsignacion);
+            document.getElementById('formInvAsignacion').addEventListener('submit', handleInvAsignacionSubmit);
 
 
             checkSession();

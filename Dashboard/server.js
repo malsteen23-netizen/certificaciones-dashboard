@@ -1365,6 +1365,158 @@ app.get('/api/inventory/stats', (req, res) => {
     });
 });
 
+// API endpoints para el Módulo de Asignaciones
+app.get('/api/inventory/assignments', (req, res) => {
+    const sql = `
+        SELECT a.id, a.asset_id, a.project_id, a.assigned_user, a.assigned_email, a.assigned_department,
+               a.rental_start, a.rental_end, a.return_date, a.monthly_rate, a.notes, a.is_active,
+               ast.serial_number, ast.brand, ast.model,
+               p.name AS project_name
+        FROM inv_assignments a
+        JOIN inv_assets ast ON a.asset_id = ast.id
+        JOIN inv_projects p ON a.project_id = p.id
+        ORDER BY a.created_at DESC
+    `;
+    pgPool.query(sql, (err, result) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(result.rows);
+    });
+});
+
+app.get('/api/inventory/projects', (req, res) => {
+    pgPool.query('SELECT id, name FROM inv_projects WHERE is_active = true ORDER BY name ASC', (err, result) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(result.rows);
+    });
+});
+
+app.get('/api/inventory/assets/available', (req, res) => {
+    const { current_asset_id } = req.query;
+    let sql = `SELECT id, serial_number, brand, model FROM inv_assets WHERE status = 'Disponible'`;
+    let params = [];
+    if (current_asset_id) {
+        sql += ` OR id = $1`;
+        params.push(parseInt(current_asset_id, 10));
+    }
+    sql += ` ORDER BY serial_number ASC`;
+    pgPool.query(sql, params, (err, result) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(result.rows);
+    });
+});
+
+app.post('/api/inventory/assignments', requireRole(['admin']), (req, res) => {
+    const {
+        asset_id,
+        project_id,
+        assigned_user,
+        assigned_email,
+        assigned_department,
+        rental_start,
+        rental_end,
+        monthly_rate,
+        notes
+    } = req.body;
+
+    if (!asset_id || !project_id || !assigned_user || !rental_start) {
+        return res.status(400).json({ error: 'Campos requeridos faltantes.' });
+    }
+
+    const sql = `
+        INSERT INTO inv_assignments (
+            asset_id, project_id, assigned_user, assigned_email, assigned_department,
+            rental_start, rental_end, monthly_rate, notes, is_active
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, true)
+        RETURNING id
+    `;
+    const params = [
+        asset_id, project_id, assigned_user, assigned_email || null, assigned_department || null,
+        rental_start, rental_end || null, monthly_rate ? parseFloat(monthly_rate) : null, notes || null
+    ];
+
+    pgPool.query(sql, params, (err, result) => {
+        if (err) return res.status(500).json({ error: err.message });
+        
+        pgPool.query(`UPDATE inv_assets SET status = 'Alquilado' WHERE id = $1`, [asset_id], (err2) => {
+            if (err2) console.error('Error al actualizar estado del activo:', err2.message);
+            res.json({ message: 'Asignación creada con éxito', id: result.rows[0].id });
+        });
+    });
+});
+
+app.put('/api/inventory/assignments/:id', requireRole(['admin']), (req, res) => {
+    const { id } = req.params;
+    const {
+        asset_id,
+        project_id,
+        assigned_user,
+        assigned_email,
+        assigned_department,
+        rental_start,
+        rental_end,
+        return_date,
+        monthly_rate,
+        notes,
+        is_active
+    } = req.body;
+
+    pgPool.query('SELECT asset_id, is_active FROM inv_assignments WHERE id = $1', [id], (errOrig, resOrig) => {
+        if (errOrig) return res.status(500).json({ error: errOrig.message });
+        if (resOrig.rows.length === 0) return res.status(404).json({ error: 'Asignación no encontrada' });
+        
+        const oldAssetId = resOrig.rows[0].asset_id;
+        const currentActive = is_active === true || is_active === 'true';
+
+        const sql = `
+            UPDATE inv_assignments 
+            SET asset_id = $1, project_id = $2, assigned_user = $3, assigned_email = $4, 
+                assigned_department = $5, rental_start = $6, rental_end = $7, return_date = $8, 
+                monthly_rate = $9, notes = $10, is_active = $11, updated_at = NOW()
+            WHERE id = $12
+        `;
+        const params = [
+            asset_id, project_id, assigned_user, assigned_email || null, assigned_department || null,
+            rental_start, rental_end || null, return_date || null, monthly_rate ? parseFloat(monthly_rate) : null,
+            notes || null, currentActive, id
+        ];
+
+        pgPool.query(sql, params, (err) => {
+            if (err) return res.status(500).json({ error: err.message });
+
+            if (oldAssetId !== parseInt(asset_id, 10)) {
+                pgPool.query(`UPDATE inv_assets SET status = 'Disponible' WHERE id = $1`, [oldAssetId]);
+                pgPool.query(`UPDATE inv_assets SET status = $1 WHERE id = $2`, [currentActive && !return_date ? 'Alquilado' : 'Disponible', asset_id]);
+            } else {
+                if (!currentActive || return_date) {
+                    pgPool.query(`UPDATE inv_assets SET status = 'Disponible' WHERE id = $1`, [asset_id]);
+                } else {
+                    pgPool.query(`UPDATE inv_assets SET status = 'Alquilado' WHERE id = $1`, [asset_id]);
+                }
+            }
+
+            res.json({ message: 'Asignación actualizada con éxito', id });
+        });
+    });
+});
+
+app.delete('/api/inventory/assignments/:id', requireRole(['admin']), (req, res) => {
+    const { id } = req.params;
+    pgPool.query('SELECT asset_id FROM inv_assignments WHERE id = $1', [id], (errSel, resSel) => {
+        if (errSel) return res.status(500).json({ error: errSel.message });
+        if (resSel.rows.length === 0) return res.status(404).json({ error: 'Asignación no encontrada' });
+        
+        const assetId = resSel.rows[0].asset_id;
+
+        pgPool.query('DELETE FROM inv_assignments WHERE id = $1', [id], (err) => {
+            if (err) return res.status(500).json({ error: err.message });
+            
+            pgPool.query(`UPDATE inv_assets SET status = 'Disponible' WHERE id = $1`, [assetId], (err2) => {
+                res.json({ message: 'Asignación eliminada con éxito y equipo liberado', id });
+            });
+        });
+    });
+});
+
 // API endpoint: Obtener datos de gráfico de estados
 app.get('/api/inventory/chart-status', (req, res) => {
     pgPool.query('SELECT status, COUNT(*) as count FROM inv_assets GROUP BY status', (err, results) => {
