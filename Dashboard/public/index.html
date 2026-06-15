@@ -533,9 +533,7 @@
                             <button id="btnInvMassComment" class="text-red-600 hover:text-red-800 transition flex items-center gap-1 px-2">
                                 <i class="text-lg">🗑️</i> Eliminar por series
                             </button>
-                            <button id="btnInvMassDelete" class="text-red-600 hover:text-red-800 transition flex items-center gap-1 px-2">
-                                <i class="text-lg">🗑️</i> Eliminar masivo
-                            </button>
+
                             <button id="btnInvNuevoActivo" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition shadow-sm flex items-center gap-2 ml-2">
                                 + Nuevo equipo
                             </button>
@@ -3710,21 +3708,6 @@
             }
         }
 
-        // Eliminar Masivo
-        async function handleInvMassDelete() {
-            if (!checkMassSelection()) return;
-            if (!confirm(`¿Estás completamente seguro de que deseas eliminar permanentemente los ${selectedInvAssetIds.length} equipos seleccionados?`)) return;
-
-            try {
-                await apiRequest('/inventory/assets/bulk-delete', {
-                    method: 'POST',
-                    body: { ids: selectedInvAssetIds }
-                });
-                cargarInvAssets();
-            } catch (err) {
-                alert(err.message || 'Error al eliminar en lote.');
-            }
-        }
 
         // --- 2.3 IMPORTAR / EXPORTAR EXCEL ---
         function triggerInvImportExcel() {
@@ -3938,7 +3921,6 @@
             document.getElementById('modalInvMassCommentCancel').addEventListener('click', () => closeGenericModal('modalInvMassComment', 'modalInvMassCommentContent'));
             document.getElementById('formInvMassComment').addEventListener('submit', handleInvMassCommentSubmit);
 
-            document.getElementById('btnInvMassDelete').addEventListener('click', handleInvMassDelete);
 
             checkSession();
         });
