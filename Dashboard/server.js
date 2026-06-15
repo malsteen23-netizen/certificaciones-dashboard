@@ -1634,26 +1634,24 @@ app.post('/api/inventory/assets/bulk-move', requireRole(['admin']), (req, res) =
     });
 });
 
-// API endpoint: Comentario masivo
-app.post('/api/inventory/assets/bulk-comment', requireRole(['admin']), (req, res) => {
-    const { ids, comment } = req.body;
-    if (!ids || !Array.isArray(ids) || ids.length === 0 || !comment) {
-        return res.status(400).json({ error: 'IDs y comentario son requeridos.' });
+// API endpoint: Eliminar masivo por series
+app.post('/api/inventory/assets/bulk-delete-by-series', requireRole(['admin']), (req, res) => {
+    const { series } = req.body;
+    if (!series || !Array.isArray(series) || series.length === 0) {
+        return res.status(400).json({ error: 'Lista de series requerida.' });
     }
 
-    const formattedComment = `\n[${new Date().toISOString().split('T')[0]}] ${comment}`;
-    const idsPlaceholder = ids.map((_, i) => `$${i + 2}`).join(', ');
+    const cleanSeries = series.map(s => String(s).trim().toLowerCase()).filter(s => s !== '');
+    if (cleanSeries.length === 0) {
+        return res.status(400).json({ error: 'La lista de series no contiene valores válidos.' });
+    }
 
-    const sql = `
-        UPDATE inv_assets
-        SET notes = COALESCE(notes, '') || $1, updated_at = NOW()
-        WHERE id IN (${idsPlaceholder})
-    `;
-    const params = [formattedComment, ...ids];
+    const placeholders = cleanSeries.map((_, i) => `$${i + 1}`).join(', ');
+    const sql = `DELETE FROM inv_assets WHERE LOWER(TRIM(serial_number)) IN (${placeholders})`;
 
-    pgPool.query(sql, params, (err, result) => {
+    pgPool.query(sql, cleanSeries, (err, result) => {
         if (err) return res.status(500).json({ error: err.message });
-        res.json({ message: `Comentario agregado a ${result.rowCount} equipos.` });
+        res.json({ message: `${result.rowCount} equipos eliminados exitosamente.` });
     });
 });
 

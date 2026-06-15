@@ -530,8 +530,8 @@
                             <button id="btnInvMassEdit" class="text-blue-600 hover:text-blue-800 transition flex items-center gap-1 px-2">
                                 <i class="text-lg">✏️</i> Editar masivo
                             </button>
-                            <button id="btnInvMassComment" class="text-cyan-600 hover:text-cyan-800 transition flex items-center gap-1 px-2">
-                                <i class="text-lg">💬</i> Comentario masivo
+                            <button id="btnInvMassComment" class="text-red-600 hover:text-red-800 transition flex items-center gap-1 px-2">
+                                <i class="text-lg">🗑️</i> Eliminar por series
                             </button>
                             <button id="btnInvMassDelete" class="text-red-600 hover:text-red-800 transition flex items-center gap-1 px-2">
                                 <i class="text-lg">🗑️</i> Eliminar masivo
@@ -1413,22 +1413,22 @@
         </div>
     </div>
 
-    <!-- Modal Comentario Masivo -->
+    <!-- Modal Eliminar por Series Masivo -->
     <div id="modalInvMassComment" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
         <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden" id="modalInvMassCommentContent">
             <div class="p-8">
                 <div class="flex items-center justify-between mb-6">
-                    <h3 class="text-2xl font-bold text-slate-900">Añadir Comentario Masivo</h3>
+                    <h3 class="text-2xl font-bold text-slate-900">Eliminar Equipos por Número de Serie</h3>
                     <button id="modalInvMassCommentClose" class="text-slate-400 hover:text-slate-600 text-2xl font-bold focus:outline-none">&times;</button>
                 </div>
                 <form id="formInvMassComment" class="space-y-4">
                     <div>
-                        <label class="block text-slate-700 font-medium mb-1 text-sm">Comentario a agregar (se concatenará al existente)*</label>
-                        <textarea id="invMassCommentText" required rows="4" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Ingresa los números de serie (uno por línea o separados por comas):</label>
+                        <textarea id="invMassCommentText" required rows="6" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ejemplo:&#10;SERIE123&#10;SERIE456&#10;SERIE789"></textarea>
                     </div>
                     <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
                         <button type="button" id="modalInvMassCommentCancel" class="rounded-xl border border-slate-200 text-slate-700 px-5 py-2.5 font-semibold hover:bg-slate-50 transition text-sm">Cancelar</button>
-                        <button type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Añadir Comentario</button>
+                        <button type="submit" class="rounded-xl bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Eliminar Equipos</button>
                     </div>
                 </form>
             </div>
@@ -3676,29 +3676,37 @@
             }
         }
 
-        // Comentario Masivo
+        // Eliminar por Series Masivo
         function openModalInvMassComment() {
-            if (!checkMassSelection()) return;
             document.getElementById('formInvMassComment').reset();
             openGenericModal('modalInvMassComment', 'modalInvMassCommentContent');
         }
 
         async function handleInvMassCommentSubmit(e) {
             e.preventDefault();
-            const comment = document.getElementById('invMassCommentText').value;
+            const text = document.getElementById('invMassCommentText').value;
+            const series = text.split(/[\n,]+/).map(s => s.trim()).filter(s => s !== '');
+            if (series.length === 0) {
+                alert('Por favor, ingresa al menos un número de serie.');
+                return;
+            }
+
+            if (!confirm(`¿Estás seguro de que deseas eliminar permanentemente los equipos asociados a las ${series.length} series ingresadas?`)) {
+                return;
+            }
 
             try {
-                await apiRequest('/inventory/assets/bulk-comment', {
+                const res = await apiRequest('/inventory/assets/bulk-delete-by-series', {
                     method: 'POST',
                     body: {
-                        ids: selectedInvAssetIds,
-                        comment
+                        series
                     }
                 });
+                alert(res.message || 'Equipos eliminados exitosamente.');
                 closeGenericModal('modalInvMassComment', 'modalInvMassCommentContent');
                 cargarInvAssets();
             } catch (err) {
-                alert(err.message || 'Error en comentario masivo.');
+                alert(err.message || 'Error al eliminar equipos.');
             }
         }
 
