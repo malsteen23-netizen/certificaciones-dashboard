@@ -1526,7 +1526,7 @@ app.delete('/api/inventory/assets/:id', requireRole(['admin']), (req, res) => {
 // API endpoint: Editar masivo
 app.post('/api/inventory/assets/bulk-edit', requireRole(['admin']), (req, res) => {
     const { 
-        ids, 
+        series, 
         status, 
         brand, 
         model,
@@ -1547,8 +1547,13 @@ app.post('/api/inventory/assets/bulk-edit', requireRole(['admin']), (req, res) =
         notes
     } = req.body;
 
-    if (!ids || !Array.isArray(ids) || ids.length === 0) {
-        return res.status(400).json({ error: 'IDs de activos requeridos.' });
+    if (!series || !Array.isArray(series) || series.length === 0) {
+        return res.status(400).json({ error: 'Lista de series requerida.' });
+    }
+
+    const cleanSeries = series.map(s => String(s).trim().toLowerCase()).filter(s => s !== '');
+    if (cleanSeries.length === 0) {
+        return res.status(400).json({ error: 'La lista de series no contiene valores válidos.' });
     }
 
     let setClauses = [];
@@ -1597,13 +1602,13 @@ app.post('/api/inventory/assets/bulk-edit', requireRole(['admin']), (req, res) =
 
     setClauses.push(`updated_at = NOW()`);
 
-    const idsPlaceholder = ids.map(id => `$${paramIndex++}`).join(', ');
-    params.push(...ids);
+    const seriesPlaceholders = cleanSeries.map((_, i) => `$${paramIndex + i}`).join(', ');
+    params.push(...cleanSeries);
 
     const sql = `
         UPDATE inv_assets 
         SET ${setClauses.join(', ')} 
-        WHERE id IN (${idsPlaceholder})
+        WHERE LOWER(TRIM(serial_number)) IN (${seriesPlaceholders})
     `;
 
     pgPool.query(sql, params, (err, result) => {
@@ -1614,18 +1619,23 @@ app.post('/api/inventory/assets/bulk-edit', requireRole(['admin']), (req, res) =
 
 // API endpoint: Mover masivo (cambio de almacén)
 app.post('/api/inventory/assets/bulk-move', requireRole(['admin']), (req, res) => {
-    const { ids, almacen } = req.body;
-    if (!ids || !Array.isArray(ids) || ids.length === 0 || !almacen) {
-        return res.status(400).json({ error: 'IDs de activos y almacén son requeridos.' });
+    const { series, almacen } = req.body;
+    if (!series || !Array.isArray(series) || series.length === 0 || !almacen) {
+        return res.status(400).json({ error: 'Lista de series y almacén son requeridos.' });
     }
 
-    const idsPlaceholder = ids.map((_, i) => `$${i + 2}`).join(', ');
-    const params = [almacen, ...ids];
+    const cleanSeries = series.map(s => String(s).trim().toLowerCase()).filter(s => s !== '');
+    if (cleanSeries.length === 0) {
+        return res.status(400).json({ error: 'La lista de series no contiene valores válidos.' });
+    }
+
+    const seriesPlaceholders = cleanSeries.map((_, i) => `$${i + 2}`).join(', ');
+    const params = [almacen, ...cleanSeries];
 
     const sql = `
         UPDATE inv_assets 
         SET almacen = $1, updated_at = NOW()
-        WHERE id IN (${idsPlaceholder})
+        WHERE LOWER(TRIM(serial_number)) IN (${seriesPlaceholders})
     `;
 
     pgPool.query(sql, params, (err, result) => {

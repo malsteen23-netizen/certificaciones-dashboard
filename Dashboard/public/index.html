@@ -1284,6 +1284,10 @@
                 </div>
                 <form id="formInvMassMove" class="space-y-4">
                     <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Series de los equipos a mover (uno por línea o separados por comas):</label>
+                        <textarea id="invMassMoveSeries" required rows="3" class="w-full rounded-xl border border-slate-200 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white" placeholder="Ejemplo:&#10;SERIE123&#10;SERIE456"></textarea>
+                    </div>
+                    <div>
                         <label class="block text-slate-700 font-medium mb-1 text-sm">Nuevo Almacén*</label>
                         <select id="invMassMoveAlmacen" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                             <option value="">Seleccione almacén de destino...</option>
@@ -1295,7 +1299,7 @@
                     </div>
                     <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
                         <button type="button" id="modalInvMassMoveCancel" class="rounded-xl border border-slate-200 text-slate-700 px-5 py-2.5 font-semibold hover:bg-slate-50 transition text-sm">Cancelar</button>
-                        <button type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Aplicar a Seleccionados</button>
+                        <button type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Aplicar Cambios</button>
                     </div>
                 </form>
             </div>
@@ -1312,6 +1316,10 @@
                 </div>
                 <p class="text-sm text-slate-500 mb-4">Solo se actualizarán los campos que no dejes en blanco o en "(Sin cambios)".</p>
                 <form id="formInvMassEdit" class="space-y-4">
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 mb-4">
+                        <label class="block text-slate-700 font-bold mb-1 text-sm">Series de los equipos a editar (uno por línea o separados por comas):</label>
+                        <textarea id="invMassEditSeries" required rows="3" class="w-full rounded-xl border border-slate-200 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white" placeholder="Ejemplo:&#10;SERIE123&#10;SERIE456"></textarea>
+                    </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-slate-700 font-medium mb-1 text-sm">Etiqueta</label>
@@ -3590,23 +3598,29 @@
 
         // Mover Masivo
         function openModalInvMassMove() {
-            if (!checkMassSelection()) return;
             document.getElementById('formInvMassMove').reset();
             openGenericModal('modalInvMassMove', 'modalInvMassMoveContent');
         }
 
         async function handleInvMassMoveSubmit(e) {
             e.preventDefault();
+            const text = document.getElementById('invMassMoveSeries').value;
+            const series = text.split(/[\n,]+/).map(s => s.trim()).filter(s => s !== '');
+            if (series.length === 0) {
+                alert('Por favor, ingresa al menos un número de serie.');
+                return;
+            }
             const almacen = document.getElementById('invMassMoveAlmacen').value;
 
             try {
-                await apiRequest('/inventory/assets/bulk-move', {
+                const res = await apiRequest('/inventory/assets/bulk-move', {
                     method: 'POST',
                     body: {
-                        ids: selectedInvAssetIds,
+                        series: series,
                         almacen: almacen
                     }
                 });
+                alert(res.message || 'Equipos movidos exitosamente.');
                 closeGenericModal('modalInvMassMove', 'modalInvMassMoveContent');
                 cargarInvAssets();
             } catch (err) {
@@ -3616,13 +3630,19 @@
 
         // Editar Masivo
         function openModalInvMassEdit() {
-            if (!checkMassSelection()) return;
             document.getElementById('formInvMassEdit').reset();
             openGenericModal('modalInvMassEdit', 'modalInvMassEditContent');
         }
 
         async function handleInvMassEditSubmit(e) {
             e.preventDefault();
+            const text = document.getElementById('invMassEditSeries').value;
+            const series = text.split(/[\n,]+/).map(s => s.trim()).filter(s => s !== '');
+            if (series.length === 0) {
+                alert('Por favor, ingresa al menos un número de serie.');
+                return;
+            }
+
             const status = document.getElementById('invMassEditStatus').value;
             const brand = document.getElementById('invMassEditBrand').value;
             const model = document.getElementById('invMassEditModel').value;
@@ -3643,10 +3663,10 @@
             const notes = document.getElementById('invMassEditNotas').value;
 
             try {
-                await apiRequest('/inventory/assets/bulk-edit', {
+                const res = await apiRequest('/inventory/assets/bulk-edit', {
                     method: 'POST',
                     body: {
-                        ids: selectedInvAssetIds,
+                        series: series,
                         status: status || null,
                         brand: brand || null,
                         model: model || null,
@@ -3667,6 +3687,7 @@
                         notes: notes || null
                     }
                 });
+                alert(res.message || 'Equipos actualizados exitosamente.');
                 closeGenericModal('modalInvMassEdit', 'modalInvMassEditContent');
                 cargarInvAssets();
             } catch (err) {
