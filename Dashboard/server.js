@@ -1374,7 +1374,7 @@ app.get('/api/inventory/assignments', (req, res) => {
                p.name AS project_name
         FROM inv_assignments a
         JOIN inv_assets ast ON a.asset_id = ast.id
-        JOIN inv_projects p ON a.project_id = p.id
+        LEFT JOIN inv_projects p ON a.project_id = p.id
         ORDER BY a.created_at DESC
     `;
     pgPool.query(sql, (err, result) => {
@@ -1384,7 +1384,7 @@ app.get('/api/inventory/assignments', (req, res) => {
 });
 
 app.get('/api/inventory/projects', (req, res) => {
-    pgPool.query('SELECT id, name FROM inv_projects WHERE is_active = true ORDER BY name ASC', (err, result) => {
+    pgPool.query("SELECT id, name FROM inv_projects WHERE LOWER(status) = 'activo' ORDER BY name ASC", (err, result) => {
         if (err) return res.status(500).json({ error: err.message });
         res.json(result.rows);
     });
@@ -1418,7 +1418,7 @@ app.post('/api/inventory/assignments', requireRole(['admin']), (req, res) => {
         notes
     } = req.body;
 
-    if (!asset_id || !project_id || !assigned_user || !rental_start) {
+    if (!asset_id || !assigned_user || !rental_start) {
         return res.status(400).json({ error: 'Campos requeridos faltantes.' });
     }
 
@@ -1430,7 +1430,7 @@ app.post('/api/inventory/assignments', requireRole(['admin']), (req, res) => {
         RETURNING id
     `;
     const params = [
-        asset_id, project_id, assigned_user, assigned_email || null, assigned_department || null,
+        asset_id, project_id || null, assigned_user, assigned_email || null, assigned_department || null,
         rental_start, rental_end || null, monthly_rate ? parseFloat(monthly_rate) : null, notes || null
     ];
 
@@ -1475,7 +1475,7 @@ app.put('/api/inventory/assignments/:id', requireRole(['admin']), (req, res) => 
             WHERE id = $12
         `;
         const params = [
-            asset_id, project_id, assigned_user, assigned_email || null, assigned_department || null,
+            asset_id, project_id || null, assigned_user, assigned_email || null, assigned_department || null,
             rental_start, rental_end || null, return_date || null, monthly_rate ? parseFloat(monthly_rate) : null,
             notes || null, currentActive, id
         ];

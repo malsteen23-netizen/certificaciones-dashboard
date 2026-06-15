@@ -653,7 +653,6 @@
                                         <th class="p-3">Equipo (Serie)</th>
                                         <th class="p-3">Marca / Modelo</th>
                                         <th class="p-3">Usuario Asignado</th>
-                                        <th class="p-3">Proyecto</th>
                                         <th class="p-3">Inicio Asignación</th>
                                         <th class="p-3">Fin / Retorno</th>
                                         <th class="p-3">Estado</th>
@@ -1510,12 +1509,7 @@
                             <label class="block text-slate-700 font-medium mb-1 text-sm">Área / Departamento</label>
                             <input id="invAsigDept" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
                         </div>
-                        <div>
-                            <label class="block text-slate-700 font-medium mb-1 text-sm">Proyecto*</label>
-                            <select id="invAsigProjectId" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <!-- Populated dynamically -->
-                            </select>
-                        </div>
+
                         <div>
                             <label class="block text-slate-700 font-medium mb-1 text-sm">Fecha Inicio*</label>
                             <input id="invAsigStart" type="date" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
@@ -3538,7 +3532,6 @@
                             <div class="font-medium text-slate-800">${a.assigned_user}</div>
                             <div class="text-xs text-slate-500">${a.assigned_email || '-'} | Dept: ${a.assigned_department || '-'}</div>
                         </td>
-                        <td class="p-3 text-slate-600">${a.project_name || '-'}</td>
                         <td class="p-3 text-slate-600">${startStr}</td>
                         <td class="p-3 text-slate-600">
                             <div>${endStr}</div>
@@ -3606,7 +3599,6 @@
                 document.getElementById('invAsigReturn').parentElement.classList.add('hidden');
                 document.getElementById('invAsigIsActive').checked = true;
                 await cargarAssetsDisponibles();
-                await cargarProyectosDisponibles();
             } else {
                 document.getElementById('modalInvAsignacionTitle').innerText = 'Editar Asignación';
                 document.getElementById('invAsigReturn').parentElement.classList.remove('hidden');
@@ -3622,10 +3614,8 @@
             document.getElementById('invAsigId').value = a.id;
             
             await cargarAssetsDisponibles(a.asset_id);
-            await cargarProyectosDisponibles();
             
             document.getElementById('invAsigAssetId').value = a.asset_id;
-            document.getElementById('invAsigProjectId').value = a.project_id;
             document.getElementById('invAsigUser').value = a.assigned_user || '';
             document.getElementById('invAsigEmail').value = a.assigned_email || '';
             document.getElementById('invAsigDept').value = a.assigned_department || '';
@@ -3644,7 +3634,6 @@
             const id = document.getElementById('invAsigId').value;
             const data = {
                 asset_id: parseInt(document.getElementById('invAsigAssetId').value, 10),
-                project_id: parseInt(document.getElementById('invAsigProjectId').value, 10),
                 assigned_user: document.getElementById('invAsigUser').value,
                 assigned_email: document.getElementById('invAsigEmail').value || null,
                 assigned_department: document.getElementById('invAsigDept').value || null,
