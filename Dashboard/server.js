@@ -1392,7 +1392,7 @@ app.get('/api/inventory/projects', (req, res) => {
 
 app.get('/api/inventory/assets/available', (req, res) => {
     const { current_asset_id } = req.query;
-    let sql = `SELECT id, serial_number, brand, model FROM inv_assets WHERE status = 'Disponible'`;
+    let sql = `SELECT id, serial_number, brand, model FROM inv_assets WHERE LOWER(status) = 'disponible'`;
     let params = [];
     if (current_asset_id) {
         sql += ` OR id = $1`;
@@ -1437,7 +1437,7 @@ app.post('/api/inventory/assignments', requireRole(['admin']), (req, res) => {
     pgPool.query(sql, params, (err, result) => {
         if (err) return res.status(500).json({ error: err.message });
         
-        pgPool.query(`UPDATE inv_assets SET status = 'Alquilado' WHERE id = $1`, [asset_id], (err2) => {
+        pgPool.query(`UPDATE inv_assets SET status = 'alquilado' WHERE id = $1`, [asset_id], (err2) => {
             if (err2) console.error('Error al actualizar estado del activo:', err2.message);
             res.json({ message: 'Asignación creada con éxito', id: result.rows[0].id });
         });
@@ -1484,13 +1484,13 @@ app.put('/api/inventory/assignments/:id', requireRole(['admin']), (req, res) => 
             if (err) return res.status(500).json({ error: err.message });
 
             if (oldAssetId !== parseInt(asset_id, 10)) {
-                pgPool.query(`UPDATE inv_assets SET status = 'Disponible' WHERE id = $1`, [oldAssetId]);
-                pgPool.query(`UPDATE inv_assets SET status = $1 WHERE id = $2`, [currentActive && !return_date ? 'Alquilado' : 'Disponible', asset_id]);
+                pgPool.query(`UPDATE inv_assets SET status = 'disponible' WHERE id = $1`, [oldAssetId]);
+                pgPool.query(`UPDATE inv_assets SET status = $1 WHERE id = $2`, [currentActive && !return_date ? 'alquilado' : 'disponible', asset_id]);
             } else {
                 if (!currentActive || return_date) {
-                    pgPool.query(`UPDATE inv_assets SET status = 'Disponible' WHERE id = $1`, [asset_id]);
+                    pgPool.query(`UPDATE inv_assets SET status = 'disponible' WHERE id = $1`, [asset_id]);
                 } else {
-                    pgPool.query(`UPDATE inv_assets SET status = 'Alquilado' WHERE id = $1`, [asset_id]);
+                    pgPool.query(`UPDATE inv_assets SET status = 'alquilado' WHERE id = $1`, [asset_id]);
                 }
             }
 
@@ -1510,7 +1510,7 @@ app.delete('/api/inventory/assignments/:id', requireRole(['admin']), (req, res) 
         pgPool.query('DELETE FROM inv_assignments WHERE id = $1', [id], (err) => {
             if (err) return res.status(500).json({ error: err.message });
             
-            pgPool.query(`UPDATE inv_assets SET status = 'Disponible' WHERE id = $1`, [assetId], (err2) => {
+            pgPool.query(`UPDATE inv_assets SET status = 'disponible' WHERE id = $1`, [assetId], (err2) => {
                 res.json({ message: 'Asignación eliminada con éxito y equipo liberado', id });
             });
         });
@@ -1555,7 +1555,7 @@ app.get('/api/inventory/assets', (req, res) => {
     }
 
     if (status) {
-        sql += ` AND status = $${paramIndex}`;
+        sql += ` AND LOWER(status) = LOWER($${paramIndex})`;
         params.push(status);
         paramIndex++;
     }
