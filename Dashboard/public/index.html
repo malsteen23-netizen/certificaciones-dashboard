@@ -495,7 +495,7 @@
                                             <th class="p-3">Serie</th>
                                             <th class="p-3">Equipo</th>
                                             <th class="p-3">Estado</th>
-                                            <th class="p-3">Almacén</th>
+                                            <th class="p-3">Área</th>
                                             <th class="p-3">Notas</th>
                                         </tr>
                                     </thead>
@@ -621,7 +621,7 @@
                                         <th class="p-3">Serie</th>
                                         <th class="p-3">Tipo/Marca</th>
                                         <th class="p-3">Modelo</th>
-                                        <th class="p-3">Almacén</th>
+                                        <th class="p-3">Área</th>
                                         <th class="p-3">Estado</th>
                                         <th class="p-3 text-center">Acciones</th>
                                     </tr>
@@ -3322,7 +3322,7 @@
                         <td class="p-3 font-medium text-slate-900">${a.serial_number}</td>
                         <td class="p-3">${a.brand} ${a.model} (${a.asset_type})</td>
                         <td class="p-3">${statusBadge}</td>
-                        <td class="p-3 font-semibold text-slate-700">${a.almacen || 'Almacén Central'}</td>
+                        <td class="p-3 font-semibold text-slate-700">${a.area || '-'}</td>
                         <td class="p-3 text-slate-600">${a.notes || '-'}</td>
                     `;
                     tbody.appendChild(tr);
@@ -3450,7 +3450,7 @@
                         <div class="text-xs text-slate-500">${a.processor || '-'} | ${a.ram_gb ? a.ram_gb+'GB' : '-'} RAM</div>
                     </td>
                     <td class="p-3">
-                        <div class="font-semibold text-slate-700">${a.almacen || 'Almacén Central'}</div>
+                        <div class="font-semibold text-slate-700">${a.area || '-'}</div>
                         <div class="text-xs text-slate-500">${a.notes || '-'}</div>
                     </td>
                     <td class="p-3">${statusBadge}</td>
