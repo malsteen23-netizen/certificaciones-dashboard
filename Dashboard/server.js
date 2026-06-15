@@ -1525,7 +1525,28 @@ app.delete('/api/inventory/assets/:id', requireRole(['admin']), (req, res) => {
 
 // API endpoint: Editar masivo
 app.post('/api/inventory/assets/bulk-edit', requireRole(['admin']), (req, res) => {
-    const { ids, status, brand, model } = req.body;
+    const { 
+        ids, 
+        status, 
+        brand, 
+        model,
+        asset_tag,
+        hostname,
+        area,
+        ip_address,
+        asset_type,
+        processor,
+        ram_gb,
+        storage_gb,
+        storage_type,
+        operating_system,
+        purchase_date,
+        has_warranty,
+        warranty_expiry,
+        almacen,
+        notes
+    } = req.body;
+
     if (!ids || !Array.isArray(ids) || ids.length === 0) {
         return res.status(400).json({ error: 'IDs de activos requeridos.' });
     }
@@ -1534,21 +1555,41 @@ app.post('/api/inventory/assets/bulk-edit', requireRole(['admin']), (req, res) =
     let params = [];
     let paramIndex = 1;
 
-    if (status) {
-        setClauses.push(`status = $${paramIndex}`);
-        params.push(status);
-        paramIndex++;
+    function addField(columnName, value, type) {
+        if (value !== undefined && value !== null && value !== '') {
+            setClauses.push(`${columnName} = $${paramIndex}`);
+            let parsedValue = value;
+            if (type === 'int') {
+                parsedValue = parseInt(value, 10);
+                if (isNaN(parsedValue)) parsedValue = null;
+            } else if (type === 'bool') {
+                parsedValue = value === 'true' || value === true;
+            } else if (type === 'string' && typeof value === 'string') {
+                parsedValue = value.trim();
+            }
+            params.push(parsedValue);
+            paramIndex++;
+        }
     }
-    if (brand) {
-        setClauses.push(`brand = $${paramIndex}`);
-        params.push(brand.trim());
-        paramIndex++;
-    }
-    if (model) {
-        setClauses.push(`model = $${paramIndex}`);
-        params.push(model.trim());
-        paramIndex++;
-    }
+
+    addField('status', status, 'string');
+    addField('brand', brand, 'string');
+    addField('model', model, 'string');
+    addField('asset_tag', asset_tag, 'string');
+    addField('hostname', hostname, 'string');
+    addField('area', area, 'string');
+    addField('ip_address', ip_address, 'string');
+    addField('asset_type', asset_type, 'string');
+    addField('processor', processor, 'string');
+    addField('ram_gb', ram_gb, 'int');
+    addField('storage_gb', storage_gb, 'int');
+    addField('storage_type', storage_type, 'string');
+    addField('operating_system', operating_system, 'string');
+    addField('purchase_date', purchase_date, 'string');
+    addField('has_warranty', has_warranty, 'bool');
+    addField('warranty_expiry', warranty_expiry, 'string');
+    addField('almacen', almacen, 'string');
+    addField('notes', notes, 'string');
 
     if (setClauses.length === 0) {
         return res.status(400).json({ error: 'No se enviaron campos para actualizar.' });
