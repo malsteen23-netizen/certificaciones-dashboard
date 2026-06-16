@@ -826,6 +826,10 @@
                         <input id="curNombre" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. Seguridad en Servidores Linux" />
                     </div>
                     <div>
+                        <label class="block text-slate-700 font-medium mb-1 text-sm">Marca*</label>
+                        <input id="curMarca" type="text" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. Lenovo" value="Lenovo" />
+                    </div>
+                    <div>
                         <label class="block text-slate-700 font-medium mb-1 text-sm">Tipo / Modalidad*</label>
                         <select id="curTipo" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-sm">
                             <option value="">Selecciona tipo...</option>
@@ -922,9 +926,15 @@
                                 <input id="regCreditosCurso" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. Aprobado" />
                             </div>
                         </div>
-                        <div>
-                            <label class="block text-slate-700 font-medium mb-1 text-sm">Modelo / Asunto</label>
-                            <input id="regModeloCurso" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. IdeaPad 5" />
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-slate-700 font-medium mb-1 text-sm">Marca*</label>
+                                <input id="regMarcaCurso" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. Lenovo" value="Lenovo" />
+                            </div>
+                            <div>
+                                <label class="block text-slate-700 font-medium mb-1 text-sm">Modelo / Asunto</label>
+                                <input id="regModeloCurso" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="e.g. IdeaPad 5" />
+                            </div>
                         </div>
                     </div>
 
@@ -2510,6 +2520,7 @@
                     headersRow.innerHTML = `
                         <th class="p-4">Código</th>
                         <th class="p-4">Nombre del Curso</th>
+                        <th class="p-4">Marca</th>
                         <th class="p-4">Tipo / Modalidad</th>
                         <th class="p-4">Estado</th>
                         <th class="p-4">Puntaje</th>
@@ -2522,6 +2533,7 @@
                     headersRow.innerHTML = `
                         <th class="p-4">Código</th>
                         <th class="p-4">Nombre del Curso</th>
+                        <th class="p-4">Marca</th>
                         <th class="p-4">Tipo / Modalidad</th>
                         ${accionesHeader}
                     `;
@@ -2543,6 +2555,7 @@
                         cells = `
                             <td class="p-4 font-semibold text-slate-800">${cur.codigo_curso}</td>
                             <td class="p-4">${cur.nombre_curso}</td>
+                            <td class="p-4"><span class="px-2.5 py-1 rounded bg-slate-100 text-slate-800 text-xs font-semibold">${cur.marca || 'Lenovo'}</span></td>
                             <td class="p-4 text-slate-500">${cur.tipo || '-'}</td>
                             <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${statusClass}">${cur.estado}</span></td>
                             <td class="p-4 font-semibold">${score}</td>
@@ -2563,6 +2576,7 @@
                         cells = `
                             <td class="p-4 font-semibold text-slate-800">${cur.codigo_curso}</td>
                             <td class="p-4">${cur.nombre_curso}</td>
+                            <td class="p-4"><span class="px-2.5 py-1 rounded bg-slate-100 text-slate-800 text-xs font-semibold">${cur.marca || 'Lenovo'}</span></td>
                             <td class="p-4 text-slate-500">${cur.tipo || '-'}</td>
                             ${accionesCell}
                         `;
@@ -2584,6 +2598,7 @@
             document.getElementById('curCodigo').classList.add('bg-slate-100', 'text-slate-500');
             document.getElementById('curNombre').value = cur.nombre_curso;
             document.getElementById('curTipo').value = cur.tipo || '';
+            document.getElementById('curMarca').value = cur.marca || 'Lenovo';
             
             // Configurar sección técnica adicional
             if (currentUser && currentUser.role === 'tecnico') {
@@ -2692,6 +2707,7 @@
             document.getElementById('curCodigo').readOnly = false;
             document.getElementById('curCodigo').classList.remove('bg-slate-100', 'text-slate-500');
             formCurso.reset();
+            document.getElementById('curMarca').value = 'Lenovo';
             modalCursoError.classList.add('hidden');
             
             // Mostrar sección adicional si es técnico
@@ -2727,11 +2743,13 @@
             const codigo_curso = document.getElementById('curCodigo').value.trim();
             const nombre_curso = document.getElementById('curNombre').value.trim();
             const tipo = document.getElementById('curTipo').value;
+            const marca = document.getElementById('curMarca').value.trim();
 
             const bodyPayload = {
                 codigo_curso,
                 nombre_curso,
-                tipo
+                tipo,
+                marca
             };
 
             if (currentUser && currentUser.role === 'tecnico') {
@@ -2882,6 +2900,7 @@
                 payload.tipo = document.getElementById('regTipoCurso').value.trim();
                 payload.modelo_asunto = document.getElementById('regModeloCurso').value.trim();
                 payload.creditos_ceu = document.getElementById('regCreditosCurso').value.trim();
+                payload.marca = document.getElementById('regMarcaCurso').value.trim();
 
                 if (!payload.nombre_curso) {
                     modalRegistrarCursoError.innerText = 'El nombre del curso es requerido.';

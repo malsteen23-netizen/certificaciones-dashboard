@@ -16,7 +16,8 @@ CREATE TABLE public.cursos (
   nombre_curso VARCHAR(150) NOT NULL,
   tipo VARCHAR(50),
   modelo_asunto VARCHAR(150),
-  creditos_ceu VARCHAR(50)
+  creditos_ceu VARCHAR(50),
+  marca VARCHAR(50) DEFAULT 'Lenovo'
 );
 CREATE INDEX idx_cursos_nombre ON public.cursos(nombre_curso);
 CREATE INDEX idx_cursos_tipo ON public.cursos(tipo);

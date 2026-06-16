@@ -291,7 +291,7 @@ const db = {
         // 5. Manejar ON DUPLICATE KEY UPDATE (Aproximación para Cursos)
         if (pgSql.includes('ON DUPLICATE KEY UPDATE')) {
             pgSql = pgSql.replace(/ON DUPLICATE KEY UPDATE[\s\S]*/, 
-                'ON CONFLICT (codigo_curso) DO UPDATE SET nombre_curso = EXCLUDED.nombre_curso, tipo = EXCLUDED.tipo, modelo_asunto = EXCLUDED.modelo_asunto, creditos_ceu = EXCLUDED.creditos_ceu');
+                'ON CONFLICT (codigo_curso) DO UPDATE SET nombre_curso = EXCLUDED.nombre_curso, tipo = EXCLUDED.tipo, modelo_asunto = EXCLUDED.modelo_asunto, creditos_ceu = EXCLUDED.creditos_ceu, marca = EXCLUDED.marca');
         }
 
         // 6. Manejar Procedimientos Almacenados (CALL -> SELECT * FROM)
@@ -454,6 +454,9 @@ app.post('/api/import-excel', upload.single('file'), (req, res) => {
                 const creditosRaw = String(row['CRÉDITOS (CEU)'] || row['Creditos (CEU)'] || row.creditos_ceu || row.Creditos_CEU || row.creditos || row.Creditos || '').trim();
                 const creditos = creditosRaw || null;
 
+                const marcaRaw = String(row.MARCA || row.Marca || row.marca || '').trim();
+                const marca = marcaRaw || 'Lenovo';
+
                 const estadoRaw = String(row.ESTADO || row.Estado || row.estado || '').trim().toUpperCase();
                 const estado = estadoRaw || null;
 
@@ -470,7 +473,7 @@ app.post('/api/import-excel', upload.single('file'), (req, res) => {
                 const fechaObj = parseSpanishDate(fechaRaw);
                 const fecha_finalizacion = fechaObj && !isNaN(fechaObj.getTime()) ? fechaObj.toISOString().slice(0, 10) : null;
 
-                courseRowsMap.set(codigo, [codigo, nombre, tipo, modelo, creditos]);
+                courseRowsMap.set(codigo, [codigo, nombre, tipo, modelo, creditos, marca]);
                 if (!matchedUser) {
                     unknownTechSet.add(usuario);
                 }
@@ -484,7 +487,7 @@ app.post('/api/import-excel', upload.single('file'), (req, res) => {
             const courseRows = Array.from(courseRowsMap.values());
             const techRows = Array.from(unknownTechSet).map(u => [u, u]);
 
-            const insertCourses = 'INSERT IGNORE INTO Cursos (codigo_curso, nombre_curso, tipo, modelo_asunto, creditos_ceu) VALUES ?';
+            const insertCourses = 'INSERT IGNORE INTO Cursos (codigo_curso, nombre_curso, tipo, modelo_asunto, creditos_ceu, marca) VALUES ?';
             const insertTechs = 'INSERT IGNORE INTO tecnicos (usuario, nombre_completo) VALUES ?';
             const insertHistory = `
                 INSERT INTO Historial_Capacitaciones (usuario, codigo_curso, estado, puntaje, tiempo_total, fecha_finalizacion) 
@@ -552,6 +555,7 @@ app.get('/api/export-excel', (req, res) => {
             h.usuario AS "USUARIO",
             c.codigo_curso AS "CODIGO",
             c.nombre_curso AS "NOMBRE DEL CURSO",
+            c.marca AS "MARCA",
             c.tipo AS "TYPE",
             c.modelo_asunto AS "MODELO/ASUNTO",
             c.creditos_ceu AS "CRÉDITOS (CEU)",
@@ -737,7 +741,7 @@ app.get('/api/cursos', (req, res) => {
 
     if (role === 'tecnico') {
         const query = `
-            SELECT c.codigo_curso, c.nombre_curso, c.tipo, h.estado, h.puntaje, h.tiempo_total, h.fecha_finalizacion 
+            SELECT c.codigo_curso, c.nombre_curso, c.tipo, c.marca, h.estado, h.puntaje, h.tiempo_total, h.fecha_finalizacion 
             FROM cursos c
             INNER JOIN historial_capacitaciones h ON c.codigo_curso = h.codigo_curso
             WHERE h.usuario = ?
@@ -748,7 +752,7 @@ app.get('/api/cursos', (req, res) => {
             res.json(results);
         });
     } else {
-        const query = 'SELECT codigo_curso, nombre_curso, tipo, modelo_asunto, creditos_ceu FROM cursos FORCE INDEX (idx_cursos_nombre) ORDER BY nombre_curso ASC';
+        const query = 'SELECT codigo_curso, nombre_curso, tipo, modelo_asunto, creditos_ceu, marca FROM cursos FORCE INDEX (idx_cursos_nombre) ORDER BY nombre_curso ASC';
         db.query(query, (err, results) => {
             if (err) return res.status(500).json({ error: err.message });
             res.json(results);
@@ -758,7 +762,7 @@ app.get('/api/cursos', (req, res) => {
 
 // API endpoint: Crear un curso manualmente (Admin y Tecnico)
 app.post('/api/cursos', requireRole(['admin', 'tecnico']), (req, res) => {
-    const { codigo_curso, nombre_curso, tipo, estado, puntaje, tiempo_total, fecha_finalizacion } = req.body;
+    const { codigo_curso, nombre_curso, tipo, estado, puntaje, tiempo_total, fecha_finalizacion, marca } = req.body;
     const { username, role } = req.session;
 
     if (!codigo_curso || !nombre_curso) {
@@ -766,6 +770,7 @@ app.post('/api/cursos', requireRole(['admin', 'tecnico']), (req, res) => {
     }
 
     const cleanCodigo = codigo_curso.trim();
+    const cleanMarca = (marca && marca.trim()) || 'Lenovo';
 
     // Check if course already exists globally BEFORE adding
     const checkCatalog = 'SELECT codigo_curso FROM Cursos WHERE codigo_curso = ? LIMIT 1';
@@ -791,10 +796,10 @@ app.post('/api/cursos', requireRole(['admin', 'tecnico']), (req, res) => {
 
         function saveCourseAndHistory() {
             const queryCourse = `
-                INSERT INTO Cursos (codigo_curso, nombre_curso, tipo, modelo_asunto, creditos_ceu)
-                VALUES (?, ?, ?, NULL, 'Aprobado')
+                INSERT INTO Cursos (codigo_curso, nombre_curso, tipo, modelo_asunto, creditos_ceu, marca)
+                VALUES (?, ?, ?, NULL, 'Aprobado', ?)
             `;
-            db.query(queryCourse, [cleanCodigo, nombre_curso.trim(), tipo ? tipo.trim() : null], (errCourse) => {
+            db.query(queryCourse, [cleanCodigo, nombre_curso.trim(), tipo ? tipo.trim() : null, cleanMarca], (errCourse) => {
                 if (errCourse) return res.status(500).json({ error: errCourse.message });
 
                 if (role === 'tecnico') {
@@ -834,18 +839,21 @@ app.post('/api/cursos', requireRole(['admin', 'tecnico']), (req, res) => {
 // API endpoint: Editar un curso (Admin y Tecnico)
 app.put('/api/cursos/:codigo_curso', requireRole(['admin', 'tecnico']), (req, res) => {
     const { codigo_curso } = req.params;
-    const { nombre_curso, tipo, estado, puntaje, tiempo_total, fecha_finalizacion } = req.body;
+    const { nombre_curso, tipo, estado, puntaje, tiempo_total, fecha_finalizacion, marca } = req.body;
     const { username, role } = req.session;
 
     if (!nombre_curso) {
         return res.status(400).json({ error: 'El nombre del curso es requerido' });
     }
+
+    const cleanMarca = (marca && marca.trim()) || 'Lenovo';
     
-    // Primero actualizar la tabla cursos (nombre_curso y tipo, limpiar modelo y fijar crédito)
-    const queryCourse = 'UPDATE cursos SET nombre_curso = ?, tipo = ?, modelo_asunto = NULL, creditos_ceu = \'Aprobado\' WHERE codigo_curso = ?';
+    // Primero actualizar la tabla cursos (nombre_curso, tipo y marca, limpiar modelo y fijar crédito)
+    const queryCourse = 'UPDATE cursos SET nombre_curso = ?, tipo = ?, modelo_asunto = NULL, creditos_ceu = \'Aprobado\', marca = ? WHERE codigo_curso = ?';
     db.query(queryCourse, [
         nombre_curso.trim(),
         tipo ? tipo.trim() : null,
+        cleanMarca,
         codigo_curso
     ], (err) => {
         if (err) return res.status(500).json({ error: err.message });
@@ -917,10 +925,11 @@ app.post('/api/import-cursos', upload.single('file'), (req, res) => {
             const tipo = String(row.tipo || row.Tipo || '').trim();
             const modelo = String(row.modelo_asunto || row.Modelo_Asunto || row.modelo || row.Modelo || '').trim();
             const creditos = String(row.creditos_ceu || row.Creditos_CEU || row.creditos || row.Creditos || '').trim();
+            const marca = String(row.marca || row.Marca || row.MARCA || '').trim() || 'Lenovo';
 
             if (!codigo || !nombre) return;
 
-            courseRows.push([codigo, nombre, tipo, modelo, creditos]);
+            courseRows.push([codigo, nombre, tipo, modelo, creditos, marca]);
         });
 
         if (!courseRows.length) {
@@ -928,13 +937,14 @@ app.post('/api/import-cursos', upload.single('file'), (req, res) => {
         }
 
         const query = `
-            INSERT INTO Cursos (codigo_curso, nombre_curso, tipo, modelo_asunto, creditos_ceu) 
+            INSERT INTO Cursos (codigo_curso, nombre_curso, tipo, modelo_asunto, creditos_ceu, marca) 
             VALUES ? 
             ON DUPLICATE KEY UPDATE 
                 nombre_curso = VALUES(nombre_curso), 
                 tipo = VALUES(tipo), 
                 modelo_asunto = VALUES(modelo_asunto), 
-                creditos_ceu = VALUES(creditos_ceu)
+                creditos_ceu = VALUES(creditos_ceu),
+                marca = VALUES(marca)
         `;
 
         db.query(query, [courseRows], (err) => {
@@ -1004,7 +1014,8 @@ app.post('/api/mis-capacitaciones', requireRole(['tecnico', 'admin']), (req, res
         nombre_curso,
         tipo,
         modelo_asunto,
-        creditos_ceu
+        creditos_ceu,
+        marca
     } = req.body;
 
     if (!codigo_curso) {
@@ -1068,15 +1079,16 @@ app.post('/api/mis-capacitaciones', requireRole(['tecnico', 'admin']), (req, res
 
                 // Crear el curso e insertar historial
                 const queryInsertCourse = `
-                    INSERT INTO Cursos (codigo_curso, nombre_curso, tipo, modelo_asunto, creditos_ceu)
-                    VALUES (?, ?, ?, ?, ?)
+                    INSERT INTO Cursos (codigo_curso, nombre_curso, tipo, modelo_asunto, creditos_ceu, marca)
+                    VALUES (?, ?, ?, ?, ?, ?)
                 `;
                 db.query(queryInsertCourse, [
                     cleanCodigo,
                     nombre_curso.trim(),
                     tipo ? tipo.trim() : null,
                     modelo_asunto ? modelo_asunto.trim() : null,
-                    creditos_ceu ? creditos_ceu.trim() : null
+                    creditos_ceu ? creditos_ceu.trim() : null,
+                    marca ? marca.trim() : 'Lenovo'
                 ], (errInsert) => {
                     if (errInsert) return res.status(500).json({ error: errInsert.message });
                     saveHistory();

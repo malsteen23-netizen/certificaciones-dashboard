@@ -4,6 +4,7 @@ CREATE TABLE `cursos` (
   `tipo` varchar(50) DEFAULT NULL,
   `modelo_asunto` varchar(150) DEFAULT NULL,
   `creditos_ceu` varchar(50) DEFAULT NULL,
+  `marca` varchar(50) DEFAULT 'Lenovo',
   PRIMARY KEY (`codigo_curso`),
   KEY `idx_cursos_nombre` (`nombre_curso`),
   KEY `idx_cursos_tipo` (`tipo`)
