@@ -1300,12 +1300,13 @@
                         </div>
                         <div>
                             <label class="block text-slate-700 font-medium mb-1 text-sm">Almacén</label>
-                            <select id="invActAlmacen" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="Almacén Central">Almacén Central</option>
-                                <option value="Almacén Norte">Almacén Norte</option>
-                                <option value="Almacén Sur">Almacén Sur</option>
-                                <option value="Almacén Este">Almacén Este</option>
-                            </select>
+                            <input id="invActAlmacen" list="invActAlmacenesDatalist" type="text" value="Almacén Central" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white" placeholder="Escribe o selecciona un almacén..." />
+                            <datalist id="invActAlmacenesDatalist">
+                                <option value="Almacén Central"></option>
+                                <option value="Almacén Norte"></option>
+                                <option value="Almacén Sur"></option>
+                                <option value="Almacén Este"></option>
+                            </datalist>
                         </div>
                         <div class="col-span-1 md:col-span-2">
                             <label class="block text-slate-700 font-medium mb-1 text-sm">Notas</label>
@@ -3375,6 +3376,84 @@
         let invAssetsData = [];
         let invProjectsData = [];
 
+        async function cargarAlmacenesDisponibles() {
+            try {
+                const dbAlmacenes = await apiRequest('/inventory/almacenes');
+                const defaultAlmacenes = ['Almacén Central', 'Almacén Norte', 'Almacén Sur', 'Almacén Este'];
+                const allAlmacenesSet = new Set([...defaultAlmacenes, ...dbAlmacenes]);
+                const sortedAlmacenes = Array.from(allAlmacenesSet).filter(Boolean).sort();
+
+                // 1. filterAlmacenInv
+                const filterAlmacenInv = document.getElementById('filterAlmacenInv');
+                if (filterAlmacenInv) {
+                    const val = filterAlmacenInv.value;
+                    filterAlmacenInv.innerHTML = '<option value="">Todos los almacenes</option>';
+                    sortedAlmacenes.forEach(a => {
+                        const opt = document.createElement('option');
+                        opt.value = a;
+                        opt.innerText = a;
+                        filterAlmacenInv.appendChild(opt);
+                    });
+                    filterAlmacenInv.value = val;
+                }
+
+                // 2. invActFilterAlmacen
+                const invActFilterAlmacen = document.getElementById('invActFilterAlmacen');
+                if (invActFilterAlmacen) {
+                    const val = invActFilterAlmacen.value;
+                    invActFilterAlmacen.innerHTML = '<option value="">Todos los almacenes</option>';
+                    sortedAlmacenes.forEach(a => {
+                        const opt = document.createElement('option');
+                        opt.value = a;
+                        opt.innerText = a;
+                        invActFilterAlmacen.appendChild(opt);
+                    });
+                    invActFilterAlmacen.value = val;
+                }
+
+                // 3. invMassMoveAlmacen
+                const invMassMoveAlmacen = document.getElementById('invMassMoveAlmacen');
+                if (invMassMoveAlmacen) {
+                    const val = invMassMoveAlmacen.value;
+                    invMassMoveAlmacen.innerHTML = '<option value="">Seleccione almacén de destino...</option>';
+                    sortedAlmacenes.forEach(a => {
+                        const opt = document.createElement('option');
+                        opt.value = a;
+                        opt.innerText = a;
+                        invMassMoveAlmacen.appendChild(opt);
+                    });
+                    invMassMoveAlmacen.value = val;
+                }
+
+                // 4. invMassEditAlmacen
+                const invMassEditAlmacen = document.getElementById('invMassEditAlmacen');
+                if (invMassEditAlmacen) {
+                    const val = invMassEditAlmacen.value;
+                    invMassEditAlmacen.innerHTML = '<option value="">(Sin cambios)</option>';
+                    sortedAlmacenes.forEach(a => {
+                        const opt = document.createElement('option');
+                        opt.value = a;
+                        opt.innerText = a;
+                        invMassEditAlmacen.appendChild(opt);
+                    });
+                    invMassEditAlmacen.value = val;
+                }
+
+                // 5. invActAlmacenesDatalist
+                const datalist = document.getElementById('invActAlmacenesDatalist');
+                if (datalist) {
+                    datalist.innerHTML = '';
+                    sortedAlmacenes.forEach(a => {
+                        const opt = document.createElement('option');
+                        opt.value = a;
+                        datalist.appendChild(opt);
+                    });
+                }
+            } catch (err) {
+                console.error('Error al cargar almacenes disponibles:', err);
+            }
+        }
+
         async function inicializarInventario() {
             // Configurar botones de sub-pestañas si aún no se ha hecho
             const pills = document.querySelectorAll('#invNavPills button');
@@ -3384,6 +3463,8 @@
                     switchInvSubTab(btn.getAttribute('data-target'));
                 };
             });
+
+            await cargarAlmacenesDisponibles();
 
             // Cargar la sub-pestaña actual
             switchInvSubTab(activeInvTab);
@@ -3424,6 +3505,7 @@
         // --- 1. DASHBOARD ---
         async function cargarInvDashboard() {
             try {
+                await cargarAlmacenesDisponibles();
                 const stats = await apiRequest('/inventory/stats');
                 document.getElementById('invStatTotal').innerText = stats.total ?? 0;
                 document.getElementById('invStatDisp').innerText = stats.disponible ?? 0;
@@ -3689,6 +3771,7 @@
         // --- 2. ACTIVOS (INVENTARIO GENERAL) ---
         async function cargarInvAssets() {
             try {
+                await cargarAlmacenesDisponibles();
                 // Read filter values
                 const search = document.getElementById('invActSearch').value;
                 const almacen = document.getElementById('invActFilterAlmacen').value;

@@ -1537,6 +1537,14 @@ app.get('/api/inventory/chart-status', (req, res) => {
     });
 });
 
+// API endpoint: Obtener todos los almacenes únicos
+app.get('/api/inventory/almacenes', (req, res) => {
+    pgPool.query('SELECT DISTINCT almacen FROM inv_assets WHERE almacen IS NOT NULL ORDER BY almacen ASC', (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(results.rows.map(r => r.almacen));
+    });
+});
+
 // API endpoint: Obtener activos filtrados
 app.get('/api/inventory/assets', (req, res) => {
     const { search, almacen, status, asset_type, cpu, ram, warranty } = req.query;
