@@ -1269,6 +1269,15 @@ app.put('/api/trabajos/:id', requireRole(['admin']), (req, res) => {
     });
 });
 
+app.delete('/api/trabajos/:id', requireRole(['admin']), (req, res) => {
+    const { id } = req.params;
+    const query = 'DELETE FROM trabajos_soporte WHERE id = ?';
+    db.query(query, [id], (err, result) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ message: 'Trabajo eliminado con éxito' });
+    });
+});
+
 // ============================================================================
 // API: Módulo de Activos Informáticos
 // ============================================================================

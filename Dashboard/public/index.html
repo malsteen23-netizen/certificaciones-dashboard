@@ -355,7 +355,7 @@
                                     <th class="p-4">Ticket</th>
                                     <th class="p-4">Descripción</th>
                                     <th class="p-4">Estado</th>
-                                    <th id="th-acciones-soporte" class="p-4 text-center hidden w-20">Acciones</th>
+                                    <th id="th-acciones-soporte" class="p-4 text-center hidden w-28">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody id="tabla-trabajos-soporte" class="divide-y divide-slate-100 text-sm text-slate-700">
@@ -1794,7 +1794,7 @@
             }
 
             if (filtrados.length === 0) {
-                const colspan = isAdmin ? 7 : 6;
+                const colspan = isAdmin ? 8 : 7;
                 tablaTrabajosSoporte.innerHTML = `<tr><td colspan="${colspan}" class="p-4 text-center text-slate-500">No se encontraron trabajos.</td></tr>`;
                 return;
             }
@@ -1814,7 +1814,10 @@
                 if (isAdmin) {
                     accionesHtml = `
                     <td class="p-4 text-center">
-                        <button onclick="openModalEditTrabajoSoporte(${t.id})" class="text-blue-500 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 p-2 rounded-lg transition" title="Editar Trabajo">✏️</button>
+                        <div class="flex justify-center gap-2">
+                            <button onclick="openModalEditTrabajoSoporte(${t.id})" class="text-blue-500 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 p-2 rounded-lg transition" title="Editar Trabajo">✏️</button>
+                            <button onclick="eliminarTrabajoSoporte(${t.id})" class="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-2 rounded-lg transition" title="Eliminar Trabajo">🗑️</button>
+                        </div>
                     </td>`;
                 }
 
@@ -2005,6 +2008,17 @@
         function closeModalTrabajoSoporte() {
             document.getElementById('modalTrabajoSoporteContent').classList.add('scale-95', 'opacity-0');
             setTimeout(() => { modalTrabajoSoporte.classList.add('hidden'); }, 300);
+        }
+
+        async function eliminarTrabajoSoporte(id) {
+            if (!confirm('¿Estás seguro de que deseas eliminar este trabajo? Esta acción no se puede deshacer.')) return;
+            try {
+                await apiRequest(`/trabajos/${id}`, { method: 'DELETE' });
+                await cargarTrabajosSoporte();
+                await cargarKPIGlobal();
+            } catch (err) {
+                alert(err.message || 'Error al eliminar el trabajo');
+            }
         }
 
         async function handleProyectoSubmit(e) {
