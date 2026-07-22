@@ -1124,6 +1124,7 @@
                             <select id="tsEstado" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white">
                                 <option value="Asignado">Asignado</option>
                                 <option value="En revisión">En revisión</option>
+                                <option value="Diagnóstico">Diagnóstico</option>
                                 <option value="Finalizado">Finalizado</option>
                             </select>
                         </div>
@@ -1821,6 +1822,11 @@
                     </td>`;
                 }
 
+                let estadoClass = 'bg-indigo-50 text-indigo-700 border-indigo-100';
+                if (t.estado === 'Finalizado') estadoClass = 'bg-emerald-50 text-emerald-700 border-emerald-100';
+                else if (t.estado === 'En revisión') estadoClass = 'bg-amber-50 text-amber-700 border-amber-100';
+                else if (t.estado === 'Diagnóstico') estadoClass = 'bg-purple-50 text-purple-700 border-purple-100';
+
                 tr.innerHTML = `
                     <td class="p-4 font-medium">${t.fecha_trabajo ? t.fecha_trabajo.substring(0, 10) : ''}</td>
                     <td class="p-4">${t.tecnico_usuario}</td>
@@ -1828,7 +1834,7 @@
                     <td class="p-4 flex flex-wrap gap-1">${tiposStr}</td>
                     <td class="p-4">${t.ticket_serie ? `<span class="bg-slate-100 px-2 py-1 rounded text-xs">${t.ticket_serie}</span>` : '-'}</td>
                     <td class="p-4 max-w-xs truncate" title="${t.descripcion || ''}">${t.descripcion || '-'}</td>
-                    <td class="p-4"><span class="bg-indigo-50 text-indigo-700 text-xs px-2 py-1 rounded-md font-medium border border-indigo-100">${t.estado || 'Asignado'}</span></td>
+                    <td class="p-4"><span class="${estadoClass} text-xs px-2 py-1 rounded-md font-medium border">${t.estado || 'Asignado'}</span></td>
                     ${accionesHtml}
                 `;
                 tablaTrabajosSoporte.appendChild(tr);
