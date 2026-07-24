@@ -333,7 +333,12 @@
                         </div>
                         <div class="flex flex-wrap gap-3 items-center">
                             <!-- Filtros -->
-                            <input type="text" id="filtroEquipoSoporte" placeholder="Equipo (Serie)..." class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-40" />
+                            <div class="flex items-center gap-1.5">
+                                <input type="text" id="filtroSearchSoporte" placeholder="Buscar Serie o Ticket..." class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-44 md:w-56" />
+                                <button id="btnBuscarSoporte" type="button" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 text-sm font-semibold transition flex items-center gap-1.5 shadow-sm">
+                                    🔍 Buscar
+                                </button>
+                            </div>
                             <input type="text" id="filtroTecnicoSoporte" placeholder="Técnico..." class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-32" />
                             <input type="date" id="filtroFechaSoporte" class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-40" />
                             <button id="btnLimpiarFiltrosSoporte" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 text-sm font-semibold transition">Limpiar</button>
@@ -1645,7 +1650,8 @@
         const formTrabajoSoporte = document.getElementById('formTrabajoSoporte');
         const modalTrabajoSoporteError = document.getElementById('modalTrabajoSoporteError');
 
-        const filtroEquipoSoporte = document.getElementById('filtroEquipoSoporte');
+        const filtroSearchSoporte = document.getElementById('filtroSearchSoporte');
+        const btnBuscarSoporte = document.getElementById('btnBuscarSoporte');
         const filtroTecnicoSoporte = document.getElementById('filtroTecnicoSoporte');
         const filtroFechaSoporte = document.getElementById('filtroFechaSoporte');
         const btnLimpiarFiltrosSoporte = document.getElementById('btnLimpiarFiltrosSoporte');
@@ -1775,15 +1781,17 @@
         }
 
         function renderTablaTrabajosSoporte() {
-            const eqFilter = filtroEquipoSoporte.value.toLowerCase();
-            const tecFilter = filtroTecnicoSoporte.value.toLowerCase();
+            const searchFilter = (filtroSearchSoporte ? filtroSearchSoporte.value : '').trim().toLowerCase();
+            const tecFilter = filtroTecnicoSoporte.value.trim().toLowerCase();
             const fecFilter = filtroFechaSoporte.value;
 
             const filtrados = trabajosSoporteActuales.filter(t => {
-                let eqMatch = !eqFilter || t.equipo_serie.toLowerCase().includes(eqFilter);
-                let tecMatch = !tecFilter || t.tecnico_usuario.toLowerCase().includes(tecFilter);
+                let searchMatch = !searchFilter || 
+                    (t.equipo_serie && t.equipo_serie.toLowerCase().includes(searchFilter)) ||
+                    (t.ticket_serie && t.ticket_serie.toLowerCase().includes(searchFilter));
+                let tecMatch = !tecFilter || (t.tecnico_usuario && t.tecnico_usuario.toLowerCase().includes(tecFilter));
                 let fecMatch = !fecFilter || (t.fecha_trabajo && t.fecha_trabajo.startsWith(fecFilter));
-                return eqMatch && tecMatch && fecMatch;
+                return searchMatch && tecMatch && fecMatch;
             });
 
             tablaTrabajosSoporte.innerHTML = '';
@@ -4291,11 +4299,19 @@
             document.getElementById('modalTrabajoSoporteCancel').addEventListener('click', closeModalTrabajoSoporte);
             formTrabajoSoporte.addEventListener('submit', handleTrabajoSoporteSubmit);
 
-            filtroEquipoSoporte.addEventListener('input', renderTablaTrabajosSoporte);
+            if (filtroSearchSoporte) {
+                filtroSearchSoporte.addEventListener('input', renderTablaTrabajosSoporte);
+                filtroSearchSoporte.addEventListener('keyup', (e) => {
+                    if (e.key === 'Enter') renderTablaTrabajosSoporte();
+                });
+            }
+            if (btnBuscarSoporte) {
+                btnBuscarSoporte.addEventListener('click', renderTablaTrabajosSoporte);
+            }
             filtroTecnicoSoporte.addEventListener('input', renderTablaTrabajosSoporte);
             filtroFechaSoporte.addEventListener('input', renderTablaTrabajosSoporte);
             btnLimpiarFiltrosSoporte.addEventListener('click', () => {
-                filtroEquipoSoporte.value = '';
+                if (filtroSearchSoporte) filtroSearchSoporte.value = '';
                 filtroTecnicoSoporte.value = '';
                 filtroFechaSoporte.value = '';
                 renderTablaTrabajosSoporte();
