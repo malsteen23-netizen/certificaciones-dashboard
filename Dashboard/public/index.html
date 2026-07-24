@@ -1243,6 +1243,15 @@
 
                 <!-- 2. CAST LEXMARK -->
                 <div id="castLexmark" class="cast-tab-content hidden space-y-6">
+                    <div class="flex justify-between items-center bg-purple-50 border border-purple-100 rounded-2xl p-4 mb-4">
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-base flex items-center gap-2"><span>🖨️</span> Formulario Constancia de Atención - CAST LEXMARK</h4>
+                            <p class="text-sm text-slate-500">Puedes abrir la constancia de atención de CAST LEXMARK en una ventana completa e independiente.</p>
+                        </div>
+                        <button onclick="window.open('/cast_lexmark.html', '_blank')" class="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-4 py-2 rounded-xl text-sm transition flex items-center gap-2 shadow-sm whitespace-nowrap">
+                            <span>↗️</span> Abrir en Nueva Ventana
+                        </button>
+                    </div>
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
                         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
                             <div>
@@ -4886,6 +4895,8 @@
                     const target = e.currentTarget.getAttribute('data-target');
                     if (target === 'castMultimarca') {
                         window.open('/cast_multimarca.html', '_blank');
+                    } else if (target === 'castLexmark') {
+                        window.open('/cast_lexmark.html', '_blank');
                     }
                     switchSubTabCast(target);
                 });
