@@ -78,6 +78,9 @@
                     <a href="#" id="tabLinkActivos" class="flex items-center gap-3 py-3 px-4 rounded-xl font-medium transition-all duration-200 hover:bg-slate-800/80">
                         <span>💻</span> Activos Informáticos
                     </a>
+                    <a href="#" id="tabLinkCast" class="flex items-center gap-3 py-3 px-4 rounded-xl font-medium transition-all duration-200 hover:bg-slate-800/80">
+                        <span>🎧</span> CAST
+                    </a>
                                     </nav>
             </div>
             <div class="pt-6 border-t border-slate-800 space-y-2">
@@ -672,6 +675,75 @@
                     </div>
                 </div>
 
+            </div>
+
+            <!-- CONTENIDO PESTAÑA: CAST -->
+            <div id="tabContentCast" class="hidden space-y-8">
+                <!-- Header / Intro Banner -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <span>🎧</span> Centro de Asistencia y Servicios Técnicos (CAST)
+                        </h3>
+                        <p class="text-sm text-slate-500 mt-1">Gestión centralizada de atenciones, garantías y soporte técnico CAST.</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button id="btnNuevoRegistroCast" type="button" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            <span>➕</span> Registrar Atención CAST
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KPI Cards for CAST -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                        <div class="text-slate-500 text-sm font-medium">Total Atenciones</div>
+                        <div class="text-3xl font-extrabold text-slate-800 mt-2" id="kpiCastTotal">0</div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                        <div class="text-slate-500 text-sm font-medium">En Proceso</div>
+                        <div class="text-3xl font-extrabold text-amber-600 mt-2" id="kpiCastProceso">0</div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                        <div class="text-slate-500 text-sm font-medium">Finalizados</div>
+                        <div class="text-3xl font-extrabold text-emerald-600 mt-2" id="kpiCastFinalizados">0</div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                        <div class="text-slate-500 text-sm font-medium">Pendientes</div>
+                        <div class="text-3xl font-extrabold text-red-600 mt-2" id="kpiCastPendientes">0</div>
+                    </div>
+                </div>
+
+                <!-- Table Section -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                        <h4 class="text-lg font-bold text-slate-800">Registros y Atenciones CAST</h4>
+                        <div class="flex flex-wrap gap-3 items-center">
+                            <input type="text" id="filtroCastSearch" placeholder="Buscar por ticket, cliente, serie o técnico..." class="rounded-xl border border-slate-200 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-64" />
+                            <button id="btnLimpiarFiltroCast" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 text-sm font-semibold transition">Limpiar</button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 uppercase text-xs font-bold border-b border-slate-100">
+                                    <th class="p-4">Ticket</th>
+                                    <th class="p-4">Fecha</th>
+                                    <th class="p-4">Equipo / Serie</th>
+                                    <th class="p-4">Cliente / Usuario</th>
+                                    <th class="p-4">Técnico Asignado</th>
+                                    <th class="p-4">Servicio / Detalle</th>
+                                    <th class="p-4">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyCast" class="divide-y divide-slate-100">
+                                <tr>
+                                    <td colspan="7" class="p-4 text-center text-slate-500">No hay registros de CAST disponibles.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
 
         </main>
@@ -2205,6 +2277,10 @@
                 document.getElementById('tabLinkActivos').classList.remove('flex');
             }
 
+            // Permisos de CAST
+            document.getElementById('tabLinkCast').classList.remove('hidden');
+            document.getElementById('tabLinkCast').classList.add('flex');
+
 
             const importCursosCard = document.getElementById('importCursosCard');
             importCursosCard.classList.remove('hidden');
@@ -2285,6 +2361,12 @@
                 content: document.getElementById('tabContentInventario'),
                 title: 'Inventario de Activos TI',
                 subTitle: 'Gestión completa de equipos, proyectos, asignaciones y almacenes'
+            },
+            cast: {
+                link: document.getElementById('tabLinkCast'),
+                content: document.getElementById('tabContentCast'),
+                title: 'Centro de Asistencia y Servicios Técnicos (CAST)',
+                subTitle: 'Monitoreo de atenciones, garantías y seguimiento de servicios técnicos'
             }
         };
 
@@ -4240,6 +4322,7 @@
             document.getElementById('tabLinkCursos').addEventListener('click', (e) => { e.preventDefault(); switchTab('cursos'); });
             document.getElementById('tabLinkSoporte').addEventListener('click', (e) => { e.preventDefault(); switchTab('soporte'); cargarProyectosSoporte(); });
             document.getElementById('tabLinkActivos').addEventListener('click', (e) => { e.preventDefault(); switchTab('activos'); inicializarInventario(); });
+            document.getElementById('tabLinkCast').addEventListener('click', (e) => { e.preventDefault(); switchTab('cast'); });
                         // Technician Modal events
             btnAgregarTecnico.addEventListener('click', openModal);
             document.getElementById('modalTecnicoClose').addEventListener('click', closeModal);
