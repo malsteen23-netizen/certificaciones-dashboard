@@ -1030,6 +1030,15 @@
                 
                 <!-- 1. CAST MULTIMARCA -->
                 <div id="castMultimarca" class="cast-tab-content space-y-6">
+                    <div class="flex justify-between items-center bg-blue-50 border border-blue-100 rounded-2xl p-4 mb-4">
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-base flex items-center gap-2"><span>📋</span> Formulario Constancia de Atención - CAST MULTIMARCA</h4>
+                            <p class="text-sm text-slate-500">Puedes diligenciar el formulario a continuación o abrirlo en una ventana completa e independiente.</p>
+                        </div>
+                        <button onclick="window.open('/cast_multimarca.html', '_blank')" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-xl text-sm transition flex items-center gap-2 shadow-sm whitespace-nowrap">
+                            <span>↗️</span> Abrir en Nueva Ventana
+                        </button>
+                    </div>
                     <div class="form-container">
                         <form id="tech-service-form">
                             <header class="form-header">
@@ -4871,6 +4880,9 @@
             document.querySelectorAll('.cast-tab-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     const target = e.currentTarget.getAttribute('data-target');
+                    if (target === 'castMultimarca') {
+                        window.open('/cast_multimarca.html', '_blank');
+                    }
                     switchSubTabCast(target);
                 });
             });
