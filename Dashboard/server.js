@@ -957,43 +957,133 @@ app.post('/api/import-cursos', upload.single('file'), (req, res) => {
 });
 
 
-// API endpoint: Obtener métricas generales (usa vista para evitar full-scan repetido)
-app.get('/api/kpis', (req, res) => {
-    db.query('SELECT * FROM v_kpis_globales', (err, results) => {
+// API endpoint: Obtener marcas disponibles
+app.get('/api/marcas', (req, res) => {
+    const query = `
+        SELECT DISTINCT COALESCE(NULLIF(TRIM(marca), ''), 'Lenovo') AS marca 
+        FROM cursos 
+        ORDER BY marca ASC
+    `;
+    db.query(query, (err, results) => {
         if (err) return res.status(500).json({ error: err.message });
-        res.json(results[0]);
+        const marcas = results ? results.map(r => r.marca).filter(Boolean) : [];
+        res.json(marcas);
     });
+});
+
+// API endpoint: Gráfico circular (Distribución por marca)
+app.get('/api/grafico-marcas', (req, res) => {
+    const query = `
+        SELECT COALESCE(NULLIF(TRIM(c.marca), ''), 'Lenovo') AS marca, COUNT(*) AS count
+        FROM historial_capacitaciones h
+        JOIN cursos c ON h.codigo_curso = c.codigo_curso
+        JOIN tecnicos t ON h.usuario = t.usuario
+        WHERE h.estado = 'COMPLETADO' AND t.estado = 'Activo'
+        GROUP BY COALESCE(NULLIF(TRIM(c.marca), ''), 'Lenovo')
+        ORDER BY count DESC
+    `;
+    db.query(query, (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(results);
+    });
+});
+
+// API endpoint: Obtener métricas generales (usa vista o filtro por marca)
+app.get('/api/kpis', (req, res) => {
+    const marca = req.query.marca ? req.query.marca.trim() : '';
+    if (marca) {
+        const query = `
+            SELECT 
+                count(DISTINCT h.usuario) AS tecnicos_activos,
+                count(DISTINCT h.usuario) AS total_tecnicos, 
+                count(DISTINCT h.codigo_curso) AS total_cursos, 
+                count(*) AS total_capacitaciones, 
+                round(avg(h.puntaje), 2) AS promedio_global
+            FROM historial_capacitaciones h
+            JOIN cursos c ON h.codigo_curso = c.codigo_curso
+            JOIN tecnicos t ON h.usuario = t.usuario
+            WHERE t.estado = 'Activo' AND COALESCE(NULLIF(TRIM(c.marca), ''), 'Lenovo') = ?
+        `;
+        db.query(query, [marca], (err, results) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json(results[0] || { tecnicos_activos: 0, total_tecnicos: 0, total_cursos: 0, total_capacitaciones: 0, promedio_global: 0 });
+        });
+    } else {
+        db.query('SELECT * FROM v_kpis_globales', (err, results) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json(results[0]);
+        });
+    }
 });
 
 // API endpoint: Gráfico de barras (Cursos completados por Técnico)
-// Usa vista v_cursos_completados_por_tecnico con índice idx_estado_usuario
 app.get('/api/grafico-tecnicos', (req, res) => {
-    db.query('SELECT usuario, cursos_completados FROM v_cursos_completados_por_tecnico ORDER BY cursos_completados DESC', (err, results) => {
-        if (err) return res.status(500).json({ error: err.message });
-        res.json(results);
-    });
+    const marca = req.query.marca ? req.query.marca.trim() : '';
+    if (marca) {
+        const query = `
+            SELECT h.usuario, COUNT(*) AS cursos_completados 
+            FROM historial_capacitaciones h
+            JOIN cursos c ON h.codigo_curso = c.codigo_curso
+            JOIN tecnicos t ON h.usuario = t.usuario
+            WHERE h.estado = 'COMPLETADO' AND t.estado = 'Activo' AND COALESCE(NULLIF(TRIM(c.marca), ''), 'Lenovo') = ?
+            GROUP BY h.usuario
+            ORDER BY cursos_completados DESC
+        `;
+        db.query(query, [marca], (err, results) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json(results);
+        });
+    } else {
+        db.query('SELECT usuario, cursos_completados FROM v_cursos_completados_por_tecnico ORDER BY cursos_completados DESC', (err, results) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json(results);
+        });
+    }
 });
 
 // API endpoint: Gráfico circular (Distribución por tipo de curso)
-// Usa vista v_cursos_por_tipo con índice idx_cursos_tipo
 app.get('/api/grafico-tipos', (req, res) => {
-    db.query('SELECT tipo, total AS count FROM v_cursos_por_tipo', (err, results) => {
-        if (err) return res.status(500).json({ error: err.message });
-        res.json(results);
-    });
+    const marca = req.query.marca ? req.query.marca.trim() : '';
+    if (marca) {
+        const query = `
+            SELECT COALESCE(NULLIF(c.tipo, ''), 'Sin Tipo') AS tipo, COUNT(*) AS count
+            FROM historial_capacitaciones h
+            JOIN cursos c ON h.codigo_curso = c.codigo_curso
+            JOIN tecnicos t ON h.usuario = t.usuario
+            WHERE h.estado = 'COMPLETADO' AND t.estado = 'Activo' AND COALESCE(NULLIF(TRIM(c.marca), ''), 'Lenovo') = ?
+            GROUP BY COALESCE(NULLIF(c.tipo, ''), 'Sin Tipo')
+            ORDER BY count DESC
+        `;
+        db.query(query, [marca], (err, results) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json(results);
+        });
+    } else {
+        db.query('SELECT tipo, total AS count FROM v_cursos_por_tipo', (err, results) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json(results);
+        });
+    }
 });
 
 // API endpoint: Gráfico circular (Distribución de cursos completados por año)
 app.get('/api/grafico-anos', (req, res) => {
-    const query = `
+    const marca = req.query.marca ? req.query.marca.trim() : '';
+    let query = `
         SELECT EXTRACT(YEAR FROM h.fecha_finalizacion) AS anio, COUNT(*) AS total 
         FROM historial_capacitaciones h
+        JOIN cursos c ON h.codigo_curso = c.codigo_curso
         JOIN tecnicos t ON h.usuario = t.usuario
         WHERE h.estado = 'COMPLETADO' AND h.fecha_finalizacion IS NOT NULL AND t.estado = 'Activo'
-        GROUP BY EXTRACT(YEAR FROM h.fecha_finalizacion) 
-        ORDER BY anio ASC
     `;
-    db.query(query, (err, results) => {
+    const params = [];
+    if (marca) {
+        query += ` AND COALESCE(NULLIF(TRIM(c.marca), ''), 'Lenovo') = ?`;
+        params.push(marca);
+    }
+    query += ` GROUP BY EXTRACT(YEAR FROM h.fecha_finalizacion) ORDER BY anio ASC`;
+
+    db.query(query, params, (err, results) => {
         if (err) {
             console.error('DATABASE ERROR in /api/grafico-anos:', err);
             return res.status(500).json({ error: err.message });
@@ -1052,6 +1142,7 @@ app.post('/api/mis-capacitaciones', requireRole(['tecnico', 'admin']), (req, res
                             tiempo_total = EXCLUDED.tiempo_total, 
                             fecha_finalizacion = EXCLUDED.fecha_finalizacion
                     `;
+                    db.queryHistory = undefined;
                     db.query(queryHistory, [
                         usuario,
                         cleanCodigo,
@@ -1098,17 +1189,22 @@ app.post('/api/mis-capacitaciones', requireRole(['tecnico', 'admin']), (req, res
     });
 });
 
-// API endpoint: Historial reciente (20 últimas filas, ordenado por fecha)
-// FORCE INDEX fuerza el índice cubriente idx_hist_fecha_usuario_curso
+// API endpoint: Historial reciente (20 últimas filas, ordenado por fecha, opcional filtro por marca)
 app.get('/api/historial', (req, res) => {
-    const query = `
-        SELECT h.id_capacitacion, h.usuario, c.nombre_curso, c.tipo, h.estado, h.puntaje, h.tiempo_total, h.fecha_finalizacion
-        FROM historial_capacitaciones h FORCE INDEX (idx_hist_fecha_usuario_curso)
+    const marca = req.query.marca ? req.query.marca.trim() : '';
+    let query = `
+        SELECT h.id_capacitacion, h.usuario, c.nombre_curso, c.tipo, c.marca, h.estado, h.puntaje, h.tiempo_total, h.fecha_finalizacion
+        FROM historial_capacitaciones h
         INNER JOIN cursos c ON h.codigo_curso = c.codigo_curso
-        ORDER BY h.fecha_finalizacion DESC
-        LIMIT 20
     `;
-    db.query(query, (err, results) => {
+    const params = [];
+    if (marca) {
+        query += ` WHERE COALESCE(NULLIF(TRIM(c.marca), ''), 'Lenovo') = ?`;
+        params.push(marca);
+    }
+    query += ` ORDER BY h.fecha_finalizacion DESC LIMIT 20`;
+
+    db.query(query, params, (err, results) => {
         if (err) return res.status(500).json({ error: err.message });
         res.json(results);
     });
