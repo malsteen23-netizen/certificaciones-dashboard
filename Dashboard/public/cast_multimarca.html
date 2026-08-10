@@ -314,7 +314,10 @@
         }
 
         .form-actions {
-            text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
             margin-top: 15px;
         }
 
@@ -333,6 +336,23 @@
 
         .form-actions button[type="submit"]:hover {
             background-color: #16a34a;
+        }
+
+        .form-actions .print-button {
+            background-color: #2563eb;
+            color: white;
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.05em;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+            transition: background-color 0.2s;
+        }
+
+        .form-actions .print-button:hover {
+            background-color: #1d4ed8;
         }
 
         /* Modal Styles */
@@ -471,6 +491,108 @@
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
+        }
+
+        /* Configuración de Impresión: Sin Encabezado/Pie de página del navegador y exactamente 1 página por CAST */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            html, body {
+                width: 100% !important;
+                height: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                overflow: hidden !important;
+            }
+
+            .form-actions,
+            .signature-button,
+            .signature-status-badge,
+            .modal,
+            .loading-overlay,
+            #pdf-loading-overlay,
+            .no-print {
+                display: none !important;
+            }
+
+            .form-container {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 5mm 8mm !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                background: #ffffff !important;
+                box-sizing: border-box !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                page-break-after: avoid !important;
+                break-after: avoid !important;
+            }
+
+            .form-header {
+                margin-bottom: 4px !important;
+                padding-bottom: 3px !important;
+            }
+
+            .form-section {
+                margin-bottom: 4px !important;
+                padding: 4px 6px !important;
+                border: 1px solid #cbd5e1 !important;
+                border-radius: 4px !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+
+            .form-section h3 {
+                margin: 1px 0 3px 0 !important;
+                font-size: 0.88em !important;
+            }
+
+            label {
+                font-size: 0.78em !important;
+                margin-bottom: 1px !important;
+            }
+
+            input[type="text"],
+            input[type="date"],
+            input[type="time"],
+            textarea {
+                font-size: 0.78em !important;
+                padding: 2px 4px !important;
+                border: 1px solid #94a3b8 !important;
+                border-radius: 3px !important;
+                background-color: #ffffff !important;
+            }
+
+            textarea {
+                resize: none !important;
+                height: 30px !important;
+            }
+
+            .signature-container {
+                min-height: 50px !important;
+                height: 55px !important;
+                border: 1px dashed #94a3b8 !important;
+            }
+
+            .signature-container img {
+                max-height: 48px !important;
+            }
+
+            .signature-section {
+                margin-top: 4px !important;
+            }
         }
     </style>
 </head>
@@ -680,6 +802,7 @@
 
             <div class="form-actions">
                 <button type="submit">📄 Generar y Descargar PDF</button>
+                <button type="button" onclick="window.print()" class="print-button">🖨️ Imprimir Constancia</button>
             </div>
         </form>
     </div>
