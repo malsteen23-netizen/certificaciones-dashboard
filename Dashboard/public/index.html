@@ -836,6 +836,14 @@
                                 </button>
                             </div>
                             <input type="text" id="filtroTecnicoSoporte" placeholder="Técnico..." class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-32" />
+                            <select id="filtroEstadoSoporte" class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-slate-700">
+                                <option value="">Estado...</option>
+                                <option value="Asignado">Asignado</option>
+                                <option value="En proceso">En proceso</option>
+                                <option value="En revisión">En revisión</option>
+                                <option value="Diagnóstico">Diagnóstico</option>
+                                <option value="Finalizado">Finalizado</option>
+                            </select>
                             <input type="date" id="filtroFechaSoporte" class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-40" />
                             <button id="btnLimpiarFiltrosSoporte" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 text-sm font-semibold transition">Limpiar</button>
 
@@ -1908,6 +1916,7 @@
                             <label class="block text-slate-700 font-medium mb-1 text-sm">Estado*</label>
                             <select id="tsEstado" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white">
                                 <option value="Asignado">Asignado</option>
+                                <option value="En proceso">En proceso</option>
                                 <option value="En revisión">En revisión</option>
                                 <option value="Diagnóstico">Diagnóstico</option>
                                 <option value="Finalizado">Finalizado</option>
@@ -2434,6 +2443,7 @@
         const filtroSearchSoporte = document.getElementById('filtroSearchSoporte');
         const btnBuscarSoporte = document.getElementById('btnBuscarSoporte');
         const filtroTecnicoSoporte = document.getElementById('filtroTecnicoSoporte');
+        const filtroEstadoSoporte = document.getElementById('filtroEstadoSoporte');
         const filtroFechaSoporte = document.getElementById('filtroFechaSoporte');
         const btnLimpiarFiltrosSoporte = document.getElementById('btnLimpiarFiltrosSoporte');
 
@@ -2564,6 +2574,7 @@
         function renderTablaTrabajosSoporte() {
             const searchFilter = (filtroSearchSoporte ? filtroSearchSoporte.value : '').trim().toLowerCase();
             const tecFilter = filtroTecnicoSoporte.value.trim().toLowerCase();
+            const estadoFilter = (filtroEstadoSoporte ? filtroEstadoSoporte.value : '').trim().toLowerCase();
             const fecFilter = filtroFechaSoporte.value;
 
             const filtrados = trabajosSoporteActuales.filter(t => {
@@ -2571,8 +2582,9 @@
                     (t.equipo_serie && t.equipo_serie.toLowerCase().includes(searchFilter)) ||
                     (t.ticket_serie && t.ticket_serie.toLowerCase().includes(searchFilter));
                 let tecMatch = !tecFilter || (t.tecnico_usuario && t.tecnico_usuario.toLowerCase().includes(tecFilter));
+                let estadoMatch = !estadoFilter || ((t.estado || 'Asignado').toLowerCase() === estadoFilter);
                 let fecMatch = !fecFilter || (t.fecha_trabajo && t.fecha_trabajo.startsWith(fecFilter));
-                return searchMatch && tecMatch && fecMatch;
+                return searchMatch && tecMatch && estadoMatch && fecMatch;
             });
 
             tablaTrabajosSoporte.innerHTML = '';
@@ -2616,6 +2628,7 @@
 
                 let estadoClass = 'bg-indigo-50 text-indigo-700 border-indigo-100';
                 if (t.estado === 'Finalizado') estadoClass = 'bg-emerald-50 text-emerald-700 border-emerald-100';
+                else if (t.estado === 'En proceso') estadoClass = 'bg-sky-50 text-sky-700 border-sky-100';
                 else if (t.estado === 'En revisión') estadoClass = 'bg-amber-50 text-amber-700 border-amber-100';
                 else if (t.estado === 'Diagnóstico') estadoClass = 'bg-purple-50 text-purple-700 border-purple-100';
 
@@ -5220,10 +5233,14 @@
                 btnBuscarSoporte.addEventListener('click', renderTablaTrabajosSoporte);
             }
             filtroTecnicoSoporte.addEventListener('input', renderTablaTrabajosSoporte);
+            if (filtroEstadoSoporte) {
+                filtroEstadoSoporte.addEventListener('change', renderTablaTrabajosSoporte);
+            }
             filtroFechaSoporte.addEventListener('input', renderTablaTrabajosSoporte);
             btnLimpiarFiltrosSoporte.addEventListener('click', () => {
                 if (filtroSearchSoporte) filtroSearchSoporte.value = '';
                 filtroTecnicoSoporte.value = '';
+                if (filtroEstadoSoporte) filtroEstadoSoporte.value = '';
                 filtroFechaSoporte.value = '';
                 renderTablaTrabajosSoporte();
             });
