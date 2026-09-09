@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auditoring</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js para KPIs -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- SheetJS para Importar y Exportar XLSX real -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .table-cell-input {
+      width: 100%;
+      height: 100%;
+      min-width: 140px;
+      font-size: 11px;
+      padding: 6px 8px;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      background-color: #ffffff;
+      outline: none;
+      transition: all 0.15s;
+    }
+    .table-cell-input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px #2563eb;
+      background-color: #f8faff;
+    }
+    .sticky-col-1 { position: sticky; left: 0; z-index: 20; background: white; }
+    .sticky-col-2 { position: sticky; left: 55px; z-index: 20; background: white; }
+    .sticky-col-3 { position: sticky; left: 110px; z-index: 20; background: white; }
+    
+    th.sticky-col-1, th.sticky-col-2, th.sticky-col-3 {
+      background: #f1f5f9;
+      z-index: 30;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
+
+  <!-- Header Superior -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm px-6 py-3">
+    <div class="flex flex-wrap justify-between items-center gap-4">
+      <div class="flex items-center gap-3">
+        <a href="/" class="flex items-center gap-2 hover:opacity-80 transition" title="Ir al Dashboard">
+          <img src="/cns_logo.svg" alt="CNS Logo" class="h-8" />
+        </a>
+        <div class="h-6 w-[1px] bg-slate-300 mx-1"></div>
+        <div class="bg-blue-600 text-white p-2 rounded-lg shadow-sm">
+          <i data-lucide="laptop" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-bold text-slate-900 leading-none">Auditing Laptop</h1>
+          <p class="text-xs text-slate-500 mt-1">Importación .xlsx, DataGrid y Estimación de Repuestos Críticos (D)</p>
+        </div>
+      </div>
+
+      <!-- Barra de Acciones Globales -->
+      <div class="flex items-center flex-wrap gap-2">
+        <!-- Input oculto para subir Excel -->
+        <input type="file" id="excel-file-input" accept=".xlsx, .xls" class="hidden" onchange="handleExcelUpload(event)">
+        
+        <button onclick="document.getElementById('excel-file-input').click()" class="px-3 py-1.5 bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+          <i data-lucide="upload" class="w-4 h-4 text-amber-600"></i> Cargar Excel (.xlsx)
+        </button>
+
+        <button onclick="exportToXLSX()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Descargar Excel (.xlsx)
+        </button>
+
+        <div class="h-6 w-[1px] bg-slate-300 mx-1"></div>
+
+        <button onclick="addNewRow()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+          <i data-lucide="plus" class="w-4 h-4"></i> Fila
+        </button>
+        <button onclick="addNewRow(5)" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold transition">
+          +5
+        </button>
+
+        <div class="h-6 w-[1px] bg-slate-300 mx-1"></div>
+
+        <button onclick="toggleDashboard()" id="toggle-dash-btn" class="px-3.5 py-1.5 bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Dashboard & Repuestos
+        </button>
+
+        <div class="h-6 w-[1px] bg-slate-300 mx-1"></div>
+
+        <a href="/" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> Volver al Dashboard
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- SECCIÓN DASHBOARD, KPIS Y ESTIMACIÓN DE REPUESTOS GRADO D -->
+  <section id="dashboard-panel" class="bg-slate-50 border-b border-slate-200 p-6 hidden transition-all duration-300">
+    <div class="max-w-7xl mx-auto space-y-6">
+      
+      <!-- Fila 1: Tarjetas Métricas Clave -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-medium text-slate-500">Total Auditados</span>
+          <p id="kpi-total" class="text-2xl font-bold text-slate-900 mt-0.5">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-medium text-slate-500">% Operativos</span>
+          <p id="kpi-operativo-pct" class="text-2xl font-bold text-emerald-600 mt-0.5">0%</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-medium text-slate-500">Auditorías Terminadas</span>
+          <p id="kpi-terminado-pct" class="text-2xl font-bold text-blue-600 mt-0.5">0%</p>
+        </div>
+        <!-- KPI ESTRELLA: REPUESTOS GRADO D -->
+        <div class="bg-rose-50 p-4 rounded-xl border border-rose-200 shadow-sm">
+          <span class="text-xs font-bold text-rose-700 flex items-center gap-1">
+            <i data-lucide="alert-octagon" class="w-4 h-4"></i> Total Piezas Dañadas (D)
+          </span>
+          <p id="kpi-total-repuestos" class="text-2xl font-extrabold text-rose-600 mt-0.5">0</p>
+          <p class="text-[10px] text-rose-500 mt-1">Repuestos a sustituir identificados</p>
+        </div>
+      </div>
+
+      <!-- Fila 2: Análisis Detallado de Repuestos a Reemplazar (GRADO D) -->
+      <div class="bg-white p-5 rounded-xl border border-rose-100 shadow-sm">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+          <div class="flex items-center gap-2">
+            <span class="p-2 bg-rose-100 text-rose-600 rounded-lg"><i data-lucide="shopping-cart" class="w-5 h-5"></i></span>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Plan de Requerimiento de Repuestos (Condición D)</h3>
+              <p class="text-xs text-slate-500">Cantidad exacta de componentes rotos, inoperativos o faltantes para reposición</p>
+            </div>
+          </div>
+          <span class="text-xs bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1 rounded-full font-semibold">
+            Solo Filtro Grado D
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+          <!-- Gráfico de barras de Repuestos -->
+          <div class="h-64">
+            <canvas id="chartRepuestosD"></canvas>
+          </div>
+          <!-- Tabla Resumen de Piezas a Reemplazar -->
+          <div class="overflow-x-auto max-h-64 border rounded-lg">
+            <table class="w-full text-xs text-left text-slate-600">
+              <thead class="bg-slate-100 text-[11px] font-bold text-slate-700 uppercase sticky top-0">
+                <tr>
+                  <th class="p-2.5">Componente / Pieza</th>
+                  <th class="p-2.5 text-center">Cant. a Reemplazar (D)</th>
+                  <th class="p-2.5 text-center">Acción Recomendada</th>
+                </tr>
+              </thead>
+              <tbody id="repuestosTableBody" class="divide-y divide-slate-100">
+                <!-- Se llena dinámicamente -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fila 3: Gráficos de Estado y Condición -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <h4 class="text-xs font-bold text-slate-700 mb-2">Condición General del Parque Auditado</h4>
+          <div class="h-48"><canvas id="chartCondicion"></canvas></div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <h4 class="text-xs font-bold text-slate-700 mb-2">Distribución por Tipo de Equipo</h4>
+          <div class="h-48"><canvas id="chartTipo"></canvas></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SECCIÓN TABLA EN FILA (EXCEL / DATAGRID) -->
+  <main class="flex-1 p-4 w-full overflow-hidden flex flex-col">
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm flex-1 flex flex-col overflow-hidden">
+      
+      <!-- Contenedor scrollable horizontal y vertical -->
+      <div class="overflow-auto flex-1 h-[calc(100vh-140px)]" id="table-container">
+        <table class="w-full text-xs text-left border-collapse" id="audit-table">
+          <thead class="sticky top-0 z-30 bg-slate-100 uppercase text-[10px] font-bold text-slate-600 tracking-wider shadow-sm">
+            <tr class="border-b border-slate-300 divide-x divide-slate-200" id="header-row">
+              <!-- Cabeceras Fijas Izquierda -->
+              <th class="py-2.5 px-2 text-center sticky-col-1 w-[55px]">Acción</th>
+              <th class="py-2.5 px-2 text-center sticky-col-2 w-[55px]">N°</th>
+              <th class="py-2.5 px-2 sticky-col-3 min-w-[110px]">TIPO</th>
+              
+              <!-- Cabeceras Dinámicas -->
+              <th class="p-2 min-w-[160px]">Marca y Modelo</th>
+              <th class="p-2 min-w-[140px]">Serie</th>
+              <th class="p-2 min-w-[140px]">Serie Revisada</th>
+              <th class="p-2 min-w-[160px]">MODELO ENCONTRADO</th>
+              <th class="p-2 min-w-[130px]">FECHA AUDTING</th>
+              <th class="p-2 min-w-[130px]">ESTADO</th>
+              <th class="p-2 min-w-[170px]">CONDICION</th>
+              <th class="p-2 min-w-[150px]">TECNICO</th>
+              <th class="p-2 min-w-[240px]">MAINBOARD</th>
+              <th class="p-2 min-w-[170px]">PROCESADOR</th>
+              <th class="p-2 min-w-[180px]">CRITERIO DEL PROCESADOR</th>
+              <th class="p-2 min-w-[200px]">TARJETA WIFI/BT</th>
+              <th class="p-2 min-w-[160px]">DISCO DURO/SOLIDO CAPACIDAD</th>
+              <th class="p-2 min-w-[180px]">CONDICION DEL HDD/SDD</th>
+              <th class="p-2 min-w-[180px]">CRITERIO MEMORIA BANCO 01</th>
+              <th class="p-2 min-w-[180px]">MEMORIA BANCO 01 CAPACIDAD Y BUSS</th>
+              <th class="p-2 min-w-[180px]">CRITERIO MEMORIA BANCO 02</th>
+              <th class="p-2 min-w-[180px]">MEMORIA BANCO 02 CAPACIDAD Y BUS</th>
+              <th class="p-2 min-w-[180px]">CRITERIO MEMORIA INTEGRADA</th>
+              <th class="p-2 min-w-[140px]">CAPACIDAD DE MEMORIA TOTAL</th>
+              <th class="p-2 min-w-[140px]">MEMORIA INTEGRADA CAPACIDAD</th>
+              <th class="p-2 min-w-[210px]">BACK COVER LCD</th>
+              <th class="p-2 min-w-[210px]">BEZEL LCD</th>
+              <th class="p-2 min-w-[220px]">BOTTOM COVER/TAPA/COVER BASE</th>
+              <th class="p-2 min-w-[210px]">PalmRest/TOP COVER</th>
+              <th class="p-2 min-w-[170px]">CAMARA</th>
+              <th class="p-2 min-w-[170px]">MICROFONO</th>
+              <th class="p-2 min-w-[170px]">PARLANTE</th>
+              <th class="p-2 min-w-[230px]">PANTALLA</th>
+              <th class="p-2 min-w-[210px]">TECLADO</th>
+              <th class="p-2 min-w-[200px]">TOUCHPAD</th>
+              <th class="p-2 min-w-[180px]">BATERIA</th>
+              <th class="p-2 min-w-[220px]">Observaciones</th>
+              <th class="p-2 min-w-[220px]">SE REQUIERE</th>
+            </tr>
+          </thead>
+          <tbody id="table-body" class="divide-y divide-slate-200">
+            <!-- Generación dinámica -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Barra de estado inferior -->
+      <div class="px-4 py-2 border-t border-slate-200 bg-slate-50 flex justify-between items-center text-xs text-slate-500">
+        <span id="status-text">0 filas cargadas</span>
+        <div class="flex items-center gap-3">
+          <span class="text-rose-600 font-semibold" id="repuestos-summary-text">0 repuestos requeridos</span>
+          <span class="text-slate-300">|</span>
+          <button onclick="clearGrid()" class="text-slate-400 hover:text-rose-600 transition">Vaciar Tabla</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // ESQUEMA COMPLETO DE CAMPOS Y SUS OPCIONES
+    const SCHEMA = {
+      "TIPO": { type: "select", options: ['LAPTOP', 'AIO', 'DESKTOP', 'TABLET'] },
+      "Marca y Modelo": { type: "text" },
+      "Serie": { type: "text" },
+      "Serie Revisada": { type: "text" },
+      "MODELO ENCONTRADO": { type: "text" },
+      "FECHA AUDTING": { type: "date" },
+      "ESTADO": { type: "select", options: ['TERMINADO', 'PENDIENTE'] },
+      "CONDICION": { type: "select", options: ['OPERATIVO', 'OPERATIVO CON OBSERVCIONES', 'REQUERIMIENTO', 'INOPERATIVA'] },
+      "TECNICO": { type: "text" },
+      "MAINBOARD": { type: "select", options: [
+        'A - OPTIMAS CONDICIONES', 'C - ENTRADA DE AUDIO DAÑADO / PARLANTE MALOGRADO',
+        'C - SLOT DE MEMORIA DAÑADO', 'C - PUERTO EHTERNET DAÑADO', 'C - ENTRADA DE VIDEO DAÑADA',
+        'C - PUERTO USB DAÑADO', 'D - FALLA ALEATORIA', 'D - PASSWORD EN BIOS',
+        'D - NO EMITE IMAGEN', 'D - NO ENCIENDE', 'D - SIN MAINBOARD', 'D - FAN ACELERA',
+        'D - FALLA PUERTO DE CARGA', 'POR REVISAR'
+      ]},
+      "PROCESADOR": { type: "text" },
+      "CRITERIO DEL PROCESADOR": { type: "select", options: ['OPTIMAS CONDICIONES', 'TIENE PINES ROTOS', 'NO TIENE PROCESADOR', 'POR REVISAR'] },
+      "TARJETA WIFI/BT": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'C - TARJETA DAÑADA / FALLA ALEATORIA', 'POR REVISAR'] },
+      "DISCO DURO/SOLIDO CAPACIDAD": { type: "select", options: [
+        '128 GB SSD M.2', '256 GB SSD M.2', '512 GB SSD M.2', '1 TB SSD M.2', '2 TB SSD M.2',
+        '3 TB SSD M.2', '4 TB SSD M.2', '250 GB', '500 GB', '1 TB', 'D - NO TIENE'
+      ]},
+      "CONDICION DEL HDD/SDD": { type: "select", options: [
+        'A - OPTIMAS CONDICIONES', 'B - SECTORES DAÑADOS', 'B - RECALENTAMIENTO',
+        'B - SONIDO EXTRAÑO', 'D - NO ES DETECTADO', 'D - NO TIENE DISCO', 'POR REVISAR'
+      ]},
+      "CRITERIO MEMORIA BANCO 01": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'D - NO ES DETECTADA', 'D - NO TIENE MEMORIA', 'NO INCLUYE / VACIO', 'POR REVISAR'] },
+      "MEMORIA BANCO 01 CAPACIDAD Y BUSS": { type: "text" },
+      "CRITERIO MEMORIA BANCO 02": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'D - NO ES DETECTADA', 'D - NO TIENE MEMORIA', 'NO INCLUYE / VACIO', 'POR REVISAR'] },
+      "MEMORIA BANCO 02 CAPACIDAD Y BUS": { type: "text" },
+      "CRITERIO MEMORIA INTEGRADA": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'D - NO ES DETECTADA', 'D - NO TIENE MEMORIA', 'NO INCLUYE / VACIO', 'POR REVISAR'] },
+      "CAPACIDAD DE MEMORIA TOTAL": { type: "select", options: ['4 GB', '8 GB', '16 GB', '24 GB', '32 GB', '64 GB', '128 GB'] },
+      "MEMORIA INTEGRADA CAPACIDAD": { type: "select", options: ['4 GB', '8 GB', '16 GB', '24 GB', '32 GB', '64 GB', '128 GB'] },
+      "BACK COVER LCD": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'B - CASE / BEZEL / MARCOS QUINADO LEVE', 'B - CASE / BEZEL / MARCOS RAYADO LEVE', 'B - MANCHAS', 'C - ROTO / RAJADO', 'D - ROTO / RAJADO'] },
+      "BEZEL LCD": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'B - CASE / BEZEL / MARCOS QUINADO LEVE', 'B - CASE / BEZEL / MARCOS RAYADO LEVE', 'B - MANCHAS', 'D - ROTO / RAJADO'] },
+      "BOTTOM COVER/TAPA/COVER BASE": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'B - CASE / BEZEL / MARCOS QUINADO LEVE', 'B - CASE / BEZEL / MARCOS RAYADO LEVE', 'B - MANCHAS', 'D - ROTO / RAJADO', 'D - BOTONES NO FUNCIONAN'] },
+      "PalmRest/TOP COVER": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'C - BOTONES NO FUNCIONAN', 'B - CASE / BEZEL / MARCOS QUINADO LEVE', 'B - CASE / BEZEL / MARCOS RAYADO LEVE', 'B - MANCHAS', 'D - ROTO / RAJADO'] },
+      "CAMARA": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'D - NO FUNCIONA', 'POR REVISAR'] },
+      "MICROFONO": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'D - NO FUNCIONA', 'POR REVISAR'] },
+      "PARLANTE": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'D - NO FUNCIONA', 'POR REVISAR'] },
+      "PANTALLA": { type: "select", options: [
+        'A - OPTIMAS CONDICIONES', 'B - DE 1 A 4 PIXEL QUEMADO', 'B - HASTA 2cm CON MANCHA',
+        'B - 1 A 3 RAYAS', 'C - FLEX ROTO', 'D - 4 A MAS PIXEL QUEMADO', 'D 2 A MAS RAYAS SUPERFICIALES',
+        'D - RAYA VERTICAL Y/O HORIZONTAL', 'D - IMAGEN TENUE', 'D - SIN MANTALLA', 'D - TOUCH NO FUNCIONA', 'D - ROTO', 'POR REVISAR'
+      ]},
+      "TECLADO": { type: "select", options: [
+        'A - OPTIMAS CONDICIONES', 'B - MENOS DE 2 TECLAS DESPINTADAS', 'B - TECLADO LUSTROSO',
+        'B - SIN TRACK POINT', 'D - MAS DE 3 TECLAS DESPINTADAS', 'D - TECLAS NO FUNCIONAN', 'D - SIN TECLADO', 'D - ROTO', 'POR REVISAR'
+      ]},
+      "TOUCHPAD": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'B - SE OBSERVA SUPERFICIE LUSTROSA', 'D - BOTONES ROTOS', 'D - FALLA ALEATORIA', 'D - FALTA TOUCHPAD', 'POR REVISAR'] },
+      "BATERIA": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'B - ALERTA EN TEST', 'B - BAJA AUTONOMÍA', 'D - FALTANTE', 'D - DAÑADA'] },
+      "Observaciones": { type: "text" },
+      "SE REQUIERE": { type: "text" }
+    };
+
+    // Componentes físicos auditados para requerimiento de repuesto (Grado D)
+    const COMPONENTES_REPUESTOS = [
+      { key: "PANTALLA", label: "Pantallas LCD/LED" },
+      { key: "BACK COVER LCD", label: "Back Cover LCD" },
+      { key: "BEZEL LCD", label: "Bezel / Marco LCD" },
+      { key: "BOTTOM COVER/TAPA/COVER BASE", label: "Bottom Cover / Base" },
+      { key: "PalmRest/TOP COVER", label: "PalmRest / Top Cover" },
+      { key: "TECLADO", label: "Teclados" },
+      { key: "BATERIA", label: "Baterías" },
+      { key: "TOUCHPAD", label: "Touchpads" },
+      { key: "CONDICION DEL HDD/SDD", label: "Discos HDD/SSD" },
+      { key: "MAINBOARD", label: "Mainboards" },
+      { key: "CAMARA", label: "Cámaras" },
+      { key: "PARLANTE", label: "Parlantes" },
+      { key: "MICROFONO", label: "Micrófonos" }
+    ];
+
+    const COL_KEYS = Object.keys(SCHEMA);
+    let rowsData = JSON.parse(localStorage.getItem('audit_grid_data_laptop') || localStorage.getItem('audit_grid_data_v2') || '[]');
+
+    if (rowsData.length === 0) {
+      for (let i = 0; i < 3; i++) rowsData.push(createEmptyRecord());
+      saveToStorage();
+    }
+
+    function createEmptyRecord() {
+      const rec = { _id: Date.now() + Math.random().toString(36).substr(2, 9) };
+      COL_KEYS.forEach(k => {
+        if (k === 'FECHA AUDTING') rec[k] = new Date().toISOString().split('T')[0];
+        else if (k === 'ESTADO') rec[k] = 'TERMINADO';
+        else if (k === 'CONDICION') rec[k] = 'OPERATIVO';
+        else rec[k] = '';
+      });
+      return rec;
+    }
+
+    function renderGrid() {
+      const tbody = document.getElementById('table-body');
+      tbody.innerHTML = '';
+
+      rowsData.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = "divide-x divide-slate-200 hover:bg-blue-50/40 transition-colors";
+        tr.dataset.id = row._id;
+
+        // 1. Botones Fijos
+        const tdActions = document.createElement('td');
+        tdActions.className = "p-1.5 text-center sticky-col-1";
+        tdActions.innerHTML = `
+          <div class="flex items-center justify-center gap-1">
+            <button onclick="cloneRow('${row._id}')" title="Duplicar" class="p-1 text-slate-400 hover:text-blue-600 rounded hover:bg-slate-100">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            </button>
+            <button onclick="removeRow('${row._id}')" title="Eliminar" class="p-1 text-slate-400 hover:text-rose-600 rounded hover:bg-slate-100">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `;
+        tr.appendChild(tdActions);
+
+        // 2. Número de Fila
+        const tdIndex = document.createElement('td');
+        tdIndex.className = "p-1.5 text-center font-bold text-slate-400 sticky-col-2";
+        tdIndex.innerText = idx + 1;
+        tr.appendChild(tdIndex);
+
+        // 3. TIPO
+        const tdTipo = document.createElement('td');
+        tdTipo.className = "p-1.5 sticky-col-3";
+        tdTipo.appendChild(renderCellControl(row, 'TIPO'));
+        tr.appendChild(tdTipo);
+
+        // 4. Demás Columnas
+        COL_KEYS.filter(k => k !== 'TIPO').forEach(col => {
+          const td = document.createElement('td');
+          td.className = "p-1.5";
+          td.appendChild(renderCellControl(row, col));
+          tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('status-text').innerText = `${rowsData.length} equipos en la tabla`;
+      lucide.createIcons();
+      updateDashboardData();
+    }
+
+    function renderCellControl(row, colName) {
+      const conf = SCHEMA[colName];
+      const val = row[colName] || '';
+
+      if (conf.type === 'select') {
+        const select = document.createElement('select');
+        select.className = "table-cell-input cursor-pointer font-medium";
+
+        // Alerta visual si es condición D
+        const isD = (val.startsWith('D -') || val.startsWith('D ') || val === 'C - ROTO / RAJADO');
+        if (isD) {
+          select.classList.add('bg-rose-50', 'text-rose-700', 'font-semibold');
+        } else if (val === 'A - OPTIMAS CONDICIONES' || val === 'OPERATIVO') {
+          select.classList.add('text-emerald-700');
+        }
+
+        let optsHtml = `<option value="">--</option>`;
+        conf.options.forEach(opt => {
+          optsHtml += `<option value="${opt}" ${opt === val ? 'selected' : ''}>${opt}</option>`;
+        });
+        select.innerHTML = optsHtml;
+
+        select.onchange = (e) => {
+          row[colName] = e.target.value;
+          saveToStorage();
+          renderGrid(); // Refresca colores y dashboard
+        };
+        return select;
+
+      } else {
+        const input = document.createElement('input');
+        input.type = conf.type === 'date' ? 'date' : 'text';
+        input.value = val;
+        input.className = "table-cell-input";
+        input.placeholder = "...";
+
+        input.onchange = (e) => {
+          row[colName] = e.target.value;
+          saveToStorage();
+          updateDashboardData();
+        };
+        return input;
+      }
+    }
+
+    function addNewRow(count = 1) {
+      for (let i = 0; i < count; i++) rowsData.push(createEmptyRecord());
+      saveToStorage();
+      renderGrid();
+      const container = document.getElementById('table-container');
+      setTimeout(() => container.scrollTop = container.scrollHeight, 50);
+    }
+
+    function cloneRow(id) {
+      const orig = rowsData.find(r => r._id === id);
+      if (!orig) return;
+      const clone = { ...orig, _id: Date.now() + Math.random().toString(36).substr(2, 9), Serie: '' };
+      const idx = rowsData.findIndex(r => r._id === id);
+      rowsData.splice(idx + 1, 0, clone);
+      saveToStorage();
+      renderGrid();
+    }
+
+    function removeRow(id) {
+      if (rowsData.length <= 1) return alert('Debe quedar al menos una fila.');
+      rowsData = rowsData.filter(r => r._id !== id);
+      saveToStorage();
+      renderGrid();
+    }
+
+    function clearGrid() {
+      if (confirm('¿Vaciar todas las filas de la tabla?')) {
+        rowsData = [createEmptyRecord()];
+        saveToStorage();
+        renderGrid();
+      }
+    }
+
+    function saveToStorage() {
+      localStorage.setItem('audit_grid_data_laptop', JSON.stringify(rowsData));
+      localStorage.setItem('audit_grid_data_v2', JSON.stringify(rowsData));
+    }
+
+    // ==========================================
+    // CARGAR Y DESCARGAR EXCEL (.XLSX) CON SHEETJS
+    // ==========================================
+
+    function handleExcelUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const data = new Uint8Array(evt.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const json = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+
+          if (!json || json.length === 0) {
+            alert('El archivo seleccionado no contiene filas de datos.');
+            return;
+          }
+
+          // Mapear filas leídas respetando los encabezados
+          const imported = json.map(item => {
+            const rec = createEmptyRecord();
+            COL_KEYS.forEach(col => {
+              // Buscar coincidencia exacta o por nombre sin saltos de línea
+              const matchedKey = Object.keys(item).find(k => 
+                k.trim().toLowerCase() === col.trim().toLowerCase() ||
+                k.replace(/\r?\n|\r/g, ' ').trim().toLowerCase() === col.replace(/\r?\n|\r/g, ' ').trim().toLowerCase()
+              );
+              if (matchedKey && item[matchedKey] !== undefined) {
+                rec[col] = String(item[matchedKey]).trim();
+              }
+            });
+            return rec;
+          });
+
+          rowsData = imported;
+          saveToStorage();
+          renderGrid();
+          alert(`¡Se importaron con éxito ${imported.length} registros desde el Excel!`);
+        } catch (err) {
+          console.error(err);
+          alert('Error al leer el archivo Excel. Verifique que sea un formato válido (.xlsx / .xls).');
+        } finally {
+          e.target.value = ''; // reset input
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function exportToXLSX() {
+      if (rowsData.length === 0) return alert('No hay registros para exportar.');
+
+      // Crear data plana para Excel
+      const cleanData = rowsData.map(r => {
+        const obj = {};
+        COL_KEYS.forEach(k => {
+          obj[k] = r[k] || '';
+        });
+        return obj;
+      });
+
+      const worksheet = XLSX.utils.json_to_sheet(cleanData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "AUDITORIA");
+
+      const fileName = `AUDITING_LAPTOPS_${new Date().toISOString().slice(0,10)}.xlsx`;
+      XLSX.writeFile(workbook, fileName);
+    }
+
+    // ==========================================
+    // DASHBOARD, GRAFICOS Y FILTRO DE REPUESTOS (D)
+    // ==========================================
+
+    let chartCond = null, chartTipo = null, chartRepuestos = null;
+
+    function toggleDashboard() {
+      const panel = document.getElementById('dashboard-panel');
+      const btn = document.getElementById('toggle-dash-btn');
+      const isHidden = panel.classList.contains('hidden');
+
+      panel.classList.toggle('hidden', !isHidden);
+      btn.classList.toggle('bg-indigo-600', isHidden);
+      btn.classList.toggle('text-white', isHidden);
+
+      if (isHidden) updateDashboardData();
+    }
+
+    // Función que detecta si un valor califica como repuesto de Grado D
+    function isReplacementCondition(val) {
+      if (!val) return false;
+      const str = String(val).trim().toUpperCase();
+      return str.startsWith('D -') || str.startsWith('D ') || str === 'C - ROTO / RAJADO';
+    }
+
+    function updateDashboardData() {
+      const total = rowsData.filter(r => r['TIPO'] || r['Marca y Modelo']).length || rowsData.length;
+      document.getElementById('kpi-total').innerText = total;
+
+      const operativos = rowsData.filter(r => r['CONDICION'] === 'OPERATIVO').length;
+      const terminados = rowsData.filter(r => r['ESTADO'] === 'TERMINADO').length;
+
+      document.getElementById('kpi-operativo-pct').innerText = total ? `${Math.round((operativos / total) * 100)}%` : '0%';
+      document.getElementById('kpi-terminado-pct').innerText = total ? `${Math.round((terminados / total) * 100)}%` : '0%';
+
+      // 1. CALCULAR REPUESTOS GRADO D POR CADA PIEZA
+      const repuestosCounts = {};
+      let totalPiezasReemplazo = 0;
+
+      COMPONENTES_REPUESTOS.forEach(comp => {
+        const count = rowsData.filter(r => isReplacementCondition(r[comp.key])).length;
+        repuestosCounts[comp.label] = count;
+        totalPiezasReemplazo += count;
+      });
+
+      document.getElementById('kpi-total-repuestos').innerText = totalPiezasReemplazo;
+      document.getElementById('repuestos-summary-text').innerText = `${totalPiezasReemplazo} repuestos requeridos (D)`;
+
+      // Renderizar tabla de Repuestos Grado D
+      const repTbody = document.getElementById('repuestosTableBody');
+      const itemsConFalla = COMPONENTES_REPUESTOS.filter(c => repuestosCounts[c.label] > 0);
+
+      if (itemsConFalla.length === 0) {
+        repTbody.innerHTML = `<tr><td colspan="3" class="text-center py-4 text-slate-400">No hay piezas con Grado D marcadas actualmente.</td></tr>`;
+      } else {
+        repTbody.innerHTML = itemsConFalla.map(c => `
+          <tr class="hover:bg-rose-50/50">
+            <td class="p-2.5 font-medium text-slate-800">${c.label}</td>
+            <td class="p-2.5 text-center font-bold text-rose-600 bg-rose-50/40">${repuestosCounts[c.label]} und.</td>
+            <td class="p-2.5 text-center text-[10px] text-slate-500">Reemplazo / Descarte</td>
+          </tr>
+        `).join('');
+      }
+
+      if (document.getElementById('dashboard-panel').classList.contains('hidden')) return;
+
+      // Destruir gráficos anteriores
+      if (chartRepuestos) chartRepuestos.destroy();
+      if (chartCond) chartCond.destroy();
+      if (chartTipo) chartTipo.destroy();
+
+      // Gráfico Horizontal de Repuestos Grado D
+      chartRepuestos = new Chart(document.getElementById('chartRepuestosD'), {
+        type: 'bar',
+        data: {
+          labels: Object.keys(repuestosCounts),
+          datasets: [{
+            label: 'Piezas a Reemplazar (D)',
+            data: Object.values(repuestosCounts),
+            backgroundColor: '#e11d48',
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          indexAxis: 'y',
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { precision: 0, stepSize: 1 } }
+          }
+        }
+      });
+
+      // Gráfico de Condición
+      const condCounts = {};
+      rowsData.forEach(r => { if (r['CONDICION']) condCounts[r['CONDICION']] = (condCounts[r['CONDICION']] || 0) + 1; });
+      chartCond = new Chart(document.getElementById('chartCondicion'), {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(condCounts),
+          datasets: [{ data: Object.values(condCounts), backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444'] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      // Gráfico de Tipo
+      const tipoCounts = {};
+      rowsData.forEach(r => { if (r['TIPO']) tipoCounts[r['TIPO']] = (tipoCounts[r['TIPO']] || 0) + 1; });
+      chartTipo = new Chart(document.getElementById('chartTipo'), {
+        type: 'bar',
+        data: {
+          labels: Object.keys(tipoCounts),
+          datasets: [{ label: 'Cantidad', data: Object.values(tipoCounts), backgroundColor: '#4f46e5' }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+    }
+
+    // Inicializar al cargar
+    renderGrid();
+  </script>
+</body>
+</html>
