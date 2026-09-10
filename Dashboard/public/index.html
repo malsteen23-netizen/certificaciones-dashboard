@@ -1612,48 +1612,147 @@
                         <!-- Fila 1: Tarjetas Métricas Clave -->
                         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                             <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                                <span class="text-xs font-medium text-slate-500">Total Auditados</span>
-                                <p id="audit-kpi-total" class="text-2xl font-bold text-slate-900 mt-0.5">0</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-medium text-slate-500">Total Auditados</span>
+                                    <span class="p-1.5 bg-slate-100 text-slate-600 rounded-lg text-xs">💻</span>
+                                </div>
+                                <p id="audit-kpi-total" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+                                <p class="text-[10px] text-slate-400 mt-0.5">Equipos en la auditoría activa</p>
                             </div>
                             <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                                <span class="text-xs font-medium text-slate-500">% Operativos</span>
-                                <p id="audit-kpi-operativo-pct" class="text-2xl font-bold text-emerald-600 mt-0.5">0%</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-medium text-slate-500">% Operativos</span>
+                                    <span class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg text-xs">✅</span>
+                                </div>
+                                <p id="audit-kpi-operativo-pct" class="text-2xl font-bold text-emerald-600 mt-1">0%</p>
+                                <p class="text-[10px] text-emerald-600 mt-0.5" id="audit-kpi-operativo-sub">0 operativos</p>
                             </div>
-                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                                <span class="text-xs font-medium text-slate-500">Auditorías Terminadas</span>
-                                <p id="audit-kpi-terminado-pct" class="text-2xl font-bold text-blue-600 mt-0.5">0%</p>
+                            <!-- KPI INOPERATIVOS / AVERIADOS EN COLOR ROJO -->
+                            <div class="bg-rose-50 p-4 rounded-xl border border-rose-300 shadow-sm">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-rose-700 flex items-center gap-1">
+                                        ⚠️ Inoperativos / Averiados
+                                    </span>
+                                    <span id="audit-kpi-inoperativo-badge" class="px-2 py-0.5 bg-rose-200 text-rose-800 rounded-full text-[10px] font-bold">0%</span>
+                                </div>
+                                <div class="flex items-baseline gap-1 mt-1">
+                                    <p id="audit-kpi-inoperativo-count" class="text-2xl font-black text-rose-600">0</p>
+                                    <span class="text-xs text-rose-700 font-semibold">equipos</span>
+                                </div>
+                                <p class="text-[10px] text-rose-600 mt-0.5 font-medium">Equipos dañados / condición inoperativa</p>
                             </div>
-                            <div class="bg-rose-50 p-4 rounded-xl border border-rose-200 shadow-sm">
-                                <span class="text-xs font-bold text-rose-700 flex items-center gap-1">
-                                    ⚠️ Total Piezas Dañadas (D)
-                                </span>
-                                <p id="audit-kpi-total-repuestos" class="text-2xl font-extrabold text-rose-600 mt-0.5">0</p>
-                                <p class="text-[10px] text-rose-500 mt-1">Repuestos a sustituir identificados</p>
+                            <!-- KPI ESTRELLA: REPUESTOS GRADO D EN COLOR ROJO -->
+                            <div class="bg-rose-50 p-4 rounded-xl border border-rose-300 shadow-sm">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-rose-700 flex items-center gap-1">
+                                        🛑 Total Piezas Dañadas (D)
+                                    </span>
+                                    <span class="px-2 py-0.5 bg-rose-200 text-rose-800 rounded-full text-[10px] font-bold">Grado D</span>
+                                </div>
+                                <div class="flex items-baseline gap-1 mt-1">
+                                    <p id="audit-kpi-total-repuestos" class="text-2xl font-extrabold text-rose-600">0</p>
+                                    <span class="text-xs text-rose-700 font-semibold">unidades</span>
+                                </div>
+                                <p class="text-[10px] text-rose-500 mt-0.5 font-medium">Repuestos a sustituir identificados</p>
                             </div>
                         </div>
 
-                        <!-- Fila 2: Plan de Requerimiento de Repuestos (GRADO D) -->
-                        <div class="bg-white p-5 rounded-xl border border-rose-100 shadow-sm">
+                        <!-- Fila 2: Control de Estado en Tiempo Real & Requerimiento de Repuestos (D) -->
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
                             <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
                                 <div class="flex items-center gap-2">
-                                    <span class="p-2 bg-rose-100 text-rose-600 rounded-lg text-lg">🛒</span>
+                                    <span class="p-2 bg-blue-100 text-blue-600 rounded-lg text-lg">📊</span>
                                     <div>
-                                        <h3 class="text-sm font-bold text-slate-900">Plan de Requerimiento de Repuestos (Condición D)</h3>
-                                        <p class="text-xs text-slate-500">Cantidad exacta de componentes rotos, inoperativos o faltantes para reposición</p>
+                                        <h3 class="text-sm font-bold text-slate-900">Control de Estado en Tiempo Real & Requerimiento de Repuestos (D)</h3>
+                                        <p class="text-xs text-slate-500">Monitoreo de equipos Terminados vs Pendientes y componentes dañados a reponer</p>
                                     </div>
                                 </div>
-                                <span class="text-xs bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1 rounded-full font-semibold">
-                                    Solo Filtro Grado D
-                                </span>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full font-semibold flex items-center gap-1">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Estado en Vivo
+                                    </span>
+                                    <span class="text-xs bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1 rounded-full font-semibold">
+                                        Solo Filtro Grado D
+                                    </span>
+                                </div>
                             </div>
 
-                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
-                                <!-- Gráfico de barras de Repuestos -->
-                                <div class="h-64">
-                                    <canvas id="chartAuditRepuestosD"></canvas>
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+                                <!-- NUEVO KPI DE ESTADO EN TIEMPO REAL (REEMPLAZA EL GRÁFICO MARCADO) -->
+                                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between shadow-inner">
+                                    <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                                        <div class="flex items-center gap-2">
+                                            <span class="p-1.5 bg-blue-600 text-white rounded-lg shadow-sm text-xs">☑️</span>
+                                            <div>
+                                                <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">KPI de Estado en Tiempo Real</h4>
+                                                <p class="text-[11px] text-slate-500">Conteo del lote activo: <span id="audit-kpi-estado-total-txt" class="font-bold text-slate-800">0 equipos</span></p>
+                                            </div>
+                                        </div>
+                                        <span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full text-[10px] font-bold">
+                                            100% Sincronizado
+                                        </span>
+                                    </div>
+
+                                    <!-- Tarjetas Principales: Terminados vs Pendientes -->
+                                    <div class="grid grid-cols-2 gap-3 my-3">
+                                        <!-- TERMINADOS -->
+                                        <div class="bg-white p-3.5 rounded-xl border-2 border-emerald-400 shadow-sm relative overflow-hidden flex flex-col justify-between">
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider flex items-center gap-1">
+                                                    ✅ Terminado
+                                                </span>
+                                                <span id="audit-kpi-pct-terminado" class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-md text-xs font-extrabold">0%</span>
+                                            </div>
+                                            <div class="mt-2 flex items-baseline gap-1.5">
+                                                <span id="audit-kpi-count-terminado" class="text-3xl font-black text-emerald-600">0</span>
+                                                <span class="text-xs text-slate-500 font-medium">/ <span class="audit-kpi-total-ref">0</span> und.</span>
+                                            </div>
+                                            <p class="text-[10px] text-emerald-700 mt-1 font-medium">Equipos con revisión concluida</p>
+                                            <div class="absolute top-0 right-0 h-full w-1.5 bg-emerald-500"></div>
+                                        </div>
+
+                                        <!-- PENDIENTES -->
+                                        <div class="bg-white p-3.5 rounded-xl border-2 border-amber-400 shadow-sm relative overflow-hidden flex flex-col justify-between">
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-[11px] font-bold text-amber-800 uppercase tracking-wider flex items-center gap-1">
+                                                    ⏳ Pendiente
+                                                </span>
+                                                <span id="audit-kpi-pct-pendiente" class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-md text-xs font-extrabold">0%</span>
+                                            </div>
+                                            <div class="mt-2 flex items-baseline gap-1.5">
+                                                <span id="audit-kpi-count-pendiente" class="text-3xl font-black text-amber-600">0</span>
+                                                <span class="text-xs text-slate-500 font-medium">/ <span class="audit-kpi-total-ref">0</span> und.</span>
+                                            </div>
+                                            <p class="text-[10px] text-amber-700 mt-1 font-medium">Equipos por auditar o en proceso</p>
+                                            <div class="absolute top-0 right-0 h-full w-1.5 bg-amber-500"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Barra de Avance y Proporción Visual -->
+                                    <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm space-y-1.5">
+                                        <div class="flex justify-between items-center text-[11px]">
+                                            <span class="font-bold text-slate-700 flex items-center gap-1">
+                                                📈 Balance del Parque Auditado:
+                                            </span>
+                                            <span class="font-bold text-slate-600" id="audit-kpi-ratio-text">0 de 0 Terminados</span>
+                                        </div>
+                                        <div class="w-full bg-slate-200 rounded-full h-3.5 overflow-hidden flex shadow-inner">
+                                            <div id="audit-kpi-bar-terminados" class="bg-emerald-500 h-full transition-all duration-300" style="width: 0%" title="Terminados"></div>
+                                            <div id="audit-kpi-bar-pendientes" class="bg-amber-400 h-full transition-all duration-300" style="width: 0%" title="Pendientes"></div>
+                                        </div>
+                                        <div class="flex justify-between items-center text-[10px] pt-0.5">
+                                            <span class="flex items-center gap-1 font-semibold text-emerald-700">
+                                                <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Terminados: <strong id="audit-kpi-bar-txt-terminado">0 (0%)</strong>
+                                            </span>
+                                            <span class="flex items-center gap-1 font-semibold text-amber-700">
+                                                <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Pendientes: <strong id="audit-kpi-bar-txt-pendiente">0 (0%)</strong>
+                                            </span>
+                                        </div>
+                                    </div>
                                 </div>
+
                                 <!-- Tabla Resumen de Piezas a Reemplazar -->
-                                <div class="overflow-x-auto max-h-64 border border-slate-200 rounded-xl">
+                                <div class="overflow-x-auto max-h-72 border border-slate-200 rounded-xl bg-white shadow-sm">
                                     <table class="w-full text-xs text-left text-slate-600">
                                         <thead class="bg-slate-100 text-[11px] font-bold text-slate-700 uppercase sticky top-0">
                                             <tr>
@@ -1673,11 +1772,15 @@
                         <!-- Fila 3: Gráficos de Estado y Condición -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                                <h4 class="text-xs font-bold text-slate-700 mb-2">Condición General del Parque Auditado</h4>
+                                <h4 class="text-xs font-bold text-slate-700 mb-2 flex items-center gap-1.5">
+                                    🥧 Condición General del Parque Auditado (Inoperativos en Rojo)
+                                </h4>
                                 <div class="h-48"><canvas id="chartAuditCondicion"></canvas></div>
                             </div>
                             <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                                <h4 class="text-xs font-bold text-slate-700 mb-2">Distribución por Tipo de Equipo</h4>
+                                <h4 class="text-xs font-bold text-slate-700 mb-2 flex items-center gap-1.5">
+                                    📊 Distribución de Estado (Terminados vs Pendientes)
+                                </h4>
                                 <div class="h-48"><canvas id="chartAuditTipo"></canvas></div>
                             </div>
                         </div>
@@ -6045,7 +6148,7 @@
             "MODELO ENCONTRADO": { type: "text" },
             "FECHA AUDTING": { type: "date" },
             "ESTADO": { type: "select", options: ['TERMINADO', 'PENDIENTE'] },
-            "CONDICION": { type: "select", options: ['OPERATIVO', 'OPERATIVO CON OBSERVCIONES', 'REQUERIMIENTO', 'INOPERATIVA'] },
+            "CONDICION": { type: "select", options: ['OPERATIVO', 'OPERATIVO CON OBSERVCIONES', 'REQUERIMIENTO', 'INOPERATIVA', 'INOPERATIVO', 'AVERIADO'] },
             "TECNICO": { type: "text" },
             "MAINBOARD": { type: "select", options: [
                 'A - OPTIMAS CONDICIONES', 'C - ENTRADA DE AUDIO DAÑADO / PARLANTE MALOGRADO',
@@ -6327,8 +6430,15 @@
             tbody.innerHTML = '';
 
             auditRowsData.forEach((row, idx) => {
+                const condVal = String(row['CONDICION'] || '').trim().toUpperCase();
+                const isInop = condVal.includes('INOPERATIV') || condVal.includes('AVERIAD');
+
                 const tr = document.createElement('tr');
-                tr.className = "divide-x divide-slate-200 hover:bg-blue-50/40 transition-colors";
+                if (isInop) {
+                    tr.className = "divide-x divide-slate-200 bg-rose-50/40 hover:bg-rose-100/50 border-l-4 border-l-rose-500 transition-colors";
+                } else {
+                    tr.className = "divide-x divide-slate-200 hover:bg-blue-50/40 transition-colors";
+                }
                 tr.dataset.id = row._id;
 
                 // 1. Acciones
@@ -6369,24 +6479,43 @@
                 tbody.appendChild(tr);
             });
 
-            const statusText = document.getElementById('audit-status-text');
-            if (statusText) statusText.innerText = `${auditRowsData.length} equipos en la tabla`;
             updateAuditingDashboardData();
         }
 
         function renderAuditingCellControl(row, colName) {
             const conf = AUDIT_SCHEMA[colName];
             const val = row[colName] || '';
+            const upperVal = String(val).trim().toUpperCase();
 
             if (conf && conf.type === 'select') {
                 const select = document.createElement('select');
                 select.className = "audit-table-cell-input cursor-pointer font-medium";
 
                 const isD = isAuditingReplacementCondition(val);
-                if (isD) {
-                    select.classList.add('bg-rose-50', 'text-rose-700', 'font-semibold');
-                } else if (val === 'A - OPTIMAS CONDICIONES' || val === 'OPERATIVO') {
-                    select.classList.add('text-emerald-700');
+                const isInop = upperVal.includes('INOPERATIV') || upperVal.includes('AVERIAD') || upperVal.includes('FALLA') || upperVal.includes('ROTO') || upperVal.includes('NO ENCIENDE') || upperVal.includes('NO FUNCIONA');
+
+                if (colName === 'CONDICION') {
+                    if (isInop) {
+                        // TODO LO INOPERATIVO O AVERIADO EN COLOR ROJO
+                        select.className = "audit-table-cell-input cursor-pointer font-bold bg-rose-100 text-rose-800 border-2 border-rose-400 focus:ring-rose-500 shadow-sm";
+                    } else if (upperVal === 'OPERATIVO') {
+                        select.className = "audit-table-cell-input cursor-pointer font-semibold text-emerald-700 bg-emerald-50/60 border-emerald-200";
+                    } else if (upperVal.includes('OBSERV')) {
+                        select.className = "audit-table-cell-input cursor-pointer font-semibold text-blue-700 bg-blue-50/60 border-blue-200";
+                    } else if (upperVal === 'REQUERIMIENTO') {
+                        select.className = "audit-table-cell-input cursor-pointer font-semibold text-amber-700 bg-amber-50/60 border-amber-200";
+                    }
+                } else if (colName === 'ESTADO') {
+                    if (upperVal === 'TERMINADO') {
+                        select.className = "audit-table-cell-input cursor-pointer font-bold text-emerald-800 bg-emerald-50/80 border border-emerald-300";
+                    } else if (upperVal === 'PENDIENTE') {
+                        select.className = "audit-table-cell-input cursor-pointer font-bold text-amber-800 bg-amber-50/80 border border-amber-300";
+                    }
+                } else if (isD || isInop) {
+                    // Repuestos o componentes con daño crítico en color rojo
+                    select.className = "audit-table-cell-input cursor-pointer font-semibold bg-rose-100 text-rose-800 border border-rose-300";
+                } else if (upperVal === 'A - OPTIMAS CONDICIONES' || upperVal === 'OPERATIVO') {
+                    select.className = "audit-table-cell-input cursor-pointer text-emerald-700";
                 }
 
                 let optsHtml = `<option value="">--</option>`;
@@ -6563,23 +6692,72 @@
         function isAuditingReplacementCondition(val) {
             if (!val) return false;
             const str = String(val).trim().toUpperCase();
-            return str.startsWith('D -') || str.startsWith('D ') || str === 'C - ROTO / RAJADO';
+            return str.startsWith('D -') || str.startsWith('D ') || str === 'C - ROTO / RAJADO' || str.includes('INOPERATIV') || str.includes('AVERIAD') || str.includes('ROTO') || str.includes('NO FUNCIONA');
         }
 
         function updateAuditingDashboardData() {
-            const total = auditRowsData.filter(r => r['TIPO'] || r['Marca y Modelo']).length || auditRowsData.length;
-            const kpiTotal = document.getElementById('audit-kpi-total');
-            if (kpiTotal) kpiTotal.innerText = total;
+            const total = auditRowsData.length;
+            const terminados = auditRowsData.filter(r => (r['ESTADO'] || '').trim().toUpperCase() === 'TERMINADO').length;
+            const pendientes = auditRowsData.filter(r => (r['ESTADO'] || '').trim().toUpperCase() === 'PENDIENTE').length;
 
-            const operativos = auditRowsData.filter(r => r['CONDICION'] === 'OPERATIVO').length;
-            const terminados = auditRowsData.filter(r => r['ESTADO'] === 'TERMINADO').length;
+            const inoperativos = auditRowsData.filter(r => {
+                const c = String(r['CONDICION'] || '').trim().toUpperCase();
+                return c.includes('INOPERATIV') || c.includes('AVERIAD');
+            }).length;
 
-            const kpiOperativo = document.getElementById('audit-kpi-operativo-pct');
-            const kpiTerminado = document.getElementById('audit-kpi-terminado-pct');
-            if (kpiOperativo) kpiOperativo.innerText = total ? `${Math.round((operativos / total) * 100)}%` : '0%';
-            if (kpiTerminado) kpiTerminado.innerText = total ? `${Math.round((terminados / total) * 100)}%` : '0%';
+            const operativos = auditRowsData.filter(r => {
+                const c = String(r['CONDICION'] || '').trim().toUpperCase();
+                return c === 'OPERATIVO';
+            }).length;
 
-            // 1. CALCULAR REPUESTOS GRADO D POR CADA PIEZA
+            const pctTerminado = total ? Math.round((terminados / total) * 100) : 0;
+            const pctPendiente = total ? Math.round((pendientes / total) * 100) : 0;
+            const pctInoperativo = total ? Math.round((inoperativos / total) * 100) : 0;
+            const pctOperativo = total ? Math.round((operativos / total) * 100) : 0;
+
+            // 1. Fila superior de Tarjetas
+            const elKpiTotal = document.getElementById('audit-kpi-total');
+            if (elKpiTotal) elKpiTotal.innerText = total;
+
+            const elKpiOperativo = document.getElementById('audit-kpi-operativo-pct');
+            if (elKpiOperativo) elKpiOperativo.innerText = `${pctOperativo}%`;
+            const elKpiOperativoSub = document.getElementById('audit-kpi-operativo-sub');
+            if (elKpiOperativoSub) elKpiOperativoSub.innerText = `${operativos} de ${total} operativos`;
+
+            const elKpiInopCount = document.getElementById('audit-kpi-inoperativo-count');
+            if (elKpiInopCount) elKpiInopCount.innerText = inoperativos;
+            const elKpiInopBadge = document.getElementById('audit-kpi-inoperativo-badge');
+            if (elKpiInopBadge) elKpiInopBadge.innerText = `${pctInoperativo}%`;
+
+            // 2. NUEVO KPI DE ESTADO EN TIEMPO REAL (TERMINADOS vs PENDIENTES)
+            const elCountTerm = document.getElementById('audit-kpi-count-terminado');
+            if (elCountTerm) elCountTerm.innerText = terminados;
+            const elPctTerm = document.getElementById('audit-kpi-pct-terminado');
+            if (elPctTerm) elPctTerm.innerText = `${pctTerminado}%`;
+
+            const elCountPend = document.getElementById('audit-kpi-count-pendiente');
+            if (elCountPend) elCountPend.innerText = pendientes;
+            const elPctPend = document.getElementById('audit-kpi-pct-pendiente');
+            if (elPctPend) elPctPend.innerText = `${pctPendiente}%`;
+
+            document.querySelectorAll('.audit-kpi-total-ref').forEach(el => el.innerText = total);
+            const elEstadoTotal = document.getElementById('audit-kpi-estado-total-txt');
+            if (elEstadoTotal) elEstadoTotal.innerText = `${total} ${total === 1 ? 'equipo' : 'equipos'}`;
+
+            const elRatioText = document.getElementById('audit-kpi-ratio-text');
+            if (elRatioText) elRatioText.innerText = `${terminados} de ${total} Terminados (${pctTerminado}%)`;
+
+            const elBarTerm = document.getElementById('audit-kpi-bar-terminados');
+            if (elBarTerm) elBarTerm.style.width = `${pctTerminado}%`;
+            const elBarPend = document.getElementById('audit-kpi-bar-pendientes');
+            if (elBarPend) elBarPend.style.width = `${pctPendiente}%`;
+
+            const elBarTxtTerm = document.getElementById('audit-kpi-bar-txt-terminado');
+            if (elBarTxtTerm) elBarTxtTerm.innerText = `${terminados} (${pctTerminado}%)`;
+            const elBarTxtPend = document.getElementById('audit-kpi-bar-txt-pendiente');
+            if (elBarTxtPend) elBarTxtPend.innerText = `${pendientes} (${pctPendiente}%)`;
+
+            // 3. CALCULAR REPUESTOS GRADO D POR CADA PIEZA
             const repuestosCounts = {};
             let totalPiezasReemplazo = 0;
 
@@ -6589,10 +6767,14 @@
                 totalPiezasReemplazo += count;
             });
 
-            const kpiRepuestos = document.getElementById('audit-kpi-total-repuestos');
-            const summaryText = document.getElementById('audit-repuestos-summary-text');
-            if (kpiRepuestos) kpiRepuestos.innerText = totalPiezasReemplazo;
-            if (summaryText) summaryText.innerText = `${totalPiezasReemplazo} repuestos requeridos (D)`;
+            const elTotalRep = document.getElementById('audit-kpi-total-repuestos');
+            if (elTotalRep) elTotalRep.innerText = totalPiezasReemplazo;
+
+            const elRepSummary = document.getElementById('audit-repuestos-summary-text');
+            if (elRepSummary) elRepSummary.innerText = `${totalPiezasReemplazo} repuestos requeridos (D)`;
+
+            const statusText = document.getElementById('audit-status-text');
+            if (statusText) statusText.innerHTML = `<span><strong>${total}</strong> equipos</span> • <span class="text-emerald-700 font-semibold">✅ ${terminados} Terminados</span> • <span class="text-amber-700 font-semibold">⏳ ${pendientes} Pendientes</span> • <span class="text-rose-700 font-bold">❌ ${inoperativos} Inoperativos/Averiados</span>`;
 
             // Renderizar tabla de Repuestos Grado D
             const repTbody = document.getElementById('auditRepuestosTableBody');
@@ -6615,61 +6797,70 @@
             if (!panel || panel.classList.contains('hidden') || typeof Chart === 'undefined') return;
 
             // Destruir gráficos anteriores
-            if (auditChartRepuestos) auditChartRepuestos.destroy();
             if (auditChartCond) auditChartCond.destroy();
             if (auditChartTipo) auditChartTipo.destroy();
 
-            // Gráfico Horizontal de Repuestos Grado D
-            const canvasRep = document.getElementById('chartAuditRepuestosD');
-            if (canvasRep) {
-                auditChartRepuestos = new Chart(canvasRep, {
-                    type: 'bar',
+            // Gráfico de Condición: Inoperativos SIEMPRE en color rojo (#ef4444)
+            const condCounts = {};
+            auditRowsData.forEach(r => {
+                const c = r['CONDICION'] || 'SIN ESPECIFICAR';
+                condCounts[c] = (condCounts[c] || 0) + 1;
+            });
+
+            const condLabels = Object.keys(condCounts);
+            const condColors = condLabels.map(label => {
+                const u = String(label).toUpperCase();
+                if (u.includes('INOPERATIV') || u.includes('AVERIAD')) return '#ef4444'; // ROJO VIBRANTE
+                if (u === 'OPERATIVO') return '#10b981'; // VERDE ESMERALDA
+                if (u.includes('OBSERV')) return '#0284c7'; // AZUL CELESTE
+                if (u === 'REQUERIMIENTO') return '#f59e0b'; // AMBAR
+                return '#94a3b8'; // GRIS SLATE
+            });
+
+            const canvasCond = document.getElementById('chartAuditCondicion');
+            if (canvasCond) {
+                auditChartCond = new Chart(canvasCond, {
+                    type: 'doughnut',
                     data: {
-                        labels: Object.keys(repuestosCounts),
+                        labels: condLabels,
                         datasets: [{
-                            label: 'Piezas a Reemplazar (D)',
-                            data: Object.values(repuestosCounts),
-                            backgroundColor: '#e11d48',
-                            borderRadius: 4
+                            data: Object.values(condCounts),
+                            backgroundColor: condColors,
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
                         }]
                     },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        indexAxis: 'y',
-                        plugins: { legend: { display: false } },
-                        scales: { x: { ticks: { precision: 0, stepSize: 1 } } }
+                        plugins: {
+                            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } }
+                        }
                     }
                 });
             }
 
-            // Gráfico de Condición
-            const canvasCond = document.getElementById('chartAuditCondicion');
-            if (canvasCond) {
-                const condCounts = {};
-                auditRowsData.forEach(r => { if (r['CONDICION']) condCounts[r['CONDICION']] = (condCounts[r['CONDICION']] || 0) + 1; });
-                auditChartCond = new Chart(canvasCond, {
-                    type: 'doughnut',
-                    data: {
-                        labels: Object.keys(condCounts),
-                        datasets: [{ data: Object.values(condCounts), backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444'] }]
-                    },
-                    options: { responsive: true, maintainAspectRatio: false }
-                });
-            }
-
-            // Gráfico de Tipo
+            // Gráfico de Estado: Terminados vs Pendientes
             const canvasTipo = document.getElementById('chartAuditTipo');
             if (canvasTipo) {
-                const tipoCounts = {};
-                auditRowsData.forEach(r => { if (r['TIPO']) tipoCounts[r['TIPO']] = (tipoCounts[r['TIPO']] || 0) + 1; });
                 auditChartTipo = new Chart(canvasTipo, {
-                    type: 'bar',
+                    type: 'doughnut',
                     data: {
-                        labels: Object.keys(tipoCounts),
-                        datasets: [{ label: 'Cantidad', data: Object.values(tipoCounts), backgroundColor: '#4f46e5' }]
+                        labels: ['TERMINADO', 'PENDIENTE'],
+                        datasets: [{
+                            data: [terminados, pendientes],
+                            backgroundColor: ['#10b981', '#f59e0b'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
                     },
-                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } } }
+                        }
+                    }
                 });
             }
         }
