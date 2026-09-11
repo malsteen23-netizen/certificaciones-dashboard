@@ -1828,6 +1828,8 @@
                                         <th class="p-2 min-w-[200px]">TOUCHPAD</th>
                                         <th class="p-2 min-w-[180px]">BATERIA</th>
                                         <th class="p-2 min-w-[220px]">Observaciones</th>
+                                        <th class="p-2 min-w-[130px]">Cantidad entregada</th>
+                                        <th class="p-2 min-w-[130px]">Cantidad Operativa</th>
                                         <th class="p-2 min-w-[220px]">SE REQUIERE</th>
                                     </tr>
                                 </thead>
@@ -1865,14 +1867,215 @@
 
                 <!-- AUDITING AIO (All-in-One) -->
                 <div id="auditContentAio" class="audit-tab-content hidden space-y-6">
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 text-center max-w-2xl mx-auto my-8">
-                        <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4">
-                            🖥️
+                    <!-- Panel de Gestión de Auditorías Múltiples AIO (Nombre / Identificador) -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 w-full md:w-auto">
+                            <div class="bg-indigo-600 text-white p-3 rounded-xl text-xl shadow-sm shrink-0">
+                                🖥️
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Auditoría AIO Activa:</span>
+                                    <h4 id="auditAioCurrentSessionName" class="text-base font-bold text-slate-800 hover:text-blue-600 cursor-pointer flex items-center gap-1.5" onclick="promptRenameAuditingAioSession()" title="Clic para renombrar esta auditoría">
+                                        <span id="auditAioCurrentSessionNameText">Auditoría AIO #1</span> ✏️
+                                    </h4>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-0.5" id="auditAioCurrentSessionMeta">Identificador activo para este lote técnico de AIO</p>
+                            </div>
                         </div>
-                        <h4 class="text-xl font-bold text-slate-800 mb-2">Auditing AIO (All-in-One)</h4>
-                        <p class="text-sm text-slate-500 mb-6">Módulo independiente para auditoría técnica de equipos All-in-One integrados. Este módulo está listo e integrado a la arquitectura.</p>
-                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600 inline-block">
-                            📌 Estado: Listo para vincular esquema de columnas y diagnóstico específico de AIO.
+
+                        <!-- Selector y Botón Nueva Auditoría AIO -->
+                        <div class="flex items-center gap-2 flex-wrap w-full md:w-auto justify-start md:justify-end">
+                            <label for="auditAioSessionSelect" class="text-xs font-semibold text-slate-600 shrink-0">Mis Auditorías AIO:</label>
+                            <select id="auditAioSessionSelect" onchange="switchAuditingAioSession(this.value)" class="bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition cursor-pointer min-w-[200px] max-w-[260px]">
+                                <!-- Opciones cargadas dinámicamente -->
+                            </select>
+
+                            <button onclick="promptNewAuditingAioSession()" type="button" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition shrink-0" title="Crear una nueva auditoría AIO con su propio nombre y datos">
+                                <span>➕</span> Nueva Auditoría
+                            </button>
+
+                            <button onclick="deleteCurrentAuditingAioSession()" type="button" class="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-xl text-xs font-semibold transition shrink-0" title="Eliminar esta auditoría AIO">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Barra de Acciones Globales Auditing AIO -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex flex-wrap justify-between items-center gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-indigo-50 text-indigo-600 p-2.5 rounded-xl text-xl">
+                                🖥️
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h4 class="text-base font-bold text-slate-800">Herramientas y Datos de Auditing AIO</h4>
+                                    <span class="px-2.5 py-0.5 bg-indigo-100 text-indigo-800 rounded-full text-[10px] font-extrabold uppercase tracking-wide">28 Columnas Específicas</span>
+                                </div>
+                                <p class="text-xs text-slate-500">DataGrid optimizado para equipos All-in-One con diagnóstico de Pantalla, Base, Covers y Hardware integrado.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center flex-wrap gap-2">
+                            <!-- Input oculto para subir Excel AIO -->
+                            <input type="file" id="audit-aio-excel-input" accept=".xlsx, .xls" class="hidden" onchange="handleAuditingAioExcelUpload(event)">
+                            
+                            <button onclick="document.getElementById('audit-aio-excel-input').click()" class="px-3.5 py-2 bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                                <span>📤</span> Cargar Excel (.xlsx)
+                            </button>
+
+                            <button onclick="exportAuditingAioToXLSX()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                                <span>📥</span> Descargar Excel (.xlsx)
+                            </button>
+
+                            <div class="h-6 w-[1px] bg-slate-200 mx-1"></div>
+
+                            <button onclick="addNewAuditingAioRow(1)" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                                <span>➕</span> Fila
+                            </button>
+                            <button onclick="addNewAuditingAioRow(5)" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold transition" title="Agregar 5 filas">
+                                +5
+                            </button>
+
+                            <div class="h-6 w-[1px] bg-slate-200 mx-1"></div>
+
+                            <button onclick="toggleAuditingAioDashboard()" id="btnToggleAuditingAioDash" class="px-3.5 py-2 bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                                <span>📊</span> Dashboard & Repuestos
+                            </button>
+
+                            <button onclick="window.open('/auditing_aio.html', '_blank')" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition" title="Abrir en ventana completa">
+                                <span>🔲</span> Pantalla Completa
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Panel Desplegable: Dashboard & KPIs & Repuestos AIO -->
+                    <div id="audit-aio-dashboard-panel" class="hidden space-y-6 bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-inner">
+                        <!-- Fila 1: KPIs Principales -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-medium text-slate-500">Total Auditados AIO</span>
+                                    <span class="p-1.5 bg-indigo-50 text-indigo-600 rounded-lg text-xs">🖥️</span>
+                                </div>
+                                <p id="kpi-aio-total" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+                                <p class="text-[10px] text-slate-400 mt-0.5">Equipos en la auditoría activa</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-medium text-slate-500">% Operativos</span>
+                                    <span class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg text-xs">✅</span>
+                                </div>
+                                <p id="kpi-aio-operativo-pct" class="text-2xl font-bold text-emerald-600 mt-1">0%</p>
+                                <p class="text-[10px] text-emerald-600 mt-0.5" id="kpi-aio-operativo-sub">0 operativos</p>
+                            </div>
+                            <div class="bg-rose-50 p-4 rounded-xl border border-rose-300 shadow-sm">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-rose-700 flex items-center gap-1">
+                                        ⚠️ Inoperativos / Averiados
+                                    </span>
+                                    <span id="kpi-aio-inoperativo-badge" class="px-2 py-0.5 bg-rose-200 text-rose-800 rounded-full text-[10px] font-bold">0%</span>
+                                </div>
+                                <p id="kpi-aio-inoperativo-pct" class="text-2xl font-bold text-rose-700 mt-1">0</p>
+                                <p class="text-[10px] text-rose-600 mt-0.5">Equipos no operativos</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-medium text-slate-500">Repuestos Críticos (D)</span>
+                                    <span class="p-1.5 bg-rose-50 text-rose-600 rounded-lg text-xs">🔧</span>
+                                </div>
+                                <p id="kpi-aio-repuestos-total" class="text-2xl font-bold text-rose-600 mt-1">0</p>
+                                <p class="text-[10px] text-slate-400 mt-0.5">Componentes que requieren recambio</p>
+                            </div>
+                        </div>
+
+                        <!-- Fila 2: Estimación de Repuestos AIO -->
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3 flex items-center gap-2">
+                                <span>🔧</span> Conteo de Repuestos Dañados Grado D (AIO)
+                            </h4>
+                            <div id="audit-aio-repuestos-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+                                <!-- Generado dinámicamente -->
+                            </div>
+                        </div>
+
+                        <!-- Fila 3: Gráficos -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <h4 class="text-xs font-bold text-slate-700 mb-2">🥧 Condición General (AIO)</h4>
+                                <div class="h-48"><canvas id="chartAuditAioCondicion"></canvas></div>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <h4 class="text-xs font-bold text-slate-700 mb-2">📊 Distribución de Estado (AIO)</h4>
+                                <div class="h-48"><canvas id="chartAuditAioEstado"></canvas></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TABLA EN FILA (DATAGRID AIO: 28 COLUMNAS EXACTAS) -->
+                    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col overflow-hidden">
+                        <div class="overflow-auto max-h-[620px]" id="audit-aio-table-container">
+                            <table class="w-full text-xs text-left border-collapse" id="audit-aio-table">
+                                <thead class="sticky top-0 z-30 bg-slate-100 uppercase text-[10px] font-bold text-slate-600 tracking-wider shadow-sm">
+                                    <tr class="border-b border-slate-300 divide-x divide-slate-200" id="audit-aio-header-row">
+                                        <th class="py-2.5 px-2 text-center audit-sticky-col-1 w-[55px] bg-slate-100">Acción</th>
+                                        <th class="py-2.5 px-2 text-center audit-sticky-col-2 w-[55px] bg-slate-100">N°</th>
+                                        
+                                        <!-- GRUPO VERDE: Identificación, Monitor, Observaciones y Cantidades -->
+                                        <th class="p-2 min-w-[140px] bg-emerald-50 text-emerald-800 border-b-2 border-emerald-400">Serie Revisada</th>
+                                        <th class="p-2 min-w-[150px] bg-emerald-50 text-emerald-800 border-b-2 border-emerald-400">Monitor</th>
+                                        <th class="p-2 min-w-[200px] bg-emerald-50 text-emerald-800 border-b-2 border-emerald-400">Observaciones</th>
+                                        <th class="p-2 min-w-[130px] bg-emerald-50 text-emerald-800 border-b-2 border-emerald-400">Cantidad entregada</th>
+                                        <th class="p-2 min-w-[130px] bg-emerald-50 text-emerald-800 border-b-2 border-emerald-400">Cantidad Operativa</th>
+
+                                        <!-- GRUPO AMARILLO: Modelo y Fecha -->
+                                        <th class="p-2 min-w-[160px] bg-amber-50 text-amber-800 border-b-2 border-amber-400">MODELO ENCONTRADO</th>
+                                        <th class="p-2 min-w-[130px] bg-amber-50 text-amber-800 border-b-2 border-amber-400">FECHA AUDTING</th>
+
+                                        <!-- GRUPO AZUL: Estado, Condición, Técnico, Hardware Base -->
+                                        <th class="p-2 min-w-[130px] bg-blue-50 text-blue-800 border-b-2 border-blue-400">ESTADO</th>
+                                        <th class="p-2 min-w-[170px] bg-blue-50 text-blue-800 border-b-2 border-blue-400">CONDICION</th>
+                                        <th class="p-2 min-w-[150px] bg-blue-50 text-blue-800 border-b-2 border-blue-400">TECNICO</th>
+                                        <th class="p-2 min-w-[240px] bg-blue-50 text-blue-800 border-b-2 border-blue-400">MAINBOARD</th>
+                                        <th class="p-2 min-w-[170px] bg-blue-50 text-blue-800 border-b-2 border-blue-400">PROCESADOR</th>
+                                        <th class="p-2 min-w-[180px] bg-blue-50 text-blue-800 border-b-2 border-blue-400">CRITERIO DEL PROCESADOR</th>
+                                        <th class="p-2 min-w-[180px] bg-blue-50 text-blue-800 border-b-2 border-blue-400">TARJETA WIFI/BT</th>
+
+                                        <!-- GRUPO NARANJA: Almacenamiento -->
+                                        <th class="p-2 min-w-[170px] bg-orange-50 text-orange-800 border-b-2 border-orange-400">DISCO DURO/SOLIDO CAPACIDAD</th>
+                                        <th class="p-2 min-w-[180px] bg-orange-50 text-orange-800 border-b-2 border-orange-400">CONDICION DEL HDD/SDD</th>
+
+                                        <!-- GRUPO CELESTE: Memorias RAM -->
+                                        <th class="p-2 min-w-[180px] bg-cyan-50 text-cyan-800 border-b-2 border-cyan-400">CRITERIO MEMORIA BANCO 01</th>
+                                        <th class="p-2 min-w-[180px] bg-cyan-50 text-cyan-800 border-b-2 border-cyan-400">CRITERIO MEMORIA BANCO 02</th>
+                                        <th class="p-2 min-w-[180px] bg-cyan-50 text-cyan-800 border-b-2 border-cyan-400">CRITERIO MEMORIA INTEGRADA</th>
+                                        <th class="p-2 min-w-[140px] bg-cyan-50 text-cyan-800 border-b-2 border-cyan-400">CAPACIDAD DE MEMORIA TOTAL</th>
+                                        <th class="p-2 min-w-[180px] bg-cyan-50 text-cyan-800 border-b-2 border-cyan-400">MEMORIA BANCO 01 CAPACIDAD Y BUSS</th>
+                                        <th class="p-2 min-w-[180px] bg-cyan-50 text-cyan-800 border-b-2 border-cyan-400">MEMORIA BANCO 02 CAPACIDAD Y BUS</th>
+                                        <th class="p-2 min-w-[140px] bg-cyan-50 text-cyan-800 border-b-2 border-cyan-400">MEMORIA INTEGRADA CAPACIDAD</th>
+
+                                        <!-- GRUPO AZUL MARINO: Chasis, Pantalla, Teclado y Base AIO -->
+                                        <th class="p-2 min-w-[200px] bg-indigo-50 text-indigo-800 border-b-2 border-indigo-400">BACK COVER</th>
+                                        <th class="p-2 min-w-[200px] bg-indigo-50 text-indigo-800 border-b-2 border-indigo-400">FRONT COVER</th>
+                                        <th class="p-2 min-w-[220px] bg-indigo-50 text-indigo-800 border-b-2 border-indigo-400">PANTALLA</th>
+                                        <th class="p-2 min-w-[200px] bg-indigo-50 text-indigo-800 border-b-2 border-indigo-400">TECLADO</th>
+                                        <th class="p-2 min-w-[190px] bg-indigo-50 text-indigo-800 border-b-2 border-indigo-400">BASE</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="audit-aio-table-body" class="divide-y divide-slate-200">
+                                    <!-- Generación dinámica -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Barra de estado inferior AIO -->
+                        <div class="px-4 py-3 border-t border-slate-200 bg-slate-50 flex justify-between items-center text-xs text-slate-500">
+                            <span id="audit-aio-status-text">0 filas cargadas</span>
+                            <div class="flex items-center gap-3">
+                                <span class="text-rose-600 font-semibold" id="audit-aio-repuestos-summary-text">0 repuestos requeridos (D)</span>
+                                <span class="text-slate-300">|</span>
+                                <button onclick="clearAuditingAioGrid()" class="text-slate-400 hover:text-rose-600 transition font-medium">Vaciar Tabla</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -3593,6 +3796,8 @@
 
             if (targetId === 'auditContentLaptop') {
                 renderAuditingGrid();
+            } else if (targetId === 'auditContentAio') {
+                renderAuditingAioGrid();
             }
         }
 
@@ -3629,7 +3834,12 @@
             } else if (tabName === 'cursos') {
                 cargarCursos();
             } else if (tabName === 'auditing') {
-                initAuditingLaptopModule();
+                const aioVisible = document.getElementById('auditContentAio') && !document.getElementById('auditContentAio').classList.contains('hidden');
+                if (aioVisible) {
+                    renderAuditingAioGrid();
+                } else {
+                    initAuditingLaptopModule();
+                }
             }
         }
 
@@ -5652,6 +5862,8 @@
                     const target = e.currentTarget.getAttribute('data-target');
                     if (target === 'auditContentLaptop') {
                         handleAuditLaptopTabClick();
+                    } else if (target === 'auditContentAio') {
+                        handleAuditAioTabClick();
                     }
                     switchSubTabAuditing(target);
                 });
@@ -6194,6 +6406,8 @@
             "TOUCHPAD": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'B - SE OBSERVA SUPERFICIE LUSTROSA', 'D - BOTONES ROTOS', 'D - FALLA ALEATORIA', 'D - FALTA TOUCHPAD', 'POR REVISAR'] },
             "BATERIA": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'B - ALERTA EN TEST', 'B - BAJA AUTONOMÍA', 'D - FALTANTE', 'D - DAÑADA'] },
             "Observaciones": { type: "text" },
+            "Cantidad entregada": { type: "text" },
+            "Cantidad Operativa": { type: "text" },
             "SE REQUIERE": { type: "text" }
         };
 
@@ -6412,6 +6626,7 @@
                 else if (k === 'ESTADO') rec[k] = 'TERMINADO';
                 else if (k === 'CONDICION') rec[k] = 'OPERATIVO';
                 else if (k === 'TIPO') rec[k] = 'LAPTOP';
+                else if (k === 'Cantidad entregada' || k === 'Cantidad Operativa') rec[k] = '1';
                 else rec[k] = '';
             });
             return rec;
@@ -6860,6 +7075,663 @@
                         plugins: {
                             legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } } }
                         }
+                    }
+                });
+            }
+        }
+
+        // ==========================================
+        // MÓDULO AUDITING AIO (ALL-IN-ONE) - 28 COLUMNAS ESPECÍFICAS
+        // ==========================================
+        const AUDIT_AIO_SCHEMA = {
+            "Serie Revisada": { type: "text", placeholder: "Serie revisada..." },
+            "Monitor": { type: "text", placeholder: "Monitor / pulgadas..." },
+            "Observaciones": { type: "text", placeholder: "Observaciones..." },
+            "Cantidad entregada": { type: "text", default: "1" },
+            "Cantidad Operativa": { type: "text", default: "1" },
+            "MODELO ENCONTRADO": { type: "text", placeholder: "Modelo encontrado..." },
+            "FECHA AUDTING": { type: "date" },
+            "ESTADO": { type: "select", options: ['TERMINADO', 'PENDIENTE'], default: 'TERMINADO' },
+            "CONDICION": { type: "select", options: ['OPERATIVO', 'OPERATIVO CON OBSERVCIONES', 'REQUERIMIENTO', 'INOPERATIVA', 'INOPERATIVO', 'AVERIADO'], default: 'OPERATIVO' },
+            "TECNICO": { type: "text", placeholder: "Nombre técnico..." },
+            "MAINBOARD": { type: "select", options: [
+                'A - OPTIMAS CONDICIONES', 'C - ENTRADA DE AUDIO DAÑADO / PARLANTE MALOGRADO',
+                'C - SLOT DE MEMORIA DAÑADO', 'C - PUERTO EHTERNET DAÑADO', 'C - ENTRADA DE VIDEO DAÑADA',
+                'C - PUERTO USB DAÑADO', 'D - FALLA ALEATORIA', 'D - PASSWORD EN BIOS',
+                'D - NO EMITE IMAGEN', 'D - NO ENCIENDE', 'D - SIN MAINBOARD', 'D - FAN ACELERA',
+                'D - FALLA PUERTO DE CARGA', 'POR REVISAR'
+            ]},
+            "PROCESADOR": { type: "text", placeholder: "Procesador..." },
+            "CRITERIO DEL PROCESADOR": { type: "select", options: ['OPTIMAS CONDICIONES', 'TIENE PINES ROTOS', 'NO TIENE PROCESADOR', 'POR REVISAR'] },
+            "TARJETA WIFI/BT": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'C - TARJETA DAÑADA / FALLA ALEATORIA', 'POR REVISAR'] },
+            "DISCO DURO/SOLIDO CAPACIDAD": { type: "select", options: [
+                '128 GB SSD M.2', '256 GB SSD M.2', '512 GB SSD M.2', '1 TB SSD M.2', '2 TB SSD M.2',
+                '3 TB SSD M.2', '4 TB SSD M.2', '250 GB', '500 GB', '1 TB', 'D - NO TIENE'
+            ]},
+            "CONDICION DEL HDD/SDD": { type: "select", options: [
+                'A - OPTIMAS CONDICIONES', 'B - SECTORES DAÑADOS', 'B - RECALENTAMIENTO',
+                'B - SONIDO EXTRAÑO', 'D - NO ES DETECTADO', 'D - NO TIENE DISCO', 'POR REVISAR'
+            ]},
+            "CRITERIO MEMORIA BANCO 01": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'D - NO ES DETECTADA', 'D - NO TIENE MEMORIA', 'NO INCLUYE / VACIO', 'POR REVISAR'] },
+            "CRITERIO MEMORIA BANCO 02": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'D - NO ES DETECTADA', 'D - NO TIENE MEMORIA', 'NO INCLUYE / VACIO', 'POR REVISAR'] },
+            "CRITERIO MEMORIA INTEGRADA": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'D - NO ES DETECTADA', 'D - NO TIENE MEMORIA', 'NO INCLUYE / VACIO', 'POR REVISAR'] },
+            "CAPACIDAD DE MEMORIA TOTAL": { type: "select", options: ['4 GB', '8 GB', '16 GB', '24 GB', '32 GB', '64 GB', '128 GB'] },
+            "MEMORIA BANCO 01 CAPACIDAD Y BUSS": { type: "text", placeholder: "8GB 3200MHz..." },
+            "MEMORIA BANCO 02 CAPACIDAD Y BUS": { type: "text", placeholder: "8GB 3200MHz..." },
+            "MEMORIA INTEGRADA CAPACIDAD": { type: "select", options: ['4 GB', '8 GB', '16 GB', '24 GB', '32 GB', '64 GB', '128 GB'] },
+            "BACK COVER": { type: "select", options: [
+                'A - OPTIMAS CONDICIONES', 'B - CASE / BEZEL / MARCOS QUINADO LEVE', 'B - CASE / BEZEL / MARCOS RAYADO LEVE',
+                'B - MANCHAS', 'C - ROTO / RAJADO', 'D - ROTO / RAJADO', 'POR REVISAR'
+            ]},
+            "FRONT COVER": { type: "select", options: [
+                'A - OPTIMAS CONDICIONES', 'B - CASE / BEZEL / MARCOS QUINADO LEVE', 'B - CASE / BEZEL / MARCOS RAYADO LEVE',
+                'B - MANCHAS', 'C - ROTO / RAJADO', 'D - ROTO / RAJADO', 'POR REVISAR'
+            ]},
+            "PANTALLA": { type: "select", options: [
+                'A - OPTIMAS CONDICIONES', 'B - DE 1 A 4 PIXEL QUEMADO', 'B - HASTA 2cm CON MANCHA',
+                'B - 1 A 3 RAYAS', 'C - FLEX ROTO', 'D - 4 A MAS PIXEL QUEMADO', 'D 2 A MAS RAYAS SUPERFICIALES',
+                'D - RAYA VERTICAL Y/O HORIZONTAL', 'D - IMAGEN TENUE', 'D - SIN PANTALLA', 'D - TOUCH NO FUNCIONA', 'D - ROTO', 'POR REVISAR'
+            ]},
+            "TECLADO": { type: "select", options: [
+                'A - OPTIMAS CONDICIONES', 'B - MENOS DE 2 TECLAS DESPINTADAS', 'B - TECLADO LUSTROSO',
+                'B - SIN TRACK POINT', 'D - MAS DE 3 TECLAS DESPINTADAS', 'D - TECLAS NO FUNCIONAN', 'D - SIN TECLADO', 'D - ROTO', 'POR REVISAR'
+            ]},
+            "BASE": { type: "select", options: [
+                'A - OPTIMAS CONDICIONES', 'B - CASE / BEZEL / MARCOS QUINADO LEVE', 'B - CASE / BEZEL / MARCOS RAYADO LEVE',
+                'B - MANCHAS', 'C - ROTO / RAJADO', 'D - ROTO / RAJADO', 'D - FALTA BASE', 'D - PERNO DAÑADO', 'POR REVISAR'
+            ]}
+        };
+
+        const AUDIT_AIO_COMPONENTES_REPUESTOS = [
+            { key: "PANTALLA", label: "Pantallas LCD/LED" },
+            { key: "BASE", label: "Bases / Soportes AIO" },
+            { key: "BACK COVER", label: "Back Cover AIO" },
+            { key: "FRONT COVER", label: "Front Cover / Bisel AIO" },
+            { key: "TECLADO", label: "Teclados" },
+            { key: "MAINBOARD", label: "Mainboards AIO" },
+            { key: "CONDICION DEL HDD/SDD", label: "Discos HDD/SSD" },
+            { key: "CRITERIO DEL PROCESADOR", label: "Procesadores" },
+            { key: "TARJETA WIFI/BT", label: "Tarjetas WiFi/BT" },
+            { key: "CRITERIO MEMORIA BANCO 01", label: "RAM Banco 01" },
+            { key: "CRITERIO MEMORIA BANCO 02", label: "RAM Banco 02" },
+            { key: "CRITERIO MEMORIA INTEGRADA", label: "RAM Integrada" }
+        ];
+
+        const AUDIT_AIO_COL_KEYS = Object.keys(AUDIT_AIO_SCHEMA);
+        let auditAioRowsData = [];
+        let auditAioSessions = [];
+        let auditAioActiveId = null;
+        let auditAioChartCond = null;
+        let auditAioChartEstado = null;
+
+        function loadAuditingAioSessions() {
+            try {
+                const stored = localStorage.getItem('audit_aio_sessions');
+                if (stored) {
+                    auditAioSessions = JSON.parse(stored);
+                }
+            } catch (e) {
+                auditAioSessions = [];
+            }
+
+            if (!Array.isArray(auditAioSessions) || auditAioSessions.length === 0) {
+                let initialRows = [];
+                try {
+                    const oldStored = localStorage.getItem('audit_grid_data_aio');
+                    if (oldStored) initialRows = JSON.parse(oldStored);
+                } catch(e) {}
+
+                if (!Array.isArray(initialRows) || initialRows.length === 0) {
+                    initialRows = [];
+                    for (let i = 0; i < 3; i++) initialRows.push(createEmptyAuditingAioRecord());
+                }
+
+                const initialSession = {
+                    id: 'audit_aio_' + Date.now(),
+                    name: 'Auditoría AIO #1',
+                    hasCustomName: false,
+                    createdAt: new Date().toISOString().split('T')[0],
+                    rows: initialRows
+                };
+                auditAioSessions = [initialSession];
+                auditAioActiveId = initialSession.id;
+                saveAllAuditingAioSessions();
+            } else {
+                auditAioActiveId = localStorage.getItem('audit_aio_active_id');
+                const exists = auditAioSessions.some(s => s.id === auditAioActiveId);
+                if (!exists) {
+                    auditAioActiveId = auditAioSessions[0].id;
+                }
+            }
+        }
+
+        function saveAllAuditingAioSessions() {
+            try {
+                localStorage.setItem('audit_aio_sessions', JSON.stringify(auditAioSessions));
+                localStorage.setItem('audit_aio_active_id', auditAioActiveId);
+
+                const currentSession = getCurrentAuditingAioSession();
+                if (currentSession) {
+                    localStorage.setItem('audit_grid_data_aio', JSON.stringify(currentSession.rows || []));
+                }
+            } catch (e) {
+                console.error('Error al guardar sesiones AIO:', e);
+            }
+        }
+
+        function getCurrentAuditingAioSession() {
+            if (!auditAioSessions || auditAioSessions.length === 0) return null;
+            return auditAioSessions.find(s => s.id === auditAioActiveId) || auditAioSessions[0];
+        }
+
+        function updateAuditingAioSessionUI() {
+            const currentSession = getCurrentAuditingAioSession();
+            if (!currentSession) return;
+
+            const nameEl = document.getElementById('auditAioCurrentSessionNameText');
+            if (nameEl) nameEl.textContent = currentSession.name;
+
+            const metaEl = document.getElementById('auditAioCurrentSessionMeta');
+            if (metaEl) {
+                const count = (currentSession.rows || []).length;
+                metaEl.textContent = `Registrado el ${currentSession.createdAt || new Date().toISOString().split('T')[0]} • ${count} ${count === 1 ? 'equipo' : 'equipos'}`;
+            }
+
+            const selectEl = document.getElementById('auditAioSessionSelect');
+            if (selectEl) {
+                selectEl.innerHTML = '';
+                auditAioSessions.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s.id;
+                    const c = (s.rows || []).length;
+                    opt.textContent = `${s.name} (${c} und)`;
+                    if (s.id === currentSession.id) opt.selected = true;
+                    selectEl.appendChild(opt);
+                });
+            }
+        }
+
+        function handleAuditAioTabClick() {
+            loadAuditingAioSessions();
+            const currentSession = getCurrentAuditingAioSession();
+            if (!currentSession) {
+                promptNewAuditingAioSession();
+                return;
+            }
+
+            if (!currentSession.hasCustomName && currentSession.name === 'Auditoría AIO #1') {
+                const entered = prompt('Ingresa un nombre para identificar esta auditoría de AIO (ej: Lote AIO Lenovo IdeaCentre, Sucursal Lima):', currentSession.name);
+                if (entered && entered.trim()) {
+                    currentSession.name = entered.trim();
+                    currentSession.hasCustomName = true;
+                    saveAllAuditingAioSessions();
+                    updateAuditingAioSessionUI();
+                }
+            }
+        }
+
+        function promptNewAuditingAioSession(defaultName) {
+            const suggested = defaultName || `Auditoría AIO #${auditAioSessions.length + 1}`;
+            const name = prompt('Ingresa el nombre o identificador para la nueva auditoría AIO (ej: Lote AIO Lenovo, Cliente BCP):', suggested);
+            if (!name || !name.trim()) return null;
+
+            const newSession = {
+                id: 'audit_aio_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+                name: name.trim(),
+                hasCustomName: true,
+                createdAt: new Date().toISOString().split('T')[0],
+                rows: [createEmptyAuditingAioRecord(), createEmptyAuditingAioRecord(), createEmptyAuditingAioRecord()]
+            };
+
+            auditAioSessions.push(newSession);
+            auditAioActiveId = newSession.id;
+            saveAllAuditingAioSessions();
+            renderAuditingAioGrid();
+            return newSession;
+        }
+
+        function promptRenameAuditingAioSession() {
+            const current = getCurrentAuditingAioSession();
+            if (!current) return;
+            const newName = prompt('Editar nombre o identificador de la auditoría AIO actual:', current.name);
+            if (newName && newName.trim() && newName.trim() !== current.name) {
+                current.name = newName.trim();
+                current.hasCustomName = true;
+                saveAllAuditingAioSessions();
+                updateAuditingAioSessionUI();
+            }
+        }
+
+        function switchAuditingAioSession(sessionId) {
+            if (!sessionId || sessionId === auditAioActiveId) return;
+            auditAioActiveId = sessionId;
+            saveAllAuditingAioSessions();
+            renderAuditingAioGrid();
+        }
+
+        function deleteCurrentAuditingAioSession() {
+            const current = getCurrentAuditingAioSession();
+            if (!current) return;
+
+            if (confirm(`¿Estás seguro de eliminar permanentemente la auditoría AIO "${current.name}" y todos sus registros?`)) {
+                auditAioSessions = auditAioSessions.filter(s => s.id !== current.id);
+                if (auditAioSessions.length === 0) {
+                    const newDefault = {
+                        id: 'audit_aio_' + Date.now(),
+                        name: 'Auditoría AIO #1',
+                        hasCustomName: false,
+                        createdAt: new Date().toISOString().split('T')[0],
+                        rows: [createEmptyAuditingAioRecord(), createEmptyAuditingAioRecord(), createEmptyAuditingAioRecord()]
+                    };
+                    auditAioSessions = [newDefault];
+                }
+                auditAioActiveId = auditAioSessions[0].id;
+                saveAllAuditingAioSessions();
+                renderAuditingAioGrid();
+            }
+        }
+
+        function createEmptyAuditingAioRecord() {
+            const rec = { _id: Date.now() + Math.random().toString(36).substr(2, 9) };
+            AUDIT_AIO_COL_KEYS.forEach(k => {
+                if (k === 'FECHA AUDTING') rec[k] = new Date().toISOString().split('T')[0];
+                else if (k === 'ESTADO') rec[k] = 'TERMINADO';
+                else if (k === 'CONDICION') rec[k] = 'OPERATIVO';
+                else if (k === 'Cantidad entregada' || k === 'Cantidad Operativa') rec[k] = '1';
+                else rec[k] = '';
+            });
+            return rec;
+        }
+
+        function renderAuditingAioGrid() {
+            loadAuditingAioSessions();
+            const currentSession = getCurrentAuditingAioSession();
+            if (!currentSession) return;
+            auditAioRowsData = currentSession.rows || [];
+
+            updateAuditingAioSessionUI();
+
+            const tbody = document.getElementById('audit-aio-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            auditAioRowsData.forEach((row, idx) => {
+                const condVal = String(row['CONDICION'] || '').trim().toUpperCase();
+                const isInop = condVal.includes('INOPERATIV') || condVal.includes('AVERIAD');
+
+                const tr = document.createElement('tr');
+                if (isInop) {
+                    tr.className = "divide-x divide-slate-200 bg-rose-50/40 hover:bg-rose-100/50 border-l-4 border-l-rose-500 transition-colors";
+                } else {
+                    tr.className = "divide-x divide-slate-200 hover:bg-indigo-50/40 transition-colors";
+                }
+                tr.dataset.id = row._id;
+
+                // 1. Acciones
+                const tdActions = document.createElement('td');
+                tdActions.className = "p-1.5 text-center audit-sticky-col-1 bg-white";
+                tdActions.innerHTML = `
+                    <div class="flex items-center justify-center gap-1">
+                        <button onclick="cloneAuditingAioRow('${row._id}')" title="Duplicar" class="p-1 text-slate-400 hover:text-indigo-600 rounded hover:bg-slate-100 transition">
+                            📋
+                        </button>
+                        <button onclick="removeAuditingAioRow('${row._id}')" title="Eliminar" class="p-1 text-slate-400 hover:text-rose-600 rounded hover:bg-slate-100 transition">
+                            🗑️
+                        </button>
+                    </div>
+                `;
+                tr.appendChild(tdActions);
+
+                // 2. Número
+                const tdIndex = document.createElement('td');
+                tdIndex.className = "p-1.5 text-center font-bold text-slate-400 audit-sticky-col-2 bg-white";
+                tdIndex.innerText = idx + 1;
+                tr.appendChild(tdIndex);
+
+                // 3. 28 Columnas exactas de AIO
+                AUDIT_AIO_COL_KEYS.forEach(col => {
+                    const td = document.createElement('td');
+                    td.className = "p-1.5";
+                    td.appendChild(renderAuditingAioCellControl(row, col));
+                    tr.appendChild(td);
+                });
+
+                tbody.appendChild(tr);
+            });
+
+            updateAuditingAioDashboardData();
+        }
+
+        function renderAuditingAioCellControl(row, colName) {
+            const conf = AUDIT_AIO_SCHEMA[colName];
+            const val = row[colName] || '';
+            const upperVal = String(val).trim().toUpperCase();
+
+            if (conf && conf.type === 'select') {
+                const select = document.createElement('select');
+                select.className = "audit-table-cell-input cursor-pointer font-medium";
+
+                const isD = isAuditingReplacementCondition(val);
+                const isInop = upperVal.includes('INOPERATIV') || upperVal.includes('AVERIAD') || upperVal.includes('FALLA') || upperVal.includes('ROTO') || upperVal.includes('NO ENCIENDE') || upperVal.includes('NO FUNCIONA');
+
+                if (colName === 'CONDICION') {
+                    if (isInop) {
+                        select.className = "audit-table-cell-input cursor-pointer font-bold bg-rose-100 text-rose-800 border-2 border-rose-400 focus:ring-rose-500 shadow-sm";
+                    } else if (upperVal === 'OPERATIVO') {
+                        select.className = "audit-table-cell-input cursor-pointer font-semibold text-emerald-700 bg-emerald-50/60 border-emerald-200";
+                    } else if (upperVal.includes('OBSERV')) {
+                        select.className = "audit-table-cell-input cursor-pointer font-semibold text-blue-700 bg-blue-50/60 border-blue-200";
+                    } else if (upperVal === 'REQUERIMIENTO') {
+                        select.className = "audit-table-cell-input cursor-pointer font-semibold text-amber-700 bg-amber-50/60 border-amber-200";
+                    }
+                } else if (colName === 'ESTADO') {
+                    if (upperVal === 'TERMINADO') {
+                        select.className = "audit-table-cell-input cursor-pointer font-bold text-emerald-800 bg-emerald-50/80 border border-emerald-300";
+                    } else if (upperVal === 'PENDIENTE') {
+                        select.className = "audit-table-cell-input cursor-pointer font-bold text-amber-800 bg-amber-50/80 border border-amber-300";
+                    }
+                } else if (isD || isInop) {
+                    select.className = "audit-table-cell-input cursor-pointer font-semibold bg-rose-100 text-rose-800 border border-rose-300";
+                } else if (upperVal === 'A - OPTIMAS CONDICIONES' || upperVal === 'OPERATIVO') {
+                    select.className = "audit-table-cell-input cursor-pointer text-emerald-700";
+                }
+
+                let optsHtml = `<option value="">--</option>`;
+                conf.options.forEach(opt => {
+                    optsHtml += `<option value="${opt}" ${opt === val ? 'selected' : ''}>${opt}</option>`;
+                });
+                select.innerHTML = optsHtml;
+
+                select.onchange = (e) => {
+                    row[colName] = e.target.value;
+                    saveAuditingAioStorage();
+                    renderAuditingAioGrid();
+                };
+                return select;
+            } else {
+                const input = document.createElement('input');
+                input.type = (conf && conf.type === 'date') ? 'date' : 'text';
+                input.value = val;
+                input.className = "audit-table-cell-input";
+                input.placeholder = (conf && conf.placeholder) ? conf.placeholder : "...";
+
+                input.onchange = (e) => {
+                    row[colName] = e.target.value;
+                    saveAuditingAioStorage();
+                    updateAuditingAioDashboardData();
+                };
+                return input;
+            }
+        }
+
+        function addNewAuditingAioRow(count = 1) {
+            for (let i = 0; i < count; i++) auditAioRowsData.push(createEmptyAuditingAioRecord());
+            saveAuditingAioStorage();
+            renderAuditingAioGrid();
+            const container = document.getElementById('audit-aio-table-container');
+            if (container) setTimeout(() => container.scrollTop = container.scrollHeight, 50);
+        }
+
+        function cloneAuditingAioRow(id) {
+            const orig = auditAioRowsData.find(r => r._id === id);
+            if (!orig) return;
+            const clone = { ...orig, _id: Date.now() + Math.random().toString(36).substr(2, 9), 'Serie Revisada': '' };
+            const idx = auditAioRowsData.findIndex(r => r._id === id);
+            auditAioRowsData.splice(idx + 1, 0, clone);
+            saveAuditingAioStorage();
+            renderAuditingAioGrid();
+        }
+
+        function removeAuditingAioRow(id) {
+            if (auditAioRowsData.length <= 1) {
+                alert('Debe quedar al menos una fila en la tabla de auditoría AIO.');
+                return;
+            }
+            auditAioRowsData = auditAioRowsData.filter(r => r._id !== id);
+            saveAuditingAioStorage();
+            renderAuditingAioGrid();
+        }
+
+        function clearAuditingAioGrid() {
+            if (confirm('¿Vaciar todas las filas de la tabla de auditoría AIO actual?')) {
+                auditAioRowsData = [createEmptyAuditingAioRecord()];
+                saveAuditingAioStorage();
+                renderAuditingAioGrid();
+            }
+        }
+
+        function saveAuditingAioStorage() {
+            const current = getCurrentAuditingAioSession();
+            if (current) {
+                current.rows = auditAioRowsData;
+            }
+            saveAllAuditingAioSessions();
+        }
+
+        function handleAuditingAioExcelUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const data = new Uint8Array(evt.target.result);
+                    if (typeof XLSX === 'undefined') {
+                        alert('La librería SheetJS aún no ha terminado de cargar. Por favor reintente en unos segundos.');
+                        return;
+                    }
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const json = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+
+                    if (!json || json.length === 0) {
+                        alert('El archivo seleccionado no contiene filas de datos.');
+                        return;
+                    }
+
+                    const imported = json.map(item => {
+                        const rec = createEmptyAuditingAioRecord();
+                        AUDIT_AIO_COL_KEYS.forEach(col => {
+                            const matchedKey = Object.keys(item).find(k => 
+                                k.trim().toLowerCase() === col.trim().toLowerCase() ||
+                                k.replace(/\r?\n|\r/g, ' ').trim().toLowerCase() === col.replace(/\r?\n|\r/g, ' ').trim().toLowerCase()
+                            );
+                            if (matchedKey && item[matchedKey] !== undefined) {
+                                rec[col] = String(item[matchedKey]).trim();
+                            }
+                        });
+                        return rec;
+                    });
+
+                    const rawFileName = file.name.replace(/\.[^/.]+$/, "");
+                    const currentSession = getCurrentAuditingAioSession();
+                    if (currentSession && (!currentSession.hasCustomName || currentSession.name === 'Auditoría AIO #1')) {
+                        currentSession.name = rawFileName;
+                        currentSession.hasCustomName = true;
+                    }
+
+                    auditAioRowsData = imported;
+                    saveAuditingAioStorage();
+                    renderAuditingAioGrid();
+                    alert(`¡Se importaron con éxito ${imported.length} registros desde "${file.name}" a "${currentSession.name}"!`);
+                } catch (err) {
+                    console.error('Error al importar Excel Auditing AIO:', err);
+                    alert('Error al leer el archivo Excel. Verifique que sea un formato válido (.xlsx / .xls).');
+                } finally {
+                    e.target.value = '';
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function exportAuditingAioToXLSX() {
+            if (!auditAioRowsData || auditAioRowsData.length === 0) {
+                alert('No hay registros de auditoría AIO para exportar.');
+                return;
+            }
+            if (typeof XLSX === 'undefined') {
+                alert('La librería SheetJS aún no ha terminado de cargar.');
+                return;
+            }
+
+            const cleanData = auditAioRowsData.map(r => {
+                const obj = {};
+                AUDIT_AIO_COL_KEYS.forEach(k => {
+                    obj[k] = r[k] || '';
+                });
+                return obj;
+            });
+
+            const currentSession = getCurrentAuditingAioSession();
+            const sessionNameClean = (currentSession ? currentSession.name : 'AIO').replace(/[^a-zA-Z0-9_-]/g, '_');
+
+            const worksheet = XLSX.utils.json_to_sheet(cleanData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "AUDITORIA_AIO");
+
+            const fileName = `AUDITING_AIO_${sessionNameClean}_${new Date().toISOString().slice(0,10)}.xlsx`;
+            XLSX.writeFile(workbook, fileName);
+        }
+
+        function toggleAuditingAioDashboard() {
+            const panel = document.getElementById('audit-aio-dashboard-panel');
+            const btn = document.getElementById('btnToggleAuditingAioDash');
+            if (!panel || !btn) return;
+
+            const isHidden = panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !isHidden);
+            btn.classList.toggle('bg-indigo-600', isHidden);
+            btn.classList.toggle('text-white', isHidden);
+
+            if (isHidden) updateAuditingAioDashboardData();
+        }
+
+        function updateAuditingAioDashboardData() {
+            const total = auditAioRowsData.length;
+            const terminados = auditAioRowsData.filter(r => (r['ESTADO'] || '').trim().toUpperCase() === 'TERMINADO').length;
+            const pendientes = auditAioRowsData.filter(r => (r['ESTADO'] || '').trim().toUpperCase() === 'PENDIENTE').length;
+
+            const inoperativos = auditAioRowsData.filter(r => {
+                const c = String(r['CONDICION'] || '').trim().toUpperCase();
+                return c.includes('INOPERATIV') || c.includes('AVERIAD');
+            }).length;
+
+            const operativos = auditAioRowsData.filter(r => {
+                const c = String(r['CONDICION'] || '').trim().toUpperCase();
+                return c === 'OPERATIVO';
+            }).length;
+
+            const pctTerminado = total ? Math.round((terminados / total) * 100) : 0;
+            const pctInoperativo = total ? Math.round((inoperativos / total) * 100) : 0;
+            const pctOperativo = total ? Math.round((operativos / total) * 100) : 0;
+
+            const elTotal = document.getElementById('kpi-aio-total');
+            if (elTotal) elTotal.innerText = total;
+
+            const elOpPct = document.getElementById('kpi-aio-operativo-pct');
+            if (elOpPct) elOpPct.innerText = `${pctOperativo}%`;
+            const elOpSub = document.getElementById('kpi-aio-operativo-sub');
+            if (elOpSub) elOpSub.innerText = `${operativos} de ${total} operativos`;
+
+            const elInopPct = document.getElementById('kpi-aio-inoperativo-pct');
+            if (elInopPct) elInopPct.innerText = inoperativos;
+            const elInopBadge = document.getElementById('kpi-aio-inoperativo-badge');
+            if (elInopBadge) elInopBadge.innerText = `${pctInoperativo}%`;
+
+            // Repuestos Grado D requeridos para AIO
+            const repCounts = {};
+            let totalPiezasD = 0;
+
+            AUDIT_AIO_COMPONENTES_REPUESTOS.forEach(comp => {
+                const count = auditAioRowsData.filter(r => isAuditingReplacementCondition(r[comp.key])).length;
+                repCounts[comp.label] = count;
+                totalPiezasD += count;
+            });
+
+            const elRepTotal = document.getElementById('kpi-aio-repuestos-total');
+            if (elRepTotal) elRepTotal.innerText = totalPiezasD;
+
+            const elSummaryText = document.getElementById('audit-aio-repuestos-summary-text');
+            if (elSummaryText) elSummaryText.innerText = `${totalPiezasD} repuestos requeridos (D)`;
+
+            const statusText = document.getElementById('audit-aio-status-text');
+            if (statusText) statusText.innerHTML = `<span><strong>${total}</strong> equipos AIO</span> • <span class="text-emerald-700 font-semibold">✅ ${terminados} Terminados</span> • <span class="text-amber-700 font-semibold">⏳ ${pendientes} Pendientes</span> • <span class="text-rose-700 font-bold">❌ ${inoperativos} Inoperativos/Averiados</span>`;
+
+            // Renderizar repuestos AIO en grid de tarjetas pequeñas
+            const repGrid = document.getElementById('audit-aio-repuestos-grid');
+            if (repGrid) {
+                repGrid.innerHTML = AUDIT_AIO_COMPONENTES_REPUESTOS.map(c => {
+                    const cnt = repCounts[c.label] || 0;
+                    const isFailing = cnt > 0;
+                    return `
+                        <div class="p-2.5 rounded-xl border ${isFailing ? 'bg-rose-50 border-rose-300' : 'bg-slate-50 border-slate-200'} flex flex-col justify-between">
+                            <span class="text-[10px] font-semibold ${isFailing ? 'text-rose-800' : 'text-slate-600'} line-clamp-1">${c.label}</span>
+                            <span class="text-base font-black ${isFailing ? 'text-rose-600' : 'text-slate-400'} mt-1">${cnt} und.</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const panel = document.getElementById('audit-aio-dashboard-panel');
+            if (!panel || panel.classList.contains('hidden') || typeof Chart === 'undefined') return;
+
+            if (auditAioChartCond) auditAioChartCond.destroy();
+            if (auditAioChartEstado) auditAioChartEstado.destroy();
+
+            const condCounts = {};
+            auditAioRowsData.forEach(r => {
+                const c = r['CONDICION'] || 'SIN ESPECIFICAR';
+                condCounts[c] = (condCounts[c] || 0) + 1;
+            });
+
+            const condLabels = Object.keys(condCounts);
+            const condColors = condLabels.map(label => {
+                const u = String(label).toUpperCase();
+                if (u.includes('INOPERATIV') || u.includes('AVERIAD')) return '#ef4444';
+                if (u === 'OPERATIVO') return '#10b981';
+                if (u.includes('OBSERV')) return '#0284c7';
+                if (u === 'REQUERIMIENTO') return '#f59e0b';
+                return '#94a3b8';
+            });
+
+            const canvasCond = document.getElementById('chartAuditAioCondicion');
+            if (canvasCond) {
+                auditAioChartCond = new Chart(canvasCond, {
+                    type: 'doughnut',
+                    data: {
+                        labels: condLabels,
+                        datasets: [{
+                            data: Object.values(condCounts),
+                            backgroundColor: condColors,
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } }
+                    }
+                });
+            }
+
+            const canvasEstado = document.getElementById('chartAuditAioEstado');
+            if (canvasEstado) {
+                auditAioChartEstado = new Chart(canvasEstado, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['TERMINADO', 'PENDIENTE'],
+                        datasets: [{
+                            data: [terminados, pendientes],
+                            backgroundColor: ['#10b981', '#f59e0b'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } } } }
                     }
                 });
             }
