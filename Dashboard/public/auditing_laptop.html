@@ -338,12 +338,21 @@
               <th class="p-2 min-w-[180px]">MEMORIA BANCO 01 CAPACIDAD Y BUSS</th>
               <th class="p-2 min-w-[180px]">CRITERIO MEMORIA BANCO 02</th>
               <th class="p-2 min-w-[180px]">MEMORIA BANCO 02 CAPACIDAD Y BUS</th>
+              <th class="p-2 min-w-[180px]">CRITERIO DE LA MEMORIA 03</th>
+              <th class="p-2 min-w-[180px]">CAPACIDAD MEMORIA 03</th>
               <th class="p-2 min-w-[180px]">CRITERIO MEMORIA INTEGRADA</th>
               <th class="p-2 min-w-[140px]">CAPACIDAD DE MEMORIA TOTAL</th>
               <th class="p-2 min-w-[140px]">MEMORIA INTEGRADA CAPACIDAD</th>
               <th class="p-2 min-w-[210px]">BACK COVER LCD</th>
               <th class="p-2 min-w-[210px]">BEZEL LCD</th>
               <th class="p-2 min-w-[220px]">BOTTOM COVER/TAPA/COVER BASE</th>
+              <th class="p-2 min-w-[200px]">BACK COVER</th>
+              <th class="p-2 min-w-[200px]">FRONT COVER</th>
+              <th class="p-2 min-w-[190px]">BASE</th>
+              <th class="p-2 min-w-[190px]">CASES</th>
+              <th class="p-2 min-w-[190px]">MASCARA FRONTAL</th>
+              <th class="p-2 min-w-[190px]">FUENTE DE PODER</th>
+              <th class="p-2 min-w-[180px]">LECTORAS DE DVD</th>
               <th class="p-2 min-w-[210px]">PalmRest/TOP COVER</th>
               <th class="p-2 min-w-[170px]">CAMARA</th>
               <th class="p-2 min-w-[170px]">MICROFONO</th>
@@ -412,12 +421,42 @@
       "MEMORIA BANCO 01 CAPACIDAD Y BUSS": { type: "text" },
       "CRITERIO MEMORIA BANCO 02": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'D - NO ES DETECTADA', 'D - NO TIENE MEMORIA', 'NO INCLUYE / VACIO', 'POR REVISAR'] },
       "MEMORIA BANCO 02 CAPACIDAD Y BUS": { type: "text" },
+      "CRITERIO DE LA MEMORIA 03": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'D - NO ES DETECTADA', 'D - NO TIENE MEMORIA', 'NO INCLUYE / VACIO', 'POR REVISAR'] },
+      "CAPACIDAD MEMORIA 03": { type: "text" },
       "CRITERIO MEMORIA INTEGRADA": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'D - NO ES DETECTADA', 'D - NO TIENE MEMORIA', 'NO INCLUYE / VACIO', 'POR REVISAR'] },
       "CAPACIDAD DE MEMORIA TOTAL": { type: "select", options: ['4 GB', '8 GB', '16 GB', '24 GB', '32 GB', '64 GB', '128 GB'] },
       "MEMORIA INTEGRADA CAPACIDAD": { type: "select", options: ['4 GB', '8 GB', '16 GB', '24 GB', '32 GB', '64 GB', '128 GB'] },
       "BACK COVER LCD": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'B - CASE / BEZEL / MARCOS QUINADO LEVE', 'B - CASE / BEZEL / MARCOS RAYADO LEVE', 'B - MANCHAS', 'C - ROTO / RAJADO', 'D - ROTO / RAJADO'] },
       "BEZEL LCD": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'B - CASE / BEZEL / MARCOS QUINADO LEVE', 'B - CASE / BEZEL / MARCOS RAYADO LEVE', 'B - MANCHAS', 'D - ROTO / RAJADO'] },
       "BOTTOM COVER/TAPA/COVER BASE": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'B - CASE / BEZEL / MARCOS QUINADO LEVE', 'B - CASE / BEZEL / MARCOS RAYADO LEVE', 'B - MANCHAS', 'D - ROTO / RAJADO', 'D - BOTONES NO FUNCIONAN'] },
+      "BACK COVER": { type: "select", options: [
+        'A - OPTIMAS CONDICIONES', 'B - CASE / BEZEL / MARCOS QUINADO LEVE', 'B - CASE / BEZEL / MARCOS RAYADO LEVE',
+        'B - MANCHAS', 'C - ROTO / RAJADO', 'D - ROTO / RAJADO', 'POR REVISAR'
+      ]},
+      "FRONT COVER": { type: "select", options: [
+        'A - OPTIMAS CONDICIONES', 'B - CASE / BEZEL / MARCOS QUINADO LEVE', 'B - CASE / BEZEL / MARCOS RAYADO LEVE',
+        'B - MANCHAS', 'C - ROTO / RAJADO', 'D - ROTO / RAJADO', 'POR REVISAR'
+      ]},
+      "BASE": { type: "select", options: [
+        'A - OPTIMAS CONDICIONES', 'B - CASE / BEZEL / MARCOS QUINADO LEVE', 'B - CASE / BEZEL / MARCOS RAYADO LEVE',
+        'B - MANCHAS', 'C - ROTO / RAJADO', 'D - ROTO / RAJADO', 'D - FALTA BASE', 'D - PERNO DAÑADO', 'POR REVISAR'
+      ]},
+      "CASES": { type: "select", options: [
+        'A - OPTIMAS CONDICIONES', 'B - CASE / BEZEL / MARCOS QUINADO LEVE', 'B - CASE / BEZEL / MARCOS RAYADO LEVE',
+        'B - MANCHAS', 'C - ROTO / RAJADO', 'D - ROTO / RAJADO', 'POR REVISAR'
+      ]},
+      "MASCARA FRONTAL": { type: "select", options: [
+        'A - OPTIMAS CONDICIONES', 'B - CASE / BEZEL / MARCOS QUINADO LEVE', 'B - CASE / BEZEL / MARCOS RAYADO LEVE',
+        'B - MANCHAS', 'C - ROTO / RAJADO', 'D - ROTO / RAJADO', 'POR REVISAR'
+      ]},
+      "FUENTE DE PODER": { type: "select", options: [
+        'A - OPTIMAS CONDICIONES', 'C - FAN RUIDOSO / DEFECTUOSO', 'D - NO ENCIENDE',
+        'D - VOLTAJE INESTABLE / CRITICO', 'D - SIN FUENTE DE PODER', 'POR REVISAR'
+      ]},
+      "LECTORAS DE DVD": { type: "select", options: [
+        'A - OPTIMAS CONDICIONES', 'B - BANDEJA ATASCADA LEVE', 'D - NO LEE',
+        'D - NO EXPULSA', 'NO INCLUYE / SIN LECTORA', 'POR REVISAR'
+      ]},
       "PalmRest/TOP COVER": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'C - BOTONES NO FUNCIONAN', 'B - CASE / BEZEL / MARCOS QUINADO LEVE', 'B - CASE / BEZEL / MARCOS RAYADO LEVE', 'B - MANCHAS', 'D - ROTO / RAJADO'] },
       "CAMARA": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'D - NO FUNCIONA', 'POR REVISAR'] },
       "MICROFONO": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'D - NO FUNCIONA', 'POR REVISAR'] },
@@ -442,6 +481,13 @@
     // Componentes físicos auditados para requerimiento de repuesto (Grado D)
     const COMPONENTES_REPUESTOS = [
       { key: "PANTALLA", label: "Pantallas LCD/LED" },
+      { key: "BASE", label: "Bases / Soportes AIO" },
+      { key: "BACK COVER", label: "Back Cover AIO" },
+      { key: "FRONT COVER", label: "Front Cover / Bisel AIO" },
+      { key: "CASES", label: "Cases / Gabinetes" },
+      { key: "MASCARA FRONTAL", label: "Máscara Frontal" },
+      { key: "FUENTE DE PODER", label: "Fuentes de Poder" },
+      { key: "LECTORAS DE DVD", label: "Lectoras de DVD" },
       { key: "BACK COVER LCD", label: "Back Cover LCD" },
       { key: "BEZEL LCD", label: "Bezel / Marco LCD" },
       { key: "BOTTOM COVER/TAPA/COVER BASE", label: "Bottom Cover / Base" },
@@ -453,7 +499,8 @@
       { key: "MAINBOARD", label: "Mainboards" },
       { key: "CAMARA", label: "Cámaras" },
       { key: "PARLANTE", label: "Parlantes" },
-      { key: "MICROFONO", label: "Micrófonos" }
+      { key: "MICROFONO", label: "Micrófonos" },
+      { key: "CRITERIO DE LA MEMORIA 03", label: "Memorias RAM Banco 03" }
     ];
 
     const COL_KEYS = Object.keys(SCHEMA);
@@ -499,14 +546,70 @@
       'TECLADO'
     ]);
 
+    // Conjunto de columnas que corresponden a equipos tipo DESKTOP
+    const DESKTOP_ALLOWED_COLUMNS = new Set([
+      'TIPO',
+      'Marca y Modelo',
+      'Serie',
+      'Serie Revisada',
+      'Observaciones',
+      'Cantidad entregada',
+      'Cantidad Operativa',
+      'MODELO ENCONTRADO',
+      'FECHA AUDTING',
+      'ESTADO',
+      'CONDICION',
+      'TECNICO',
+      'MAINBOARD',
+      'PROCESADOR',
+      'CRITERIO DEL PROCESADOR',
+      'CRIT. DEL PROCESADOR',
+      'DISCO DURO/SOLIDO CAPACIDAD',
+      'DISCO DURO',
+      'CONDICION DEL HDD/SDD',
+      'CRIT. DEL DISCO DURO',
+      'CAPACIDAD DE MEMORIA TOTAL',
+      'CAPACIDAD TOTAL DE MEMORIA',
+      'MEMORIA BANCO 01 CAPACIDAD Y BUSS',
+      'CAPACIDAD MEMORIA 01',
+      'MEMORIA BANCO 02 CAPACIDAD Y BUS',
+      'CAPACIDAD MEMORIA 02',
+      'CAPACIDAD MEMORIA 03',
+      'CRITERIO MEMORIA BANCO 01',
+      'CRITERIO DE LA MEMORIA 01',
+      'CRITERIO MEMORIA BANCO 02',
+      'CRITERIO DE LA MEMORIA 02',
+      'CRITERIO DE LA MEMORIA 03',
+      'CASES',
+      'MASCARA FRONTAL',
+      'FUENTE DE PODER',
+      'LECTORAS DE DVD'
+    ]);
+
+    // Columnas excluidas para LAPTOP (componentes específicos de Monitor, AIO o Desktop)
+    const LAPTOP_BLOCKED_COLUMNS = new Set([
+      'Monitor',
+      'BACK COVER',
+      'FRONT COVER',
+      'BASE',
+      'CASES',
+      'MASCARA FRONTAL',
+      'FUENTE DE PODER',
+      'LECTORAS DE DVD',
+      'CRITERIO DE LA MEMORIA 03',
+      'CAPACIDAD MEMORIA 03'
+    ]);
+
     function isColumnAllowedForType(tipo, colName) {
       const t = String(tipo || 'LAPTOP').trim().toUpperCase();
+      if (t === 'DESKTOP') {
+        return DESKTOP_ALLOWED_COLUMNS.has(colName);
+      }
       if (t === 'AIO') {
         return AIO_ALLOWED_COLUMNS.has(colName);
       }
       if (t === 'LAPTOP') {
-        if (colName === 'Monitor') return false;
-        return true;
+        return !LAPTOP_BLOCKED_COLUMNS.has(colName);
       }
       return true;
     }
@@ -788,9 +891,14 @@
         }
 
         let optsHtml = `<option value="">--</option>`;
+        let valMatched = false;
         conf.options.forEach(opt => {
+          if (opt === val) valMatched = true;
           optsHtml += `<option value="${opt}" ${opt === val ? 'selected' : ''}>${opt}</option>`;
         });
+        if (val && !valMatched) {
+          optsHtml += `<option value="${val}" selected>${val}</option>`;
+        }
         select.innerHTML = optsHtml;
 
         select.onchange = (e) => {
@@ -878,15 +986,29 @@
             return;
           }
 
-          // Mapear filas leídas respetando los encabezados
+          const COLUMN_ALIASES = {
+            'CRITERIO DEL PROCESADOR': ['CRIT. DEL PROCESADOR', 'CRITERIO PROCESADOR', 'CRIT PROCESADOR', 'CRIT. PROCESADOR'],
+            'DISCO DURO/SOLIDO CAPACIDAD': ['DISCO DURO', 'DISCO DURO / SOLIDO', 'HDD/SSD CAPACIDAD', 'CAPACIDAD DISCO'],
+            'CONDICION DEL HDD/SDD': ['CRIT. DEL DISCO DURO', 'CRITERIO DEL DISCO DURO', 'CRIT. DISCO DURO', 'CRIT DISCO DURO', 'CONDICION DISCO'],
+            'CAPACIDAD DE MEMORIA TOTAL': ['CAPACIDAD TOTAL DE MEMORIA', 'TOTAL MEMORIA', 'MEMORIA TOTAL'],
+            'MEMORIA BANCO 01 CAPACIDAD Y BUSS': ['CAPACIDAD MEMORIA 01', 'MEMORIA BANCO 01', 'MEMORIA 01'],
+            'MEMORIA BANCO 02 CAPACIDAD Y BUS': ['CAPACIDAD MEMORIA 02', 'MEMORIA BANCO 02', 'MEMORIA 02'],
+            'CRITERIO MEMORIA BANCO 01': ['CRITERIO DE LA MEMORIA 01', 'CRIT. DE LA MEMORIA 01', 'CRIT MEMORIA 01', 'CRIT. MEMORIA 01'],
+            'CRITERIO MEMORIA BANCO 02': ['CRITERIO DE LA MEMORIA 02', 'CRIT. DE LA MEMORIA 02', 'CRIT MEMORIA 02', 'CRIT. MEMORIA 02'],
+            'FECHA AUDTING': ['FECHA AUDITING', 'FECHA AUDIT', 'FECHA']
+          };
+
+          // Mapear filas leídas respetando los encabezados y alias
           const imported = json.map(item => {
             const rec = createEmptyRecord();
             COL_KEYS.forEach(col => {
-              // Buscar coincidencia exacta o por nombre sin saltos de línea
-              const matchedKey = Object.keys(item).find(k => 
-                k.trim().toLowerCase() === col.trim().toLowerCase() ||
-                k.replace(/\r?\n|\r/g, ' ').trim().toLowerCase() === col.replace(/\r?\n|\r/g, ' ').trim().toLowerCase()
-              );
+              const aliases = COLUMN_ALIASES[col] || [];
+              const candidates = [col, ...aliases].map(c => c.toLowerCase().trim());
+
+              const matchedKey = Object.keys(item).find(k => {
+                const normKey = k.replace(/\r?\n|\r/g, ' ').trim().toLowerCase();
+                return candidates.includes(normKey);
+              });
               if (matchedKey && item[matchedKey] !== undefined) {
                 rec[col] = String(item[matchedKey]).trim();
               }
