@@ -1798,6 +1798,7 @@
                                         <th class="p-2 min-w-[160px]">Marca y Modelo</th>
                                         <th class="p-2 min-w-[140px]">Serie</th>
                                         <th class="p-2 min-w-[140px]">Serie Revisada</th>
+                                        <th class="p-2 min-w-[150px]">Monitor</th>
                                         <th class="p-2 min-w-[160px]">MODELO ENCONTRADO</th>
                                         <th class="p-2 min-w-[130px]">FECHA AUDITING</th>
                                         <th class="p-2 min-w-[130px]">ESTADO</th>
@@ -6357,6 +6358,7 @@
             "Marca y Modelo": { type: "text" },
             "Serie": { type: "text" },
             "Serie Revisada": { type: "text" },
+            "Monitor": { type: "text", placeholder: "Monitor / pulgadas..." },
             "MODELO ENCONTRADO": { type: "text" },
             "FECHA AUDTING": { type: "date" },
             "ESTADO": { type: "select", options: ['TERMINADO', 'PENDIENTE'] },
@@ -6428,6 +6430,54 @@
         ];
 
         const AUDIT_COL_KEYS = Object.keys(AUDIT_SCHEMA);
+
+        // Conjunto de columnas que corresponden a equipos tipo AIO
+        const AIO_ALLOWED_COLUMNS = new Set([
+            'TIPO',
+            'Serie Revisada',
+            'Monitor',
+            'Observaciones',
+            'Cantidad entregada',
+            'Cantidad Operativa',
+            'MODELO ENCONTRADO',
+            'FECHA AUDTING',
+            'ESTADO',
+            'CONDICION',
+            'TECNICO',
+            'MAINBOARD',
+            'PROCESADOR',
+            'CRITERIO DEL PROCESADOR',
+            'TARJETA WIFI/BT',
+            'DISCO DURO/SOLIDO CAPACIDAD',
+            'CONDICION DEL HDD/SDD',
+            'CRITERIO MEMORIA BANCO 01',
+            'CRITERIO MEMORIA BANCO 02',
+            'CRITERIO MEMORIA INTEGRADA',
+            'CAPACIDAD DE MEMORIA TOTAL',
+            'MEMORIA BANCO 01 CAPACIDAD Y BUSS',
+            'MEMORIA BANCO 02 CAPACIDAD Y BUS',
+            'MEMORIA INTEGRADA CAPACIDAD',
+            'BACK COVER LCD',
+            'BEZEL LCD',
+            'BOTTOM COVER/TAPA/COVER BASE',
+            'BACK COVER',
+            'FRONT COVER',
+            'BASE',
+            'PANTALLA',
+            'TECLADO'
+        ]);
+
+        function isColumnAllowedForType(tipo, colName) {
+            const t = String(tipo || 'LAPTOP').trim().toUpperCase();
+            if (t === 'AIO') {
+                return AIO_ALLOWED_COLUMNS.has(colName);
+            }
+            if (t === 'LAPTOP') {
+                if (colName === 'Monitor') return false;
+                return true;
+            }
+            return true;
+        }
         let auditRowsData = [];
         let auditChartCond = null, auditChartTipo = null, auditChartRepuestos = null;
 
@@ -6685,8 +6735,9 @@
 
                 // 4. Demás Columnas
                 AUDIT_COL_KEYS.filter(k => k !== 'TIPO').forEach(col => {
+                    const isAllowed = isColumnAllowedForType(row['TIPO'], col);
                     const td = document.createElement('td');
-                    td.className = "p-1.5";
+                    td.className = isAllowed ? "p-1.5" : "p-1.5 bg-slate-100/50";
                     td.appendChild(renderAuditingCellControl(row, col));
                     tr.appendChild(td);
                 });
@@ -6701,6 +6752,15 @@
             const conf = AUDIT_SCHEMA[colName];
             const val = row[colName] || '';
             const upperVal = String(val).trim().toUpperCase();
+
+            // Si la columna no corresponde al tipo de equipo seleccionado (ej. AIO), se bloquea
+            if (colName !== 'TIPO' && !isColumnAllowedForType(row['TIPO'], colName)) {
+                const disabledDiv = document.createElement('div');
+                disabledDiv.className = "audit-table-cell-input bg-slate-100 text-slate-400 border-dashed border-slate-300 cursor-not-allowed flex items-center justify-center font-semibold text-[10px] select-none shadow-none";
+                disabledDiv.title = `Columna no aplicable para equipos tipo ${row['TIPO'] || 'AIO'}`;
+                disabledDiv.innerHTML = `<span class="opacity-50 text-slate-400 tracking-wider">🚫 N/A</span>`;
+                return disabledDiv;
+            }
 
             if (conf && conf.type === 'select') {
                 const select = document.createElement('select');
