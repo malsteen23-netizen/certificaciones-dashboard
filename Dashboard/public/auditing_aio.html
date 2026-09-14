@@ -198,6 +198,8 @@
               <th class="py-2.5 px-2 text-center sticky-col-2 w-[55px]">N°</th>
 
               <!-- GRUPO VERDE -->
+              <th class="p-2 min-w-[160px] bg-emerald-50 text-emerald-800 border-b-2 border-emerald-400">Marca y Modelo</th>
+              <th class="p-2 min-w-[140px] bg-emerald-50 text-emerald-800 border-b-2 border-emerald-400">Serie</th>
               <th class="p-2 min-w-[140px] bg-emerald-50 text-emerald-800 border-b-2 border-emerald-400">Serie Revisada</th>
               <th class="p-2 min-w-[150px] bg-emerald-50 text-emerald-800 border-b-2 border-emerald-400">Monitor</th>
               <th class="p-2 min-w-[200px] bg-emerald-50 text-emerald-800 border-b-2 border-emerald-400">Observaciones</th>
@@ -236,6 +238,9 @@
               <th class="p-2 min-w-[220px] bg-indigo-50 text-indigo-800 border-b-2 border-indigo-400">PANTALLA</th>
               <th class="p-2 min-w-[200px] bg-indigo-50 text-indigo-800 border-b-2 border-indigo-400">TECLADO</th>
               <th class="p-2 min-w-[190px] bg-indigo-50 text-indigo-800 border-b-2 border-indigo-400">BASE</th>
+              <th class="p-2 min-w-[170px] bg-indigo-50 text-indigo-800 border-b-2 border-indigo-400">CAMARA</th>
+              <th class="p-2 min-w-[170px] bg-indigo-50 text-indigo-800 border-b-2 border-indigo-400">MICROFONO</th>
+              <th class="p-2 min-w-[170px] bg-indigo-50 text-indigo-800 border-b-2 border-indigo-400">PARLANTE</th>
             </tr>
           </thead>
           <tbody id="table-body" class="divide-y divide-slate-200">
@@ -259,6 +264,8 @@
 
   <script>
     const SCHEMA = {
+      "Marca y Modelo": { type: "text", placeholder: "Marca y modelo..." },
+      "Serie": { type: "text", placeholder: "Serie del equipo..." },
       "Serie Revisada": { type: "text", placeholder: "Serie revisada..." },
       "Monitor": { type: "text", placeholder: "Monitor / pulgadas..." },
       "Observaciones": { type: "text", placeholder: "Observaciones..." },
@@ -314,7 +321,10 @@
       "BASE": { type: "select", options: [
         'A - OPTIMAS CONDICIONES', 'B - CASE / BEZEL / MARCOS QUINADO LEVE', 'B - CASE / BEZEL / MARCOS RAYADO LEVE',
         'B - MANCHAS', 'C - ROTO / RAJADO', 'D - ROTO / RAJADO', 'D - FALTA BASE', 'D - PERNO DAÑADO', 'POR REVISAR'
-      ]}
+      ]},
+      "CAMARA": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'D - NO FUNCIONA', 'POR REVISAR'] },
+      "MICROFONO": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'D - NO FUNCIONA', 'POR REVISAR'] },
+      "PARLANTE": { type: "select", options: ['A - OPTIMAS CONDICIONES', 'D - NO FUNCIONA', 'POR REVISAR'] }
     };
 
     const COMPONENTES_REPUESTOS = [
@@ -324,6 +334,9 @@
       { key: "FRONT COVER", label: "Front Cover / Bisel AIO" },
       { key: "TECLADO", label: "Teclados" },
       { key: "MAINBOARD", label: "Mainboards AIO" },
+      { key: "CAMARA", label: "Cámaras AIO" },
+      { key: "PARLANTE", label: "Parlantes AIO" },
+      { key: "MICROFONO", label: "Micrófonos AIO" },
       { key: "CONDICION DEL HDD/SDD", label: "Discos HDD/SSD" },
       { key: "CRITERIO DEL PROCESADOR", label: "Procesadores" },
       { key: "TARJETA WIFI/BT", label: "Tarjetas WiFi/BT" },
