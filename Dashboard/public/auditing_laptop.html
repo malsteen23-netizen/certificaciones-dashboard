@@ -322,7 +322,6 @@
               <th class="p-2 min-w-[160px]">Marca y Modelo</th>
               <th class="p-2 min-w-[140px]">Serie</th>
               <th class="p-2 min-w-[140px]">Serie Revisada</th>
-              <th class="p-2 min-w-[150px]">Monitor</th>
               <th class="p-2 min-w-[160px]">MODELO ENCONTRADO</th>
               <th class="p-2 min-w-[130px]">FECHA AUDTING</th>
               <th class="p-2 min-w-[130px]">ESTADO</th>
@@ -393,7 +392,6 @@
       "Marca y Modelo": { type: "text" },
       "Serie": { type: "text" },
       "Serie Revisada": { type: "text" },
-      "Monitor": { type: "text", placeholder: "Monitor / pulgadas..." },
       "MODELO ENCONTRADO": { type: "text" },
       "FECHA AUDTING": { type: "date" },
       "ESTADO": { type: "select", options: ['TERMINADO', 'PENDIENTE'] },
@@ -511,7 +509,6 @@
       'Marca y Modelo',
       'Serie',
       'Serie Revisada',
-      'Monitor',
       'Observaciones',
       'Cantidad entregada',
       'Cantidad Operativa',
@@ -586,9 +583,8 @@
       'LECTORAS DE DVD'
     ]);
 
-    // Columnas excluidas para LAPTOP (componentes específicos de Monitor, AIO o Desktop)
+    // Columnas excluidas para LAPTOP (componentes específicos de AIO o Desktop)
     const LAPTOP_BLOCKED_COLUMNS = new Set([
-      'Monitor',
       'BACK COVER',
       'FRONT COVER',
       'BASE',
