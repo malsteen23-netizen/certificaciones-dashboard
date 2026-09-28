@@ -4,3 +4,5 @@ database_backup.sql
 .env
 .DS_Store
 *.log
+cast-repo/
+cast-repo.zip
