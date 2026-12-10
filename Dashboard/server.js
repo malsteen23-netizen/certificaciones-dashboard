@@ -1374,6 +1374,256 @@ app.delete('/api/trabajos/:id', requireRole(['admin']), (req, res) => {
     });
 });
 
+function parseSoporteExcelDate(val) {
+    if (val === null || val === undefined || val === '') return null;
+    if (val instanceof Date && !isNaN(val.getTime())) {
+        return val.toISOString().slice(0, 10);
+    }
+    if (typeof val === 'number' && val > 10000 && val < 100000) {
+        const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+        if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+    }
+    const str = String(val).trim();
+    if (!str) return null;
+    if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+        return str.slice(0, 10);
+    }
+    const dmy = str.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})$/);
+    if (dmy) {
+        const day = dmy[1].padStart(2, '0');
+        const month = dmy[2].padStart(2, '0');
+        let year = dmy[3];
+        if (year.length === 2) year = '20' + year;
+        return `${year}-${month}-${day}`;
+    }
+    const fallback = parseSpanishDate(str);
+    if (fallback && !isNaN(fallback.getTime())) {
+        return fallback.toISOString().slice(0, 10);
+    }
+    return null;
+}
+
+app.post('/api/trabajos/import', requireRole(['admin']), upload.single('file'), async (req, res) => {
+    if (!req.file) {
+        return res.status(400).json({ error: 'Archivo Excel requerido.' });
+    }
+
+    try {
+        const workbook = xlsx.read(req.file.buffer, { type: 'buffer' });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        if (!sheet) {
+            return res.status(400).json({ error: 'La hoja de cálculo está vacía.' });
+        }
+
+        const rows = xlsx.utils.sheet_to_json(sheet, { defval: '' });
+        if (!rows || rows.length === 0) {
+            return res.status(400).json({ error: 'El archivo Excel no contiene filas de datos.' });
+        }
+
+        const normalizeKey = (k) => String(k || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, ' ')
+            .trim();
+
+        const getField = (normRow, aliases) => {
+            for (const alias of aliases) {
+                const v = normRow[alias];
+                if (v !== undefined && v !== null && String(v).trim() !== '') {
+                    return v;
+                }
+            }
+            return '';
+        };
+
+        // Cargar proyectos y técnicos existentes para mapear nombres
+        const projRes = await pgPool.query('SELECT id, titulo FROM proyectos_soporte');
+        const proyectosByName = new Map();
+        const proyectosById = new Map();
+        projRes.rows.forEach(p => {
+            proyectosByName.set(String(p.titulo).trim().toLowerCase(), p.id);
+            proyectosById.set(String(p.id), p.id);
+        });
+
+        const techRes = await pgPool.query('SELECT usuario, nombre_completo FROM tecnicos');
+        const tecnicosMap = new Map();
+        techRes.rows.forEach(t => {
+            if (t.usuario) tecnicosMap.set(String(t.usuario).trim().toLowerCase(), t.usuario);
+            if (t.nombre_completo) tecnicosMap.set(String(t.nombre_completo).trim().toLowerCase(), t.usuario);
+        });
+
+        const defaultProyectoId = req.body && req.body.proyecto_id ? String(req.body.proyecto_id).trim() : '';
+        const estadoCanonico = {
+            'asignado': 'Asignado',
+            'en proceso': 'En proceso',
+            'en revision': 'En revisión',
+            'diagnostico': 'Diagnóstico',
+            'finalizado': 'Finalizado'
+        };
+
+        let importedCount = 0;
+        let projectsCreated = 0;
+        const errors = [];
+        const todayStr = new Date().toISOString().slice(0, 10);
+
+        for (let i = 0; i < rows.length; i++) {
+            const rawRow = rows[i];
+            const normRow = {};
+            for (const [k, v] of Object.entries(rawRow)) {
+                normRow[normalizeKey(k)] = v;
+            }
+
+            const rawSerie = String(getField(normRow, [
+                'equipo serie', 'equipo', 'serie', 'series', 'serial', 'serial number', 'numero de serie', 'nro serie'
+            ])).trim();
+
+            const rawProyecto = String(getField(normRow, [
+                'proyecto', 'proyecto id', 'nombre proyecto', 'project'
+            ])).trim();
+
+            const rawTecnico = String(getField(normRow, [
+                'tecnico', 'tecnico usuario', 'usuario', 'responsable', 'especialista'
+            ])).trim();
+
+            const rawFecha = getField(normRow, [
+                'fecha', 'fecha trabajo', 'fecha de trabajo', 'date'
+            ]);
+
+            const rawTipos = getField(normRow, [
+                'trabajos realizados', 'trabajo realizado', 'tipo trabajo', 'tipo de trabajo', 'tipos', 'actividad'
+            ]);
+
+            const rawTicket = String(getField(normRow, [
+                'ticket', 'ticket serie', 'ticket vinculado', 'nro ticket', 'numero ticket', 'incidente', 'caso'
+            ])).trim();
+
+            const rawTicketFecha = getField(normRow, [
+                'fecha ticket', 'fecha de ticket', 'ticket fecha'
+            ]);
+
+            const rawDescripcion = String(getField(normRow, [
+                'descripcion', 'detalle', 'observacion', 'observaciones', 'notas', 'comentario', 'comentarios'
+            ])).trim();
+
+            const rawEstado = String(getField(normRow, [
+                'estado', 'status'
+            ])).trim();
+
+            // Saltar filas totalmente vacías
+            if (!rawSerie && !rawProyecto && !rawTecnico && !rawTicket && !rawDescripcion) {
+                continue;
+            }
+
+            if (!rawSerie) {
+                errors.push(`Fila ${i + 2}: falta el campo Equipo (Serie).`);
+                continue;
+            }
+
+            // Resolver proyecto_id
+            let proyectoId = null;
+            if (rawProyecto) {
+                const projKey = rawProyecto.toLowerCase();
+                if (proyectosByName.has(projKey)) {
+                    proyectoId = proyectosByName.get(projKey);
+                } else if (proyectosById.has(rawProyecto)) {
+                    proyectoId = proyectosById.get(rawProyecto);
+                } else {
+                    const insertProj = await pgPool.query(
+                        'INSERT INTO proyectos_soporte (titulo, descripcion) VALUES ($1, $2) RETURNING id',
+                        [rawProyecto, 'Creado automáticamente desde importación Excel']
+                    );
+                    proyectoId = insertProj.rows[0].id;
+                    proyectosByName.set(projKey, proyectoId);
+                    proyectosById.set(String(proyectoId), proyectoId);
+                    projectsCreated++;
+                }
+            } else if (defaultProyectoId && proyectosById.has(defaultProyectoId)) {
+                proyectoId = proyectosById.get(defaultProyectoId);
+            }
+
+            if (!proyectoId) {
+                errors.push(`Fila ${i + 2} (${rawSerie}): falta indicar el Proyecto (o selecciona un proyecto antes de importar).`);
+                continue;
+            }
+
+            // Resolver técnico
+            const tecnicoFinal = rawTecnico
+                ? (tecnicosMap.get(rawTecnico.toLowerCase()) || rawTecnico)
+                : req.session.username;
+
+            // Resolver fechas
+            const fechaTrabajo = parseSoporteExcelDate(rawFecha) || todayStr;
+            const ticketFecha = parseSoporteExcelDate(rawTicketFecha) || null;
+
+            // Resolver tipos de trabajo (array JSON)
+            let tipoTrabajoArr = [];
+            if (Array.isArray(rawTipos)) {
+                tipoTrabajoArr = rawTipos.map(x => String(x).trim()).filter(Boolean);
+            } else if (rawTipos && String(rawTipos).trim()) {
+                const strTipos = String(rawTipos).trim();
+                if (strTipos.startsWith('[')) {
+                    try {
+                        const parsed = JSON.parse(strTipos);
+                        if (Array.isArray(parsed)) {
+                            tipoTrabajoArr = parsed.map(x => String(x).trim()).filter(Boolean);
+                        }
+                    } catch (e) {}
+                }
+                if (tipoTrabajoArr.length === 0) {
+                    tipoTrabajoArr = strTipos.split(/[,;|]+/).map(x => x.trim()).filter(Boolean);
+                }
+            }
+            if (tipoTrabajoArr.length === 0) {
+                tipoTrabajoArr = ['Revisión'];
+            }
+
+            // Resolver estado
+            let estadoFinal = 'Asignado';
+            if (rawEstado) {
+                const estNorm = normalizeKey(rawEstado);
+                estadoFinal = estadoCanonico[estNorm] || rawEstado;
+            }
+
+            const equipos = rawSerie.split(',').map(e => e.trim()).filter(Boolean);
+            for (const eq of equipos) {
+                try {
+                    await pgPool.query(
+                        `INSERT INTO trabajos_soporte
+                         (proyecto_id, tecnico_usuario, equipo_serie, tipo_trabajo, ticket_serie, ticket_fecha, fecha_trabajo, descripcion, estado)
+                         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+                        [
+                            proyectoId,
+                            tecnicoFinal,
+                            eq,
+                            JSON.stringify(tipoTrabajoArr),
+                            rawTicket && rawTicket !== '-' ? rawTicket : null,
+                            ticketFecha,
+                            fechaTrabajo,
+                            rawDescripcion && rawDescripcion !== '-' ? rawDescripcion : null,
+                            estadoFinal
+                        ]
+                    );
+                    importedCount++;
+                } catch (rowErr) {
+                    errors.push(`Fila ${i + 2} (${eq}): ${rowErr.message}`);
+                }
+            }
+        }
+
+        const extraProj = projectsCreated > 0 ? ` (${projectsCreated} proyecto(s) nuevo(s) creado(s))` : '';
+        res.json({
+            imported: importedCount,
+            projectsCreated,
+            errors,
+            message: `${importedCount} caso(s) importado(s) correctamente${extraProj}.`
+        });
+    } catch (err) {
+        console.error('Error importando trabajos soporte:', err);
+        res.status(500).json({ error: err.message || 'Error procesando el archivo Excel.' });
+    }
+});
+
 // ============================================================================
 // API: Módulo de Activos Informáticos
 // ============================================================================

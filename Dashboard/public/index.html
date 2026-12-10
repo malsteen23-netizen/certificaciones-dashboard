@@ -809,9 +809,16 @@
                             <h3 class="text-lg font-bold text-slate-800">Soporte Técnico</h3>
                             <p class="text-sm text-slate-500">Gestión de proyectos y seguimiento de trabajos diarios.</p>
                         </div>
-                        <div class="flex items-center gap-3">
+                        <div class="flex flex-wrap items-center gap-2.5">
                             <input type="hidden" id="selectProyectoActivo" value="" />
-                            <button id="btnNuevoProyecto" type="button" class="hidden rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            <input type="file" id="fileImportSoporte" accept=".xlsx,.xls,.csv" class="hidden" />
+                            <button id="btnImportarSoporte" type="button" class="hidden rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-4 py-2.5 text-sm font-semibold transition flex items-center gap-2 shadow-sm cursor-pointer" title="Importar casos desde Excel (.xlsx, .xls, .csv)">
+                                <span>📤</span> Importar Excel
+                            </button>
+                            <button id="btnExportarSoporte" type="button" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 text-sm font-semibold transition flex items-center gap-2 shadow-sm cursor-pointer" title="Exportar casos visibles a Excel (.xlsx)">
+                                <span>📥</span> Exportar Excel
+                            </button>
+                            <button id="btnNuevoProyecto" type="button" class="hidden rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 text-sm font-semibold transition flex items-center gap-2 shadow-sm cursor-pointer">
                                 <span>➕</span> Nuevo Proyecto
                             </button>
                         </div>
@@ -820,6 +827,7 @@
                     <div id="proyectoTabsSoporte" class="flex flex-wrap items-center gap-2 pt-4 border-t border-slate-100">
                         <!-- Dynamic project tabs -->
                     </div>
+                    <div id="soporteImportMessage" class="hidden text-sm font-medium rounded-xl px-4 py-2.5"></div>
                 </div>
 
                 <!-- Dashboards (Side by Side) -->
@@ -3089,6 +3097,10 @@
         const selectProyectoActivo = document.getElementById('selectProyectoActivo');
         const proyectoTabsSoporte = document.getElementById('proyectoTabsSoporte');
         const btnNuevoProyecto = document.getElementById('btnNuevoProyecto');
+        const btnImportarSoporte = document.getElementById('btnImportarSoporte');
+        const btnExportarSoporte = document.getElementById('btnExportarSoporte');
+        const fileImportSoporte = document.getElementById('fileImportSoporte');
+        const soporteImportMessage = document.getElementById('soporteImportMessage');
         const seccionTrabajosSoporte = document.getElementById('seccionTrabajosSoporte');
         const tituloProyectoSoporte = document.getElementById('tituloProyectoSoporte');
         const subtituloProyectoSoporte = document.getElementById('subtituloProyectoSoporte');
@@ -3190,8 +3202,10 @@
                 // Mostrar botones si es admin
                 if (currentUser && currentUser.role === 'admin') {
                     btnNuevoProyecto.classList.remove('hidden');
+                    if (btnImportarSoporte) btnImportarSoporte.classList.remove('hidden');
                 } else {
                     btnNuevoProyecto.classList.add('hidden');
+                    if (btnImportarSoporte) btnImportarSoporte.classList.add('hidden');
                     btnAgregarTrabajoSoporte.classList.add('hidden');
                 }
                 
@@ -3304,14 +3318,13 @@
             }
         }
 
-        function renderTablaTrabajosSoporte() {
+        function getTrabajosSoporteFiltrados() {
             const searchFilter = (filtroSearchSoporte ? filtroSearchSoporte.value : '').trim().toLowerCase();
             const tecFilter = filtroTecnicoSoporte.value.trim().toLowerCase();
             const estadoFilter = (filtroEstadoSoporte ? filtroEstadoSoporte.value : '').trim().toLowerCase();
             const fecFilter = filtroFechaSoporte.value;
-            const showProyectoCol = !selectProyectoActivo.value;
 
-            const filtrados = trabajosSoporteActuales.filter(t => {
+            return trabajosSoporteActuales.filter(t => {
                 let searchMatch = !searchFilter || 
                     (t.equipo_serie && t.equipo_serie.toLowerCase().includes(searchFilter)) ||
                     (t.ticket_serie && t.ticket_serie.toLowerCase().includes(searchFilter));
@@ -3320,6 +3333,121 @@
                 let fecMatch = !fecFilter || (t.fecha_trabajo && t.fecha_trabajo.startsWith(fecFilter));
                 return searchMatch && tecMatch && estadoMatch && fecMatch;
             });
+        }
+
+        function handleExportSoporteExcel() {
+            if (typeof XLSX === 'undefined') {
+                alert('La librería Excel (XLSX) aún no está cargada. Recarga la página e intenta nuevamente.');
+                return;
+            }
+            const filtrados = getTrabajosSoporteFiltrados();
+            if (filtrados.length === 0) {
+                alert('No hay casos para exportar con los filtros actuales.');
+                return;
+            }
+
+            const rows = filtrados.map(t => {
+                const proj = proyectosSoporteActuales.find(p => String(p.id) === String(t.proyecto_id));
+                let tipos = t.tipo_trabajo;
+                if (typeof tipos === 'string') {
+                    try { tipos = JSON.parse(tipos); } catch (e) {}
+                }
+                const tiposTexto = Array.isArray(tipos) ? tipos.join(', ') : (tipos || '');
+
+                return {
+                    'Fecha': t.fecha_trabajo ? String(t.fecha_trabajo).substring(0, 10) : '',
+                    'Proyecto': proj ? proj.titulo : `Proyecto #${t.proyecto_id}`,
+                    'Técnico': t.tecnico_usuario || '',
+                    'Equipo (Serie)': t.equipo_serie || '',
+                    'Trabajos Realizados': tiposTexto,
+                    'Ticket': t.ticket_serie || '',
+                    'Fecha Ticket': t.ticket_fecha ? String(t.ticket_fecha).substring(0, 10) : '',
+                    'Descripción': t.descripcion || '',
+                    'Estado': t.estado || 'Asignado'
+                };
+            });
+
+            const ws = XLSX.utils.json_to_sheet(rows);
+            ws['!cols'] = [
+                { wch: 13 },
+                { wch: 24 },
+                { wch: 16 },
+                { wch: 22 },
+                { wch: 30 },
+                { wch: 16 },
+                { wch: 13 },
+                { wch: 36 },
+                { wch: 15 }
+            ];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Casos Soporte');
+
+            const activeProjId = selectProyectoActivo.value;
+            const activeProj = activeProjId ? proyectosSoporteActuales.find(p => String(p.id) === String(activeProjId)) : null;
+            const slug = activeProj
+                ? activeProj.titulo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '')
+                : 'Todos';
+            const fechaHoy = new Date().toISOString().slice(0, 10);
+            XLSX.writeFile(wb, `Soporte_Tecnico_${slug}_${fechaHoy}.xlsx`);
+        }
+
+        async function handleImportSoporteExcelChange(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const showMsg = (text, type) => {
+                if (!soporteImportMessage) return;
+                soporteImportMessage.classList.remove('hidden', 'bg-slate-100', 'text-slate-700', 'bg-emerald-50', 'text-emerald-700', 'border', 'border-emerald-200', 'bg-amber-50', 'text-amber-800', 'border-amber-200', 'bg-red-50', 'text-red-700', 'border-red-200');
+                if (type === 'loading') {
+                    soporteImportMessage.classList.add('bg-slate-100', 'text-slate-700');
+                } else if (type === 'success') {
+                    soporteImportMessage.classList.add('bg-emerald-50', 'text-emerald-700', 'border', 'border-emerald-200');
+                } else if (type === 'warning') {
+                    soporteImportMessage.classList.add('bg-amber-50', 'text-amber-800', 'border', 'border-amber-200');
+                } else {
+                    soporteImportMessage.classList.add('bg-red-50', 'text-red-700', 'border', 'border-red-200');
+                }
+                soporteImportMessage.textContent = text;
+            };
+
+            const origBtnHtml = btnImportarSoporte ? btnImportarSoporte.innerHTML : '';
+            if (btnImportarSoporte) {
+                btnImportarSoporte.disabled = true;
+                btnImportarSoporte.innerHTML = '<span>⏳</span> Importando...';
+            }
+            showMsg(`Importando "${file.name}"...`, 'loading');
+
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+                if (selectProyectoActivo && selectProyectoActivo.value) {
+                    formData.append('proyecto_id', selectProyectoActivo.value);
+                }
+
+                const res = await apiFileRequest('/trabajos/import', formData);
+                if (res.errors && res.errors.length > 0) {
+                    console.warn('Observaciones al importar casos de soporte:', res.errors);
+                    const previewErrs = res.errors.slice(0, 3).join(' | ');
+                    const more = res.errors.length > 3 ? ` (+${res.errors.length - 3} más en consola)` : '';
+                    showMsg(`⚠️ ${res.message} Observaciones: ${previewErrs}${more}`, 'warning');
+                } else {
+                    showMsg(`✅ ${res.message}`, 'success');
+                }
+                await cargarProyectosSoporte();
+            } catch (err) {
+                showMsg(`❌ ${err.message || 'Error al importar el archivo Excel.'}`, 'error');
+            } finally {
+                e.target.value = '';
+                if (btnImportarSoporte) {
+                    btnImportarSoporte.disabled = false;
+                    btnImportarSoporte.innerHTML = origBtnHtml;
+                }
+            }
+        }
+
+        function renderTablaTrabajosSoporte() {
+            const showProyectoCol = !selectProyectoActivo.value;
+            const filtrados = getTrabajosSoporteFiltrados();
 
             tablaTrabajosSoporte.innerHTML = '';
             
@@ -6029,6 +6157,13 @@
             btnEliminarProyecto.addEventListener('click', handleEliminarProyecto);
             
             btnNuevoProyecto.addEventListener('click', openModalProyecto);
+            if (btnExportarSoporte) {
+                btnExportarSoporte.addEventListener('click', handleExportSoporteExcel);
+            }
+            if (btnImportarSoporte && fileImportSoporte) {
+                btnImportarSoporte.addEventListener('click', () => fileImportSoporte.click());
+                fileImportSoporte.addEventListener('change', handleImportSoporteExcelChange);
+            }
             document.getElementById('modalProyectoClose').addEventListener('click', closeModalProyecto);
             document.getElementById('modalProyectoCancel').addEventListener('click', closeModalProyecto);
             formProyecto.addEventListener('submit', handleProyectoSubmit);
