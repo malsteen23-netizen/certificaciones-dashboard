@@ -803,18 +803,22 @@
 
             <!-- CONTENIDO PESTAÑA: SOPORTE TÉCNICO -->
             <div id="tabContentSoporte" class="hidden space-y-8">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-white p-6 rounded-2xl shadow-sm border border-slate-100 gap-4">
-                    <div>
-                        <h3 class="text-lg font-bold text-slate-800">Soporte Técnico</h3>
-                        <p class="text-sm text-slate-500">Gestión de proyectos y seguimiento de trabajos diarios.</p>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800">Soporte Técnico</h3>
+                            <p class="text-sm text-slate-500">Gestión de proyectos y seguimiento de trabajos diarios.</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <input type="hidden" id="selectProyectoActivo" value="" />
+                            <button id="btnNuevoProyecto" type="button" class="hidden rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                                <span>➕</span> Nuevo Proyecto
+                            </button>
+                        </div>
                     </div>
-                    <div class="flex flex-col sm:flex-row gap-3 items-center">
-                        <select id="selectProyectoActivo" class="rounded-xl border border-slate-200 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-sm min-w-[200px]">
-                            <option value="">Seleccionar Proyecto...</option>
-                        </select>
-                        <button id="btnNuevoProyecto" type="button" class="hidden rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 text-sm font-semibold transition flex items-center gap-2 shadow-sm">
-                            <span>➕</span> Nuevo Proyecto
-                        </button>
+                    <!-- Pestañas / Botones de Proyectos -->
+                    <div id="proyectoTabsSoporte" class="flex flex-wrap items-center gap-2 pt-4 border-t border-slate-100">
+                        <!-- Dynamic project tabs -->
                     </div>
                 </div>
 
@@ -838,24 +842,25 @@
                     </div>
 
                     <!-- Project KPI Dashboard (Bar Chart) -->
-                    <div id="chartContainerSoporte" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex flex-col">
+                    <div id="chartContainerSoporte" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex flex-col">
                         <div class="mb-6">
                             <h3 class="text-lg font-bold text-slate-800">Equipos Intervenidos por Técnico</h3>
-                            <p class="text-sm text-slate-500" id="chartProjectSubtitle">Estadísticas del proyecto seleccionado.</p>
+                            <p class="text-sm text-slate-500" id="chartProjectSubtitle">Estadísticas globales de todos los proyectos.</p>
                         </div>
                         <div class="flex-grow flex justify-center items-center relative min-h-[250px]">
                             <canvas id="chartEquiposPorTecnico"></canvas>
+                            <p id="chartSoporteEmpty" class="hidden text-sm text-slate-400 text-center">No hay datos de equipos para los filtros actuales.</p>
                         </div>
                     </div>
                 </div>
 
                 <!-- Trabajos del proyecto seleccionado -->
-                <div id="seccionTrabajosSoporte" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                <div id="seccionTrabajosSoporte" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
                     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-6">
                         <div class="flex items-center gap-3">
                             <div>
-                                <h3 class="text-lg font-bold text-slate-800" id="tituloProyectoSoporte">Trabajos del Proyecto</h3>
-                                <p class="text-sm text-slate-500">Registros de mantenimiento y soporte del proyecto seleccionado.</p>
+                                <h3 class="text-lg font-bold text-slate-800" id="tituloProyectoSoporte">Trabajos de Todos los Proyectos</h3>
+                                <p class="text-sm text-slate-500" id="subtituloProyectoSoporte">Registros de mantenimiento y soporte de todos los proyectos.</p>
                             </div>
                             <button id="btnEditarProyecto" type="button" class="hidden text-blue-500 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 p-2 rounded-lg transition" title="Editar Proyecto">✏️</button>
                             <button id="btnEliminarProyecto" type="button" class="hidden text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-2 rounded-lg transition" title="Eliminar Proyecto">🗑️</button>
@@ -891,6 +896,7 @@
                             <thead>
                                 <tr class="bg-slate-50 text-slate-500 uppercase text-xs font-bold border-b border-slate-100">
                                     <th class="p-4">Fecha</th>
+                                    <th id="th-proyecto-soporte" class="p-4">Proyecto</th>
                                     <th class="p-4">Técnico</th>
                                     <th class="p-4">Equipo (Serie)</th>
                                     <th class="p-4">Trabajos Realizados</th>
@@ -3081,8 +3087,13 @@
 
         // Soporte Elements
         const selectProyectoActivo = document.getElementById('selectProyectoActivo');
+        const proyectoTabsSoporte = document.getElementById('proyectoTabsSoporte');
         const btnNuevoProyecto = document.getElementById('btnNuevoProyecto');
         const seccionTrabajosSoporte = document.getElementById('seccionTrabajosSoporte');
+        const tituloProyectoSoporte = document.getElementById('tituloProyectoSoporte');
+        const subtituloProyectoSoporte = document.getElementById('subtituloProyectoSoporte');
+        const chartProjectSubtitle = document.getElementById('chartProjectSubtitle');
+        const chartSoporteEmpty = document.getElementById('chartSoporteEmpty');
         const btnAgregarTrabajoSoporte = document.getElementById('btnAgregarTrabajoSoporte');
         const tablaTrabajosSoporte = document.getElementById('tabla-trabajos-soporte');
         
@@ -3117,15 +3128,64 @@
         const btnLimpiarKPI = document.getElementById('btnLimpiarKPI');
 
         // --- FUNCIONES SOPORTE ---
+        function renderProyectoTabsSoporte() {
+            if (!proyectoTabsSoporte) return;
+            const activeId = String(selectProyectoActivo.value || '');
+
+            // Contar equipos por proyecto usando trabajosGlobalesActuales
+            const countsByProj = {};
+            let totalEquipos = 0;
+            trabajosGlobalesActuales.forEach(t => {
+                const countEquipos = t.equipo_serie ? t.equipo_serie.split(',').filter(e => e.trim()).length : 1;
+                countsByProj[String(t.proyecto_id)] = (countsByProj[String(t.proyecto_id)] || 0) + countEquipos;
+                totalEquipos += countEquipos;
+            });
+
+            proyectoTabsSoporte.innerHTML = '';
+
+            const buildTabBtn = (id, label, count) => {
+                const isActive = activeId === String(id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.proyectoId = String(id);
+                btn.className = isActive
+                    ? 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-150 bg-blue-600 text-white shadow-sm cursor-pointer'
+                    : 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-150 bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+
+                const textSpan = document.createElement('span');
+                textSpan.textContent = label;
+                btn.appendChild(textSpan);
+
+                const badge = document.createElement('span');
+                badge.className = isActive
+                    ? 'text-xs font-bold px-2 py-0.5 rounded-full bg-white/20 text-white'
+                    : 'text-xs font-bold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-600';
+                badge.textContent = count;
+                btn.appendChild(badge);
+
+                btn.addEventListener('click', () => seleccionarProyectoSoporte(id));
+                return btn;
+            };
+
+            proyectoTabsSoporte.appendChild(buildTabBtn('', 'Todos los Proyectos', totalEquipos));
+            proyectosSoporteActuales.forEach(p => {
+                const count = countsByProj[String(p.id)] || 0;
+                proyectoTabsSoporte.appendChild(buildTabBtn(p.id, p.titulo, count));
+            });
+        }
+
+        async function seleccionarProyectoSoporte(proyectoId) {
+            selectProyectoActivo.value = proyectoId ? String(proyectoId) : '';
+            renderProyectoTabsSoporte();
+            await cargarTrabajosSoporte();
+        }
+
         async function cargarProyectosSoporte() {
             try {
                 proyectosSoporteActuales = await apiRequest('/proyectos');
-                const lastSelected = selectProyectoActivo.value;
-                selectProyectoActivo.innerHTML = '<option value="">Seleccionar Proyecto...</option>';
-                proyectosSoporteActuales.forEach(p => {
-                    selectProyectoActivo.innerHTML += `<option value="${p.id}">${p.titulo}</option>`;
-                });
-                selectProyectoActivo.value = lastSelected || '';
+                const lastSelected = String(selectProyectoActivo.value || '');
+                const exists = lastSelected && proyectosSoporteActuales.some(p => String(p.id) === lastSelected);
+                selectProyectoActivo.value = exists ? lastSelected : '';
                 
                 // Mostrar botones si es admin
                 if (currentUser && currentUser.role === 'admin') {
@@ -3136,6 +3196,8 @@
                 }
                 
                 await cargarKPIGlobal();
+                renderProyectoTabsSoporte();
+                await cargarTrabajosSoporte();
             } catch (err) {
                 console.error(err);
             }
@@ -3145,6 +3207,7 @@
             try {
                 trabajosGlobalesActuales = await apiRequest('/trabajos');
                 renderKPIGlobal();
+                renderProyectoTabsSoporte();
             } catch(e) {
                 console.error(e);
             }
@@ -3200,25 +3263,41 @@
 
         async function cargarTrabajosSoporte() {
             const proyectoId = selectProyectoActivo.value;
+            const isAdmin = currentUser && currentUser.role === 'admin';
+            seccionTrabajosSoporte.classList.remove('hidden');
+
             if (!proyectoId) {
-                seccionTrabajosSoporte.classList.add('hidden');
+                if (tituloProyectoSoporte) tituloProyectoSoporte.textContent = 'Trabajos de Todos los Proyectos';
+                if (subtituloProyectoSoporte) subtituloProyectoSoporte.textContent = 'Registros de mantenimiento y soporte de todos los proyectos.';
+                if (chartProjectSubtitle) chartProjectSubtitle.textContent = 'Estadísticas globales de todos los proyectos.';
                 btnEditarProyecto.classList.add('hidden');
                 btnEliminarProyecto.classList.add('hidden');
-                return;
+            } else {
+                const proj = proyectosSoporteActuales.find(p => String(p.id) === String(proyectoId));
+                if (tituloProyectoSoporte) tituloProyectoSoporte.textContent = proj ? `Trabajos: ${proj.titulo}` : 'Trabajos del Proyecto';
+                if (subtituloProyectoSoporte) subtituloProyectoSoporte.textContent = (proj && proj.descripcion) ? proj.descripcion : 'Registros de mantenimiento y soporte del proyecto seleccionado.';
+                if (chartProjectSubtitle) chartProjectSubtitle.textContent = proj ? `Estadísticas del proyecto: ${proj.titulo}.` : 'Estadísticas del proyecto seleccionado.';
+                if (isAdmin) {
+                    btnEditarProyecto.classList.remove('hidden');
+                    btnEliminarProyecto.classList.remove('hidden');
+                } else {
+                    btnEditarProyecto.classList.add('hidden');
+                    btnEliminarProyecto.classList.add('hidden');
+                }
             }
-            seccionTrabajosSoporte.classList.remove('hidden');
-            if (currentUser && currentUser.role === 'admin') {
+
+            if (isAdmin) {
                 btnAgregarTrabajoSoporte.classList.remove('hidden');
-                btnEditarProyecto.classList.remove('hidden');
-                btnEliminarProyecto.classList.remove('hidden');
             } else {
                 btnAgregarTrabajoSoporte.classList.add('hidden');
-                btnEditarProyecto.classList.add('hidden');
-                btnEliminarProyecto.classList.add('hidden');
             }
 
             try {
-                trabajosSoporteActuales = await apiRequest(`/trabajos?proyecto_id=${proyectoId}`);
+                if (!proyectoId) {
+                    trabajosSoporteActuales = await apiRequest('/trabajos');
+                } else {
+                    trabajosSoporteActuales = await apiRequest(`/trabajos?proyecto_id=${proyectoId}`);
+                }
                 renderTablaTrabajosSoporte();
             } catch (err) {
                 console.error(err);
@@ -3230,6 +3309,7 @@
             const tecFilter = filtroTecnicoSoporte.value.trim().toLowerCase();
             const estadoFilter = (filtroEstadoSoporte ? filtroEstadoSoporte.value : '').trim().toLowerCase();
             const fecFilter = filtroFechaSoporte.value;
+            const showProyectoCol = !selectProyectoActivo.value;
 
             const filtrados = trabajosSoporteActuales.filter(t => {
                 let searchMatch = !searchFilter || 
@@ -3245,6 +3325,11 @@
             
             renderChartSoporte(filtrados);
             
+            const thProyecto = document.getElementById('th-proyecto-soporte');
+            if (thProyecto) {
+                thProyecto.classList.toggle('hidden', !showProyectoCol);
+            }
+
             const isAdmin = currentUser && currentUser.role === 'admin';
             if (isAdmin) {
                 document.getElementById('th-acciones-soporte').classList.remove('hidden');
@@ -3253,7 +3338,7 @@
             }
 
             if (filtrados.length === 0) {
-                const colspan = isAdmin ? 8 : 7;
+                const colspan = 7 + (showProyectoCol ? 1 : 0) + (isAdmin ? 1 : 0);
                 tablaTrabajosSoporte.innerHTML = `<tr><td colspan="${colspan}" class="p-4 text-center text-slate-500">No se encontraron trabajos.</td></tr>`;
                 return;
             }
@@ -3269,6 +3354,14 @@
                     tiposStr = t.tipo_trabajo;
                 }
                 
+                let proyectoHtml = '';
+                if (showProyectoCol) {
+                    const proj = proyectosSoporteActuales.find(p => String(p.id) === String(t.proyecto_id));
+                    const projName = proj ? proj.titulo : `Proyecto #${t.proyecto_id}`;
+                    const safeProjName = String(projName).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    proyectoHtml = `<td class="p-4"><span class="bg-slate-100 text-slate-700 text-xs px-2.5 py-1 rounded-full font-semibold whitespace-nowrap">${safeProjName}</span></td>`;
+                }
+
                 let accionesHtml = '';
                 if (isAdmin) {
                     accionesHtml = `
@@ -3288,6 +3381,7 @@
 
                 tr.innerHTML = `
                     <td class="p-4 font-medium">${t.fecha_trabajo ? t.fecha_trabajo.substring(0, 10) : ''}</td>
+                    ${proyectoHtml}
                     <td class="p-4">${t.tecnico_usuario}</td>
                     <td class="p-4 font-mono text-xs">${t.equipo_serie}</td>
                     <td class="p-4 flex flex-wrap gap-1">${tiposStr}</td>
@@ -3302,11 +3396,20 @@
 
         function renderChartSoporte(filtrados) {
             const container = document.getElementById('chartContainerSoporte');
+            const canvas = document.getElementById('chartEquiposPorTecnico');
+            container.classList.remove('hidden');
+
             if (filtrados.length === 0) {
-                container.classList.add('hidden');
+                if (chartEquiposTecnicoInstancia) {
+                    chartEquiposTecnicoInstancia.destroy();
+                    chartEquiposTecnicoInstancia = null;
+                }
+                if (canvas) canvas.classList.add('hidden');
+                if (chartSoporteEmpty) chartSoporteEmpty.classList.remove('hidden');
                 return;
             }
-            container.classList.remove('hidden');
+            if (canvas) canvas.classList.remove('hidden');
+            if (chartSoporteEmpty) chartSoporteEmpty.classList.add('hidden');
 
             const counts = {};
             filtrados.forEach(t => {
@@ -3317,7 +3420,7 @@
             const labels = Object.keys(counts);
             const data = Object.values(counts);
 
-            const ctx = document.getElementById('chartEquiposPorTecnico').getContext('2d');
+            const ctx = canvas.getContext('2d');
             if (chartEquiposTecnicoInstancia) {
                 chartEquiposTecnicoInstancia.destroy();
             }
@@ -3384,8 +3487,7 @@
             try {
                 await apiRequest(`/proyectos/${selectProyectoActivo.value}`, { method: 'DELETE' });
                 selectProyectoActivo.value = '';
-                cargarProyectosSoporte();
-                cargarTrabajosSoporte();
+                await cargarProyectosSoporte();
             } catch (err) {
                 alert(err.message || 'Error al eliminar el proyecto');
             }
@@ -3410,7 +3512,6 @@
         }
 
         async function openModalTrabajoSoporte() {
-            if (!selectProyectoActivo.value) return;
             trabajoIdActual = null;
             formTrabajoSoporte.reset();
             modalTrabajoSoporteError.classList.add('hidden');
@@ -3428,7 +3529,7 @@
             proyectosSoporteActuales.forEach(p => {
                 selectProyecto.innerHTML += `<option value="${p.id}">${p.titulo}</option>`;
             });
-            selectProyecto.value = selectProyectoActivo.value;
+            selectProyecto.value = selectProyectoActivo.value || '';
 
             setTimeout(() => { document.getElementById('modalTrabajoSoporteContent').classList.remove('scale-95', 'opacity-0'); }, 10);
         }
@@ -3543,8 +3644,8 @@
                 }
                 
                 closeModalTrabajoSoporte();
-                cargarTrabajosSoporte();
-                cargarKPIGlobal();
+                await cargarKPIGlobal();
+                await cargarTrabajosSoporte();
             } catch (err) {
                 modalTrabajoSoporteError.innerText = err.message;
                 modalTrabajoSoporteError.classList.remove('hidden');
