@@ -1446,11 +1446,15 @@ app.post('/api/trabajos/import', requireRole(['admin']), upload.single('file'), 
             proyectosById.set(String(p.id), p.id);
         });
 
-        const techRes = await pgPool.query('SELECT usuario, nombre_completo FROM tecnicos');
+        const techRes = await pgPool.query('SELECT usuario FROM tecnicos');
         const tecnicosMap = new Map();
         techRes.rows.forEach(t => {
-            if (t.usuario) tecnicosMap.set(String(t.usuario).trim().toLowerCase(), t.usuario);
-            if (t.nombre_completo) tecnicosMap.set(String(t.nombre_completo).trim().toLowerCase(), t.usuario);
+            if (t.usuario) {
+                const canonicalUsuario = String(t.usuario).trim();
+                if (canonicalUsuario) {
+                    tecnicosMap.set(canonicalUsuario.toLowerCase(), canonicalUsuario);
+                }
+            }
         });
 
         const defaultProyectoId = req.body && req.body.proyecto_id ? String(req.body.proyecto_id).trim() : '';
@@ -1462,12 +1466,12 @@ app.post('/api/trabajos/import', requireRole(['admin']), upload.single('file'), 
             'finalizado': 'Finalizado'
         };
 
-        let importedCount = 0;
-        let projectsCreated = 0;
-        const errors = [];
-        const todayStr = new Date().toISOString().slice(0, 10);
+        // Fase 1: Parsear y validar que todos los técnicos existan (solo por usuario, sin distinguir mayúsculas/minúsculas)
+        const parsedRows = [];
+        const invalidTechErrors = [];
 
         for (let i = 0; i < rows.length; i++) {
+            const rowNum = i + 2;
             const rawRow = rows[i];
             const normRow = {};
             for (const [k, v] of Object.entries(rawRow)) {
@@ -1483,7 +1487,7 @@ app.post('/api/trabajos/import', requireRole(['admin']), upload.single('file'), 
             ])).trim();
 
             const rawTecnico = String(getField(normRow, [
-                'tecnico', 'tecnico usuario', 'usuario', 'responsable', 'especialista'
+                'tecnico', 'tecnico usuario', 'usuario tecnico', 'usuario', 'nombre tecnico', 'nombre del tecnico', 'tecnico asignado', 'tecnico responsable', 'responsable', 'especialista'
             ])).trim();
 
             const rawFecha = getField(normRow, [
@@ -1515,8 +1519,64 @@ app.post('/api/trabajos/import', requireRole(['admin']), upload.single('file'), 
                 continue;
             }
 
+            if (!rawTecnico) {
+                invalidTechErrors.push(`Fila ${rowNum}: falta indicar el usuario del técnico.`);
+                continue;
+            }
+
+            const matchedTecnico = tecnicosMap.get(rawTecnico.toLowerCase());
+            if (!matchedTecnico) {
+                invalidTechErrors.push(`Fila ${rowNum}: técnico "${rawTecnico}" no coincide con ningún usuario registrado.`);
+                continue;
+            }
+
+            parsedRows.push({
+                rowNum,
+                rawSerie,
+                rawProyecto,
+                tecnicoFinal: matchedTecnico,
+                rawFecha,
+                rawTipos,
+                rawTicket,
+                rawTicketFecha,
+                rawDescripcion,
+                rawEstado
+            });
+        }
+
+        if (invalidTechErrors.length > 0) {
+            return res.status(400).json({
+                error: `Importación cancelada: se encontraron ${invalidTechErrors.length} fila(s) con técnico no válido. No se guardó ningún registro.`,
+                invalidTechnicians: invalidTechErrors
+            });
+        }
+
+        if (parsedRows.length === 0) {
+            return res.status(400).json({ error: 'El archivo Excel no contiene filas de datos.' });
+        }
+
+        // Fase 2: Insertar proyectos nuevos y trabajos validados
+        let importedCount = 0;
+        let projectsCreated = 0;
+        const errors = [];
+        const todayStr = new Date().toISOString().slice(0, 10);
+
+        for (const item of parsedRows) {
+            const {
+                rowNum,
+                rawSerie,
+                rawProyecto,
+                tecnicoFinal,
+                rawFecha,
+                rawTipos,
+                rawTicket,
+                rawTicketFecha,
+                rawDescripcion,
+                rawEstado
+            } = item;
+
             if (!rawSerie) {
-                errors.push(`Fila ${i + 2}: falta el campo Equipo (Serie).`);
+                errors.push(`Fila ${rowNum}: falta el campo Equipo (Serie).`);
                 continue;
             }
 
@@ -1543,14 +1603,9 @@ app.post('/api/trabajos/import', requireRole(['admin']), upload.single('file'), 
             }
 
             if (!proyectoId) {
-                errors.push(`Fila ${i + 2} (${rawSerie}): falta indicar el Proyecto (o selecciona un proyecto antes de importar).`);
+                errors.push(`Fila ${rowNum} (${rawSerie}): falta indicar el Proyecto (o selecciona un proyecto antes de importar).`);
                 continue;
             }
-
-            // Resolver técnico
-            const tecnicoFinal = rawTecnico
-                ? (tecnicosMap.get(rawTecnico.toLowerCase()) || rawTecnico)
-                : req.session.username;
 
             // Resolver fechas
             const fechaTrabajo = parseSoporteExcelDate(rawFecha) || todayStr;
@@ -1606,7 +1661,7 @@ app.post('/api/trabajos/import', requireRole(['admin']), upload.single('file'), 
                     );
                     importedCount++;
                 } catch (rowErr) {
-                    errors.push(`Fila ${i + 2} (${eq}): ${rowErr.message}`);
+                    errors.push(`Fila ${rowNum} (${eq}): ${rowErr.message}`);
                 }
             }
         }

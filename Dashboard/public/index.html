@@ -3395,7 +3395,7 @@
             const file = e.target.files[0];
             if (!file) return;
 
-            const showMsg = (text, type) => {
+            const showMsg = (text, type, detailItems = []) => {
                 if (!soporteImportMessage) return;
                 soporteImportMessage.classList.remove('hidden', 'bg-slate-100', 'text-slate-700', 'bg-emerald-50', 'text-emerald-700', 'border', 'border-emerald-200', 'bg-amber-50', 'text-amber-800', 'border-amber-200', 'bg-red-50', 'text-red-700', 'border-red-200');
                 if (type === 'loading') {
@@ -3407,7 +3407,28 @@
                 } else {
                     soporteImportMessage.classList.add('bg-red-50', 'text-red-700', 'border', 'border-red-200');
                 }
-                soporteImportMessage.textContent = text;
+                soporteImportMessage.textContent = '';
+                const titleEl = document.createElement('div');
+                titleEl.textContent = text;
+                soporteImportMessage.appendChild(titleEl);
+
+                if (Array.isArray(detailItems) && detailItems.length > 0) {
+                    const maxVisible = 10;
+                    const ul = document.createElement('ul');
+                    ul.className = 'mt-2 list-disc list-inside space-y-0.5 text-xs font-normal';
+                    detailItems.slice(0, maxVisible).forEach(item => {
+                        const li = document.createElement('li');
+                        li.textContent = item;
+                        ul.appendChild(li);
+                    });
+                    if (detailItems.length > maxVisible) {
+                        const moreLi = document.createElement('li');
+                        moreLi.className = 'font-semibold';
+                        moreLi.textContent = `... y ${detailItems.length - maxVisible} error(es) más (ver consola del navegador).`;
+                        ul.appendChild(moreLi);
+                    }
+                    soporteImportMessage.appendChild(ul);
+                }
             };
 
             const origBtnHtml = btnImportarSoporte ? btnImportarSoporte.innerHTML : '';
@@ -3435,7 +3456,13 @@
                 }
                 await cargarProyectosSoporte();
             } catch (err) {
-                showMsg(`❌ ${err.message || 'Error al importar el archivo Excel.'}`, 'error');
+                const invalidTechs = err.details && Array.isArray(err.details.invalidTechnicians)
+                    ? err.details.invalidTechnicians
+                    : [];
+                if (invalidTechs.length > 0) {
+                    console.warn('Técnicos inválidos detectados en Excel:', invalidTechs);
+                }
+                showMsg(`❌ ${err.message || 'Error al importar el archivo Excel.'}`, 'error', invalidTechs);
             } finally {
                 e.target.value = '';
                 if (btnImportarSoporte) {
@@ -3795,7 +3822,9 @@
             const response = await fetch(`${API_URL}${path}`, opts);
             const result = await response.json().catch(() => ({}));
             if (!response.ok) {
-                throw new Error(result.error || response.statusText);
+                const err = new Error(result.error || response.statusText);
+                err.details = result;
+                throw err;
             }
             return result;
         }
@@ -3808,7 +3837,9 @@
             });
             const result = await response.json().catch(() => ({}));
             if (!response.ok) {
-                throw new Error(result.error || response.statusText);
+                const err = new Error(result.error || response.statusText);
+                err.details = result;
+                throw err;
             }
             return result;
         }
