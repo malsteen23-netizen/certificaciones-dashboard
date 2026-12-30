@@ -615,19 +615,19 @@
             <!-- CONTENIDO PESTAÑA: PANEL GENERAL -->
             <div id="tabContentGeneral" class="space-y-8">
                 <!-- Filtro de Marca Bar -->
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div class="flex items-center gap-3">
-                        <div class="p-2.5 bg-blue-50 text-blue-600 rounded-xl text-lg">
+                        <div class="p-2.5 bg-slate-100 text-slate-700 rounded-xl text-lg">
                             🏷️
                         </div>
                         <div>
-                            <h3 class="text-sm font-bold text-slate-800">Filtrar Panel por Marca</h3>
+                            <h3 class="text-sm font-bold text-slate-900">Filtrar Panel por Marca</h3>
                             <p class="text-xs text-slate-500">Filtra los KPIs, gráficos e historial según la marca seleccionada</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
                         <label for="filterMarcaGeneral" class="text-xs font-semibold text-slate-600 shrink-0">Marca:</label>
-                        <select id="filterMarcaGeneral" class="bg-slate-50 border border-slate-200 text-slate-800 text-sm font-semibold rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition cursor-pointer">
+                        <select id="filterMarcaGeneral" class="bg-slate-50 border border-slate-200 text-slate-800 text-sm font-semibold rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-slate-500 transition cursor-pointer">
                             <option value="">Todas las Marcas</option>
                         </select>
                     </div>
@@ -635,49 +635,49 @@
 
                 <!-- KPI Section -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
-                        <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Técnicos Activos</span>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                        <span class="text-slate-500 text-xs font-bold uppercase tracking-wider">Técnicos Activos</span>
                         <span id="kpi-tecnicos" class="text-4xl font-extrabold text-slate-950 mt-2">0</span>
                     </div>
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
-                        <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Cursos en Catálogo</span>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                        <span class="text-slate-500 text-xs font-bold uppercase tracking-wider">Cursos en Catálogo</span>
                         <span id="kpi-cursos" class="text-4xl font-extrabold text-slate-950 mt-2">0</span>
                     </div>
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
-                        <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Capacitaciones Logradas</span>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                        <span class="text-slate-500 text-xs font-bold uppercase tracking-wider">Capacitaciones Logradas</span>
                         <span id="kpi-capacitaciones" class="text-4xl font-extrabold text-slate-950 mt-2">0</span>
                     </div>
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
-                        <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Promedio Score</span>
-                        <span id="kpi-promedio" class="text-4xl font-extrabold text-blue-600 mt-2">0%</span>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                        <span class="text-slate-500 text-xs font-bold uppercase tracking-wider">Promedio Score</span>
+                        <span id="kpi-promedio" class="text-4xl font-extrabold text-slate-900 mt-2">0%</span>
                     </div>
                 </div>
 
                 <!-- Excel Import/Export Card -->
-                <div id="importExcelCard" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 transition-all duration-300 hover:shadow-md">
+                <div id="importExcelCard" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 transition-all duration-300 hover:shadow-md">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
                         <div>
-                            <h3 class="text-lg font-bold text-slate-800">Registros de Capacitación</h3>
+                            <h3 class="text-lg font-bold text-slate-900">Registros de Capacitación</h3>
                             <p class="text-sm text-slate-500">Importa o exporta los registros en formato Excel.</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-3">
                             <input id="excelFile" type="file" accept=".xlsx,.xls" class="block text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 transition" />
-                            <button id="importButton" type="button" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-sm font-semibold transition shadow-sm hover:shadow-blue-500/10">Importar</button>
-                            <button id="exportButton" type="button" class="rounded-xl bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 text-sm font-semibold transition shadow-sm hover:shadow-green-500/10">Exportar Excel</button>
+                            <button id="importButton" type="button" class="rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 text-sm font-semibold transition shadow-sm">Importar</button>
+                            <button id="exportButton" type="button" class="rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 px-5 py-2.5 text-sm font-semibold transition shadow-sm">Exportar Excel</button>
                         </div>
                     </div>
                     <p id="importMessage" class="mt-4 text-sm font-medium"></p>
                 </div>
 
                 <!-- CARD: REGISTRAR CURSO (SOLO TÉCNICOS Y ADMINS) -->
-                <div id="registrarCursoCard" class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 hidden transition-all duration-300 hover:shadow-md">
+                <div id="registrarCursoCard" class="bg-white rounded-xl shadow-sm border border-slate-200/80 p-6 hidden transition-all duration-300 hover:shadow-md">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div>
-                            <h3 class="text-lg font-bold text-slate-800">Registrar Curso Tomado</h3>
+                            <h3 class="text-lg font-bold text-slate-900">Registrar Curso Tomado</h3>
                             <p class="text-sm text-slate-500">Asigna un curso finalizado o en curso a tu historial personal.</p>
                         </div>
                         <div>
-                            <button id="btnOpenRegistrarCurso" type="button" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition flex items-center gap-2 text-sm shadow-sm hover:shadow-blue-500/10">
+                            <button id="btnOpenRegistrarCurso" type="button" class="rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 font-semibold transition flex items-center gap-2 text-sm shadow-sm">
                                 <span>✍️</span> Registrar Curso
                             </button>
                         </div>
@@ -742,13 +742,13 @@
 
             <!-- CONTENIDO PESTAÑA: TÉCNICOS -->
             <div id="tabContentTecnicos" class="hidden space-y-8">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-white p-6 rounded-2xl shadow-sm border border-slate-100 gap-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 gap-4">
                     <div>
-                        <h3 class="text-lg font-bold text-slate-800">Catálogo de Técnicos</h3>
+                        <h3 class="text-lg font-bold text-slate-900">Catálogo de Técnicos</h3>
                         <p class="text-sm text-slate-500">Listado oficial de personal técnico calificado.</p>
                     </div>
                     <div>
-                        <button id="btnAgregarTecnico" type="button" class="hidden rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-sm font-semibold transition flex items-center gap-2 shadow-sm hover:shadow-blue-500/10">
+                        <button id="btnAgregarTecnico" type="button" class="hidden rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 text-sm font-semibold transition flex items-center gap-2 shadow-sm">
                             <span>➕</span> Agregar Técnico
                         </button>
                     </div>
@@ -812,10 +812,10 @@
                         <div class="flex flex-wrap items-center gap-2.5">
                             <input type="hidden" id="selectProyectoActivo" value="" />
                             <input type="file" id="fileImportSoporte" accept=".xlsx,.xls,.csv" class="hidden" />
-                            <button id="btnImportarSoporte" type="button" class="hidden rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-4 py-2.5 text-sm font-semibold transition flex items-center gap-2 shadow-sm cursor-pointer" title="Importar casos desde Excel (.xlsx, .xls, .csv)">
+                            <button id="btnImportarSoporte" type="button" class="hidden rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-4 py-2.5 text-sm font-semibold transition flex items-center gap-2 shadow-sm cursor-pointer" title="Importar casos desde Excel (.xlsx, .xls, .csv)">
                                 <span>📤</span> Importar Excel
                             </button>
-                            <button id="btnExportarSoporte" type="button" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 text-sm font-semibold transition flex items-center gap-2 shadow-sm cursor-pointer" title="Exportar casos visibles a Excel (.xlsx)">
+                            <button id="btnExportarSoporte" type="button" class="rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 px-4 py-2.5 text-sm font-semibold transition flex items-center gap-2 shadow-sm cursor-pointer" title="Exportar casos visibles a Excel (.xlsx)">
                                 <span>📥</span> Exportar Excel
                             </button>
                             <button id="btnNuevoProyecto" type="button" class="hidden rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 text-sm font-semibold transition flex items-center gap-2 shadow-sm cursor-pointer">
@@ -876,13 +876,13 @@
                         <div class="flex flex-wrap gap-3 items-center">
                             <!-- Filtros -->
                             <div class="flex items-center gap-1.5">
-                                <input type="text" id="filtroSearchSoporte" placeholder="Buscar Serie o Ticket..." class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-44 md:w-56" />
-                                <button id="btnBuscarSoporte" type="button" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 text-sm font-semibold transition flex items-center gap-1.5 shadow-sm">
+                                <input type="text" id="filtroSearchSoporte" placeholder="Buscar Serie o Ticket..." class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-500 w-44 md:w-56" />
+                                <button id="btnBuscarSoporte" type="button" class="rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 text-sm font-semibold transition flex items-center gap-1.5 shadow-sm">
                                     🔍 Buscar
                                 </button>
                             </div>
-                            <input type="text" id="filtroTecnicoSoporte" placeholder="Técnico..." class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-32" />
-                            <select id="filtroEstadoSoporte" class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-slate-700">
+                            <input type="text" id="filtroTecnicoSoporte" placeholder="Técnico..." class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-500 w-32" />
+                            <select id="filtroEstadoSoporte" class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-500 bg-white text-slate-700">
                                 <option value="">Estado...</option>
                                 <option value="Asignado">Asignado</option>
                                 <option value="En proceso">En proceso</option>
@@ -890,10 +890,10 @@
                                 <option value="Diagnóstico">Diagnóstico</option>
                                 <option value="Finalizado">Finalizado</option>
                             </select>
-                            <input type="date" id="filtroFechaSoporte" class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-40" />
+                            <input type="date" id="filtroFechaSoporte" class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-500 w-40" />
                             <button id="btnLimpiarFiltrosSoporte" class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 text-sm font-semibold transition">Limpiar</button>
 
-                            <button id="btnAgregarTrabajoSoporte" type="button" class="hidden rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            <button id="btnAgregarTrabajoSoporte" type="button" class="hidden rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 text-sm font-semibold transition flex items-center gap-2 shadow-sm">
                                 <span>➕</span> Agregar Trabajo
                             </button>
                         </div>
@@ -974,7 +974,7 @@
                     </div>
                     <!-- Píldoras de Navegación Interna -->
                     <div class="flex flex-wrap gap-2" id="invNavPills">
-                        <button class="inv-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-blue-600 text-white shadow-sm" data-target="invDashboard">Dashboard</button>
+                        <button class="inv-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-slate-900 text-white shadow-sm" data-target="invDashboard">Dashboard</button>
                         <button class="inv-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200" data-target="invActivos">Activos</button>
                         <button class="inv-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200" data-target="invAsignaciones">Asignaciones</button>
                     </div>
@@ -985,17 +985,17 @@
                 <!-- 1. Dashboard -->
                 <div id="invDashboard" class="inv-tab-content space-y-6">
                     <!-- Filtros -->
-                    <div class="flex flex-col md:flex-row gap-4 items-center justify-between bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                    <div class="flex flex-col md:flex-row gap-4 items-center justify-between bg-white p-4 rounded-xl shadow-sm border border-slate-200/80">
                         <div class="flex flex-wrap items-center gap-3 w-full">
-                            <select id="filterAlmacenInv" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[200px] flex-grow md:flex-grow-0">
+                            <select id="filterAlmacenInv" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-500 min-w-[200px] flex-grow md:flex-grow-0">
                                 <option value="">Todos los almacenes</option>
                                 <option value="Almacén Central">Almacén Central</option>
                                 <option value="Almacén Norte">Almacén Norte</option>
                                 <option value="Almacén Sur">Almacén Sur</option>
                                 <option value="Almacén Este">Almacén Este</option>
                             </select>
-                            <input type="text" id="filterSerialInv" placeholder="Buscar equipo..." class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[200px] flex-grow md:flex-grow-0" />
-                            <button id="btnInvFilterApply" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold transition shadow-sm flex items-center justify-center gap-2">
+                            <input type="text" id="filterSerialInv" placeholder="Buscar equipo..." class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-500 min-w-[200px] flex-grow md:flex-grow-0" />
+                            <button id="btnInvFilterApply" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold transition shadow-sm flex items-center justify-center gap-2">
                                 Aplicar
                             </button>
                         </div>
@@ -1003,47 +1003,47 @@
 
                     <!-- KPIs -->
                     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 text-center">
-                            <span class="text-slate-400 text-xs font-bold uppercase flex items-center justify-center gap-1">Total</span>
-                            <div id="invStatTotal" class="text-3xl font-extrabold text-slate-800 mt-1">-</div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200/80 border-t-2 border-t-slate-800 text-center">
+                            <span class="text-slate-500 text-xs font-bold uppercase flex items-center justify-center gap-1">Total</span>
+                            <div id="invStatTotal" class="text-3xl font-extrabold text-slate-900 mt-1">-</div>
                         </div>
-                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 text-center">
-                            <span class="text-green-500 text-xs font-bold uppercase flex items-center justify-center gap-1">Disponibles</span>
-                            <div id="invStatDisp" class="text-3xl font-extrabold text-green-600 mt-1">-</div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200/80 border-t-2 border-t-emerald-800/60 text-center">
+                            <span class="text-slate-500 text-xs font-bold uppercase flex items-center justify-center gap-1">Disponibles</span>
+                            <div id="invStatDisp" class="text-3xl font-extrabold text-slate-900 mt-1">-</div>
                         </div>
-                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 text-center">
-                            <span class="text-blue-500 text-xs font-bold uppercase flex items-center justify-center gap-1">Alquilados</span>
-                            <div id="invStatAlq" class="text-3xl font-extrabold text-blue-600 mt-1">-</div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200/80 border-t-2 border-t-slate-600 text-center">
+                            <span class="text-slate-500 text-xs font-bold uppercase flex items-center justify-center gap-1">Alquilados</span>
+                            <div id="invStatAlq" class="text-3xl font-extrabold text-slate-900 mt-1">-</div>
                         </div>
-                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 text-center">
-                            <span class="text-orange-500 text-xs font-bold uppercase flex items-center justify-center gap-1">Mantenimiento</span>
-                            <div id="invStatMant" class="text-3xl font-extrabold text-orange-600 mt-1">-</div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200/80 border-t-2 border-t-amber-800/60 text-center">
+                            <span class="text-slate-500 text-xs font-bold uppercase flex items-center justify-center gap-1">Mantenimiento</span>
+                            <div id="invStatMant" class="text-3xl font-extrabold text-slate-900 mt-1">-</div>
                         </div>
-                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 text-center">
-                            <span class="text-red-500 text-xs font-bold uppercase flex items-center justify-center gap-1">De Baja</span>
-                            <div id="invStatBaja" class="text-3xl font-extrabold text-red-600 mt-1">-</div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200/80 border-t-2 border-t-red-800/70 text-center">
+                            <span class="text-slate-500 text-xs font-bold uppercase flex items-center justify-center gap-1">De Baja</span>
+                            <div id="invStatBaja" class="text-3xl font-extrabold text-slate-900 mt-1">-</div>
                         </div>
-                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 text-center">
-                            <span class="text-teal-500 text-xs font-bold uppercase flex items-center justify-center gap-1">Garantía</span>
-                            <div id="invStatGar" class="text-3xl font-extrabold text-teal-600 mt-1">-</div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200/80 border-t-2 border-t-slate-400 text-center">
+                            <span class="text-slate-500 text-xs font-bold uppercase flex items-center justify-center gap-1">Garantía</span>
+                            <div id="invStatGar" class="text-3xl font-extrabold text-slate-900 mt-1">-</div>
                         </div>
                     </div>
 
                     <!-- Gráfica y Tabla -->
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                         <!-- Gráfica -->
-                        <div class="lg:col-span-1 bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col">
-                            <h4 class="font-bold text-slate-800 mb-4">Estado del inventario</h4>
+                        <div class="lg:col-span-1 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col">
+                            <h4 class="font-bold text-slate-900 mb-4">Estado del inventario</h4>
                             <div class="flex-grow flex items-center justify-center min-h-[250px] relative w-full">
                                 <canvas id="invChartStatus"></canvas>
                             </div>
                         </div>
                         
                         <!-- Tabla -->
-                        <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+                        <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col">
                             <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-                                <h4 class="font-bold text-slate-800">Equipos filtrados</h4>
-                                <span class="bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm" id="invFilteredCount">0</span>
+                                <h4 class="font-bold text-slate-900">Equipos filtrados</h4>
+                                <span class="bg-slate-800 text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm" id="invFilteredCount">0</span>
                             </div>
                             <div class="overflow-y-auto max-h-[350px]">
                                 <table class="w-full text-left text-sm">
@@ -1522,7 +1522,7 @@
 
                     <!-- Botones de sub-módulos Auditing -->
                     <div class="flex flex-wrap gap-3" id="auditNavPills">
-                        <button id="btnSubTabAuditLaptop" type="button" class="audit-tab-btn px-6 py-3 rounded-xl text-sm font-semibold transition-all bg-blue-600 text-white shadow-sm flex items-center gap-2" data-target="auditContentLaptop">
+                        <button id="btnSubTabAuditLaptop" type="button" class="audit-tab-btn px-6 py-3 rounded-xl text-sm font-semibold transition-all bg-slate-900 text-white shadow-sm flex items-center gap-2" data-target="auditContentLaptop">
                             <span>💻</span> Auditing
                         </button>
                         <button id="btnSubTabAuditMonitor" type="button" class="audit-tab-btn px-6 py-3 rounded-xl text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center gap-2" data-target="auditContentMonitor">
@@ -1536,15 +1536,15 @@
                 <!-- 1. AUDITING LAPTOP -->
                 <div id="auditContentLaptop" class="audit-tab-content space-y-6">
                     <!-- Panel de Gestión de Auditorías Múltiples (Nombre / Identificador) -->
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                         <div class="flex items-center gap-3 w-full md:w-auto">
-                            <div class="bg-blue-600 text-white p-3 rounded-xl text-xl shadow-sm shrink-0">
+                            <div class="bg-slate-900 text-white p-3 rounded-xl text-xl shadow-sm shrink-0">
                                 💻
                             </div>
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Auditoría Activa:</span>
-                                    <h4 id="auditCurrentSessionName" class="text-base font-bold text-slate-800 hover:text-blue-600 cursor-pointer flex items-center gap-1.5" onclick="promptRenameAuditingSession()" title="Clic para renombrar esta auditoría">
+                                    <h4 id="auditCurrentSessionName" class="text-base font-bold text-slate-900 hover:text-slate-600 cursor-pointer flex items-center gap-1.5" onclick="promptRenameAuditingSession()" title="Clic para renombrar esta auditoría">
                                         <span id="auditCurrentSessionNameText">Auditoría Laptop #1</span> ✏️
                                     </h4>
                                 </div>
@@ -1555,28 +1555,28 @@
                         <!-- Selector y Botón Nueva Auditoría -->
                         <div class="flex items-center gap-2 flex-wrap w-full md:w-auto justify-start md:justify-end">
                             <label for="auditLaptopSessionSelect" class="text-xs font-semibold text-slate-600 shrink-0">Mis Auditorías:</label>
-                            <select id="auditLaptopSessionSelect" onchange="switchAuditingSession(this.value)" class="bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition cursor-pointer min-w-[200px] max-w-[260px]">
+                            <select id="auditLaptopSessionSelect" onchange="switchAuditingSession(this.value)" class="bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-500 transition cursor-pointer min-w-[200px] max-w-[260px]">
                                 <!-- Opciones cargadas dinámicamente -->
                             </select>
 
-                            <button onclick="promptNewAuditingSession()" type="button" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition shrink-0" title="Crear una nueva auditoría con su propio nombre y datos">
+                            <button onclick="promptNewAuditingSession()" type="button" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition shrink-0" title="Crear una nueva auditoría con su propio nombre y datos">
                                 <span>➕</span> Nueva Auditoría
                             </button>
 
-                            <button onclick="deleteCurrentAuditingSession()" type="button" class="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-xl text-xs font-semibold transition shrink-0" title="Eliminar esta auditoría">
+                            <button onclick="deleteCurrentAuditingSession()" type="button" class="p-2 bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-700 border border-slate-200 hover:border-red-200 rounded-xl text-xs font-semibold transition shrink-0" title="Eliminar esta auditoría">
                                 🗑️
                             </button>
                         </div>
                     </div>
 
                     <!-- Barra de Acciones Globales Auditing Laptop -->
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex flex-wrap justify-between items-center gap-4">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 flex flex-wrap justify-between items-center gap-4">
                         <div class="flex items-center gap-3">
-                            <div class="bg-blue-50 text-blue-600 p-2.5 rounded-xl text-xl">
+                            <div class="bg-slate-100 text-slate-700 p-2.5 rounded-xl text-xl">
                                 📋
                             </div>
                             <div>
-                                <h4 class="text-base font-bold text-slate-800">Herramientas y Datos de Auditoría</h4>
+                                <h4 class="text-base font-bold text-slate-900">Herramientas y Datos de Auditoría</h4>
                                 <p class="text-xs text-slate-500">DataGrid interactivo, importación/exportación .xlsx y detección de repuestos dañados (Grado D)</p>
                             </div>
                         </div>
@@ -1585,17 +1585,17 @@
                             <!-- Input oculto para subir Excel -->
                             <input type="file" id="audit-laptop-excel-input" accept=".xlsx, .xls" class="hidden" onchange="handleAuditingExcelUpload(event)">
                             
-                            <button onclick="document.getElementById('audit-laptop-excel-input').click()" class="px-3.5 py-2 bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                            <button onclick="document.getElementById('audit-laptop-excel-input').click()" class="px-3.5 py-2 bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
                                 <span>📤</span> Cargar Excel (.xlsx)
                             </button>
 
-                            <button onclick="exportAuditingToXLSX()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                            <button onclick="exportAuditingToXLSX()" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
                                 <span>📥</span> Descargar Excel (.xlsx)
                             </button>
 
                             <div class="h-6 w-[1px] bg-slate-200 mx-1"></div>
 
-                            <button onclick="addNewAuditingRow(1)" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                            <button onclick="addNewAuditingRow(1)" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
                                 <span>➕</span> Fila
                             </button>
                             <button onclick="addNewAuditingRow(5)" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold transition" title="Agregar 5 filas">
@@ -1604,7 +1604,7 @@
 
                             <div class="h-6 w-[1px] bg-slate-200 mx-1"></div>
 
-                            <button onclick="toggleAuditingDashboard()" id="btnToggleAuditingDash" class="px-3.5 py-2 bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                            <button onclick="toggleAuditingDashboard()" id="btnToggleAuditingDash" class="px-3.5 py-2 bg-slate-100 text-slate-800 border border-slate-300 hover:bg-slate-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
                                 <span>📊</span> Dashboard & Repuestos
                             </button>
 
@@ -1620,47 +1620,47 @@
                         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                             <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-xs font-medium text-slate-500">Total Auditados</span>
+                                    <span class="text-xs font-semibold text-slate-500">Total Auditados</span>
                                     <span class="p-1.5 bg-slate-100 text-slate-600 rounded-lg text-xs">💻</span>
                                 </div>
                                 <p id="audit-kpi-total" class="text-2xl font-bold text-slate-900 mt-1">0</p>
                                 <p class="text-[10px] text-slate-400 mt-0.5">Equipos en la auditoría activa</p>
                             </div>
-                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 border-l-4 border-l-emerald-800/70 shadow-sm">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-xs font-medium text-slate-500">% Operativos</span>
-                                    <span class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg text-xs">✅</span>
+                                    <span class="text-xs font-semibold text-slate-600">% Operativos</span>
+                                    <span class="p-1.5 bg-slate-100 text-slate-600 rounded-lg text-xs">✅</span>
                                 </div>
-                                <p id="audit-kpi-operativo-pct" class="text-2xl font-bold text-emerald-600 mt-1">0%</p>
-                                <p class="text-[10px] text-emerald-600 mt-0.5" id="audit-kpi-operativo-sub">0 operativos</p>
+                                <p id="audit-kpi-operativo-pct" class="text-2xl font-bold text-slate-900 mt-1">0%</p>
+                                <p class="text-[10px] text-slate-500 mt-0.5" id="audit-kpi-operativo-sub">0 operativos</p>
                             </div>
-                            <!-- KPI INOPERATIVOS / AVERIADOS EN COLOR ROJO -->
-                            <div class="bg-rose-50 p-4 rounded-xl border border-rose-300 shadow-sm">
+                            <!-- KPI INOPERATIVOS / AVERIADOS -->
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 border-l-4 border-l-red-800 shadow-sm">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-xs font-bold text-rose-700 flex items-center gap-1">
+                                    <span class="text-xs font-bold text-slate-700 flex items-center gap-1">
                                         ⚠️ Inoperativos / Averiados
                                     </span>
-                                    <span id="audit-kpi-inoperativo-badge" class="px-2 py-0.5 bg-rose-200 text-rose-800 rounded-full text-[10px] font-bold">0%</span>
+                                    <span id="audit-kpi-inoperativo-badge" class="px-2 py-0.5 bg-red-50 text-red-900 border border-red-200 rounded-full text-[10px] font-bold">0%</span>
                                 </div>
                                 <div class="flex items-baseline gap-1 mt-1">
-                                    <p id="audit-kpi-inoperativo-count" class="text-2xl font-black text-rose-600">0</p>
-                                    <span class="text-xs text-rose-700 font-semibold">equipos</span>
+                                    <p id="audit-kpi-inoperativo-count" class="text-2xl font-black text-red-900">0</p>
+                                    <span class="text-xs text-slate-500 font-semibold">equipos</span>
                                 </div>
-                                <p class="text-[10px] text-rose-600 mt-0.5 font-medium">Equipos dañados / condición inoperativa</p>
+                                <p class="text-[10px] text-slate-500 mt-0.5 font-medium">Equipos dañados / condición inoperativa</p>
                             </div>
-                            <!-- KPI ESTRELLA: REPUESTOS GRADO D EN COLOR ROJO -->
-                            <div class="bg-rose-50 p-4 rounded-xl border border-rose-300 shadow-sm">
+                            <!-- KPI ESTRELLA: REPUESTOS GRADO D -->
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 border-l-4 border-l-slate-800 shadow-sm">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-xs font-bold text-rose-700 flex items-center gap-1">
+                                    <span class="text-xs font-bold text-slate-700 flex items-center gap-1">
                                         🛑 Total Piezas Dañadas (D)
                                     </span>
-                                    <span class="px-2 py-0.5 bg-rose-200 text-rose-800 rounded-full text-[10px] font-bold">Grado D</span>
+                                    <span class="px-2 py-0.5 bg-slate-100 text-slate-700 border border-slate-200 rounded-full text-[10px] font-bold">Grado D</span>
                                 </div>
                                 <div class="flex items-baseline gap-1 mt-1">
-                                    <p id="audit-kpi-total-repuestos" class="text-2xl font-extrabold text-rose-600">0</p>
-                                    <span class="text-xs text-rose-700 font-semibold">unidades</span>
+                                    <p id="audit-kpi-total-repuestos" class="text-2xl font-extrabold text-slate-900">0</p>
+                                    <span class="text-xs text-slate-500 font-semibold">unidades</span>
                                 </div>
-                                <p class="text-[10px] text-rose-500 mt-0.5 font-medium">Repuestos a sustituir identificados</p>
+                                <p class="text-[10px] text-slate-500 mt-0.5 font-medium">Repuestos a sustituir identificados</p>
                             </div>
                         </div>
 
@@ -1668,34 +1668,34 @@
                         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
                             <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
                                 <div class="flex items-center gap-2">
-                                    <span class="p-2 bg-blue-100 text-blue-600 rounded-lg text-lg">📊</span>
+                                    <span class="p-2 bg-slate-100 text-slate-700 rounded-lg text-lg">📊</span>
                                     <div>
                                         <h3 class="text-sm font-bold text-slate-900">Control de Estado en Tiempo Real & Requerimiento de Repuestos (D)</h3>
                                         <p class="text-xs text-slate-500">Monitoreo de equipos Terminados vs Pendientes y componentes dañados a reponer</p>
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <span class="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full font-semibold flex items-center gap-1">
-                                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Estado en Vivo
+                                    <span class="text-xs bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 rounded-full font-semibold flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-700 animate-pulse"></span> Estado en Vivo
                                     </span>
-                                    <span class="text-xs bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1 rounded-full font-semibold">
+                                    <span class="text-xs bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 rounded-full font-semibold">
                                         Solo Filtro Grado D
                                     </span>
                                 </div>
                             </div>
 
                             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-                                <!-- NUEVO KPI DE ESTADO EN TIEMPO REAL (REEMPLAZA EL GRÁFICO MARCADO) -->
-                                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between shadow-inner">
+                                <!-- NUEVO KPI DE ESTADO EN TIEMPO REAL -->
+                                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between">
                                     <div class="flex items-center justify-between pb-2 border-b border-slate-200">
                                         <div class="flex items-center gap-2">
-                                            <span class="p-1.5 bg-blue-600 text-white rounded-lg shadow-sm text-xs">☑️</span>
+                                            <span class="p-1.5 bg-slate-900 text-white rounded-lg shadow-sm text-xs">☑️</span>
                                             <div>
                                                 <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">KPI de Estado en Tiempo Real</h4>
                                                 <p class="text-[11px] text-slate-500">Conteo del lote activo: <span id="audit-kpi-estado-total-txt" class="font-bold text-slate-800">0 equipos</span></p>
                                             </div>
                                         </div>
-                                        <span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full text-[10px] font-bold">
+                                        <span class="px-2 py-0.5 bg-slate-200/80 text-slate-700 rounded-full text-[10px] font-bold">
                                             100% Sincronizado
                                         </span>
                                     </div>
@@ -1703,35 +1703,35 @@
                                     <!-- Tarjetas Principales: Terminados vs Pendientes -->
                                     <div class="grid grid-cols-2 gap-3 my-3">
                                         <!-- TERMINADOS -->
-                                        <div class="bg-white p-3.5 rounded-xl border-2 border-emerald-400 shadow-sm relative overflow-hidden flex flex-col justify-between">
+                                        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden flex flex-col justify-between">
                                             <div class="flex items-center justify-between">
-                                                <span class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider flex items-center gap-1">
+                                                <span class="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1">
                                                     ✅ Terminado
                                                 </span>
-                                                <span id="audit-kpi-pct-terminado" class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-md text-xs font-extrabold">0%</span>
+                                                <span id="audit-kpi-pct-terminado" class="px-2 py-0.5 bg-slate-100 text-slate-800 rounded-md text-xs font-extrabold">0%</span>
                                             </div>
                                             <div class="mt-2 flex items-baseline gap-1.5">
-                                                <span id="audit-kpi-count-terminado" class="text-3xl font-black text-emerald-600">0</span>
+                                                <span id="audit-kpi-count-terminado" class="text-3xl font-black text-slate-900">0</span>
                                                 <span class="text-xs text-slate-500 font-medium">/ <span class="audit-kpi-total-ref">0</span> und.</span>
                                             </div>
-                                            <p class="text-[10px] text-emerald-700 mt-1 font-medium">Equipos con revisión concluida</p>
-                                            <div class="absolute top-0 right-0 h-full w-1.5 bg-emerald-500"></div>
+                                            <p class="text-[10px] text-slate-500 mt-1 font-medium">Equipos con revisión concluida</p>
+                                            <div class="absolute top-0 right-0 h-full w-1 bg-slate-800"></div>
                                         </div>
 
                                         <!-- PENDIENTES -->
-                                        <div class="bg-white p-3.5 rounded-xl border-2 border-amber-400 shadow-sm relative overflow-hidden flex flex-col justify-between">
+                                        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden flex flex-col justify-between">
                                             <div class="flex items-center justify-between">
-                                                <span class="text-[11px] font-bold text-amber-800 uppercase tracking-wider flex items-center gap-1">
+                                                <span class="text-[11px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1">
                                                     ⏳ Pendiente
                                                 </span>
-                                                <span id="audit-kpi-pct-pendiente" class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-md text-xs font-extrabold">0%</span>
+                                                <span id="audit-kpi-pct-pendiente" class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-md text-xs font-extrabold">0%</span>
                                             </div>
                                             <div class="mt-2 flex items-baseline gap-1.5">
-                                                <span id="audit-kpi-count-pendiente" class="text-3xl font-black text-amber-600">0</span>
+                                                <span id="audit-kpi-count-pendiente" class="text-3xl font-black text-slate-700">0</span>
                                                 <span class="text-xs text-slate-500 font-medium">/ <span class="audit-kpi-total-ref">0</span> und.</span>
                                             </div>
-                                            <p class="text-[10px] text-amber-700 mt-1 font-medium">Equipos por auditar o en proceso</p>
-                                            <div class="absolute top-0 right-0 h-full w-1.5 bg-amber-500"></div>
+                                            <p class="text-[10px] text-slate-500 mt-1 font-medium">Equipos por auditar o en proceso</p>
+                                            <div class="absolute top-0 right-0 h-full w-1 bg-slate-400"></div>
                                         </div>
                                     </div>
 
@@ -1743,16 +1743,16 @@
                                             </span>
                                             <span class="font-bold text-slate-600" id="audit-kpi-ratio-text">0 de 0 Terminados</span>
                                         </div>
-                                        <div class="w-full bg-slate-200 rounded-full h-3.5 overflow-hidden flex shadow-inner">
-                                            <div id="audit-kpi-bar-terminados" class="bg-emerald-500 h-full transition-all duration-300" style="width: 0%" title="Terminados"></div>
-                                            <div id="audit-kpi-bar-pendientes" class="bg-amber-400 h-full transition-all duration-300" style="width: 0%" title="Pendientes"></div>
+                                        <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden flex shadow-inner">
+                                            <div id="audit-kpi-bar-terminados" class="bg-slate-800 h-full transition-all duration-300" style="width: 0%" title="Terminados"></div>
+                                            <div id="audit-kpi-bar-pendientes" class="bg-slate-400 h-full transition-all duration-300" style="width: 0%" title="Pendientes"></div>
                                         </div>
                                         <div class="flex justify-between items-center text-[10px] pt-0.5">
-                                            <span class="flex items-center gap-1 font-semibold text-emerald-700">
-                                                <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Terminados: <strong id="audit-kpi-bar-txt-terminado">0 (0%)</strong>
+                                            <span class="flex items-center gap-1 font-semibold text-slate-700">
+                                                <span class="w-2 h-2 rounded-full bg-slate-800 inline-block"></span> Terminados: <strong id="audit-kpi-bar-txt-terminado">0 (0%)</strong>
                                             </span>
-                                            <span class="flex items-center gap-1 font-semibold text-amber-700">
-                                                <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Pendientes: <strong id="audit-kpi-bar-txt-pendiente">0 (0%)</strong>
+                                            <span class="flex items-center gap-1 font-semibold text-slate-500">
+                                                <span class="w-2 h-2 rounded-full bg-slate-400 inline-block"></span> Pendientes: <strong id="audit-kpi-bar-txt-pendiente">0 (0%)</strong>
                                             </span>
                                         </div>
                                     </div>
@@ -1884,15 +1884,15 @@
                 <!-- AUDITING AIO (All-in-One) -->
                 <div id="auditContentAio" class="audit-tab-content hidden space-y-6">
                     <!-- Panel de Gestión de Auditorías Múltiples AIO (Nombre / Identificador) -->
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                         <div class="flex items-center gap-3 w-full md:w-auto">
-                            <div class="bg-indigo-600 text-white p-3 rounded-xl text-xl shadow-sm shrink-0">
+                            <div class="bg-slate-900 text-white p-3 rounded-xl text-xl shadow-sm shrink-0">
                                 🖥️
                             </div>
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Auditoría AIO Activa:</span>
-                                    <h4 id="auditAioCurrentSessionName" class="text-base font-bold text-slate-800 hover:text-blue-600 cursor-pointer flex items-center gap-1.5" onclick="promptRenameAuditingAioSession()" title="Clic para renombrar esta auditoría">
+                                    <h4 id="auditAioCurrentSessionName" class="text-base font-bold text-slate-900 hover:text-slate-600 cursor-pointer flex items-center gap-1.5" onclick="promptRenameAuditingAioSession()" title="Clic para renombrar esta auditoría">
                                         <span id="auditAioCurrentSessionNameText">Auditoría AIO #1</span> ✏️
                                     </h4>
                                 </div>
@@ -1903,30 +1903,30 @@
                         <!-- Selector y Botón Nueva Auditoría AIO -->
                         <div class="flex items-center gap-2 flex-wrap w-full md:w-auto justify-start md:justify-end">
                             <label for="auditAioSessionSelect" class="text-xs font-semibold text-slate-600 shrink-0">Mis Auditorías AIO:</label>
-                            <select id="auditAioSessionSelect" onchange="switchAuditingAioSession(this.value)" class="bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition cursor-pointer min-w-[200px] max-w-[260px]">
+                            <select id="auditAioSessionSelect" onchange="switchAuditingAioSession(this.value)" class="bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-500 transition cursor-pointer min-w-[200px] max-w-[260px]">
                                 <!-- Opciones cargadas dinámicamente -->
                             </select>
 
-                            <button onclick="promptNewAuditingAioSession()" type="button" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition shrink-0" title="Crear una nueva auditoría AIO con su propio nombre y datos">
+                            <button onclick="promptNewAuditingAioSession()" type="button" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition shrink-0" title="Crear una nueva auditoría AIO con su propio nombre y datos">
                                 <span>➕</span> Nueva Auditoría
                             </button>
 
-                            <button onclick="deleteCurrentAuditingAioSession()" type="button" class="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-xl text-xs font-semibold transition shrink-0" title="Eliminar esta auditoría AIO">
+                            <button onclick="deleteCurrentAuditingAioSession()" type="button" class="p-2 bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-700 border border-slate-200 hover:border-red-200 rounded-xl text-xs font-semibold transition shrink-0" title="Eliminar esta auditoría AIO">
                                 🗑️
                             </button>
                         </div>
                     </div>
 
                     <!-- Barra de Acciones Globales Auditing AIO -->
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex flex-wrap justify-between items-center gap-4">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 flex flex-wrap justify-between items-center gap-4">
                         <div class="flex items-center gap-3">
-                            <div class="bg-indigo-50 text-indigo-600 p-2.5 rounded-xl text-xl">
+                            <div class="bg-slate-100 text-slate-700 p-2.5 rounded-xl text-xl">
                                 🖥️
                             </div>
                             <div>
                                 <div class="flex items-center gap-2">
-                                    <h4 class="text-base font-bold text-slate-800">Herramientas y Datos de Auditing AIO</h4>
-                                    <span class="px-2.5 py-0.5 bg-indigo-100 text-indigo-800 rounded-full text-[10px] font-extrabold uppercase tracking-wide">28 Columnas Específicas</span>
+                                    <h4 class="text-base font-bold text-slate-900">Herramientas y Datos de Auditing AIO</h4>
+                                    <span class="px-2.5 py-0.5 bg-slate-100 text-slate-700 border border-slate-200 rounded-full text-[10px] font-bold uppercase tracking-wide">28 Columnas Específicas</span>
                                 </div>
                                 <p class="text-xs text-slate-500">DataGrid optimizado para equipos All-in-One con diagnóstico de Pantalla, Base, Covers y Hardware integrado.</p>
                             </div>
@@ -1936,17 +1936,17 @@
                             <!-- Input oculto para subir Excel AIO -->
                             <input type="file" id="audit-aio-excel-input" accept=".xlsx, .xls" class="hidden" onchange="handleAuditingAioExcelUpload(event)">
                             
-                            <button onclick="document.getElementById('audit-aio-excel-input').click()" class="px-3.5 py-2 bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                            <button onclick="document.getElementById('audit-aio-excel-input').click()" class="px-3.5 py-2 bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
                                 <span>📤</span> Cargar Excel (.xlsx)
                             </button>
 
-                            <button onclick="exportAuditingAioToXLSX()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                            <button onclick="exportAuditingAioToXLSX()" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
                                 <span>📥</span> Descargar Excel (.xlsx)
                             </button>
 
                             <div class="h-6 w-[1px] bg-slate-200 mx-1"></div>
 
-                            <button onclick="addNewAuditingAioRow(1)" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                            <button onclick="addNewAuditingAioRow(1)" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
                                 <span>➕</span> Fila
                             </button>
                             <button onclick="addNewAuditingAioRow(5)" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold transition" title="Agregar 5 filas">
@@ -1955,7 +1955,7 @@
 
                             <div class="h-6 w-[1px] bg-slate-200 mx-1"></div>
 
-                            <button onclick="toggleAuditingAioDashboard()" id="btnToggleAuditingAioDash" class="px-3.5 py-2 bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                            <button onclick="toggleAuditingAioDashboard()" id="btnToggleAuditingAioDash" class="px-3.5 py-2 bg-slate-100 text-slate-800 border border-slate-300 hover:bg-slate-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
                                 <span>📊</span> Dashboard & Repuestos
                             </button>
 
@@ -1966,41 +1966,41 @@
                     </div>
 
                     <!-- Panel Desplegable: Dashboard & KPIs & Repuestos AIO -->
-                    <div id="audit-aio-dashboard-panel" class="hidden space-y-6 bg-slate-50 p-6 rounded-2xl border border-slate-200 shadow-inner">
+                    <div id="audit-aio-dashboard-panel" class="hidden space-y-6 bg-slate-50 p-6 rounded-2xl border border-slate-200">
                         <!-- Fila 1: KPIs Principales -->
                         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                             <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-xs font-medium text-slate-500">Total Auditados AIO</span>
-                                    <span class="p-1.5 bg-indigo-50 text-indigo-600 rounded-lg text-xs">🖥️</span>
+                                    <span class="text-xs font-semibold text-slate-500">Total Auditados AIO</span>
+                                    <span class="p-1.5 bg-slate-100 text-slate-600 rounded-lg text-xs">🖥️</span>
                                 </div>
                                 <p id="kpi-aio-total" class="text-2xl font-bold text-slate-900 mt-1">0</p>
                                 <p class="text-[10px] text-slate-400 mt-0.5">Equipos en la auditoría activa</p>
                             </div>
-                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 border-l-4 border-l-emerald-800/70 shadow-sm">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-xs font-medium text-slate-500">% Operativos</span>
-                                    <span class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg text-xs">✅</span>
+                                    <span class="text-xs font-semibold text-slate-600">% Operativos</span>
+                                    <span class="p-1.5 bg-slate-100 text-slate-600 rounded-lg text-xs">✅</span>
                                 </div>
-                                <p id="kpi-aio-operativo-pct" class="text-2xl font-bold text-emerald-600 mt-1">0%</p>
-                                <p class="text-[10px] text-emerald-600 mt-0.5" id="kpi-aio-operativo-sub">0 operativos</p>
+                                <p id="kpi-aio-operativo-pct" class="text-2xl font-bold text-slate-900 mt-1">0%</p>
+                                <p class="text-[10px] text-slate-500 mt-0.5" id="kpi-aio-operativo-sub">0 operativos</p>
                             </div>
-                            <div class="bg-rose-50 p-4 rounded-xl border border-rose-300 shadow-sm">
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 border-l-4 border-l-red-800 shadow-sm">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-xs font-bold text-rose-700 flex items-center gap-1">
+                                    <span class="text-xs font-bold text-slate-700 flex items-center gap-1">
                                         ⚠️ Inoperativos / Averiados
                                     </span>
-                                    <span id="kpi-aio-inoperativo-badge" class="px-2 py-0.5 bg-rose-200 text-rose-800 rounded-full text-[10px] font-bold">0%</span>
+                                    <span id="kpi-aio-inoperativo-badge" class="px-2 py-0.5 bg-red-50 text-red-900 border border-red-200 rounded-full text-[10px] font-bold">0%</span>
                                 </div>
-                                <p id="kpi-aio-inoperativo-pct" class="text-2xl font-bold text-rose-700 mt-1">0</p>
-                                <p class="text-[10px] text-rose-600 mt-0.5">Equipos no operativos</p>
+                                <p id="kpi-aio-inoperativo-pct" class="text-2xl font-bold text-red-900 mt-1">0</p>
+                                <p class="text-[10px] text-slate-500 mt-0.5">Equipos no operativos</p>
                             </div>
-                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 border-l-4 border-l-slate-800 shadow-sm">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-xs font-medium text-slate-500">Repuestos Críticos (D)</span>
-                                    <span class="p-1.5 bg-rose-50 text-rose-600 rounded-lg text-xs">🔧</span>
+                                    <span class="text-xs font-semibold text-slate-600">Repuestos Críticos (D)</span>
+                                    <span class="p-1.5 bg-slate-100 text-slate-600 rounded-lg text-xs">🔧</span>
                                 </div>
-                                <p id="kpi-aio-repuestos-total" class="text-2xl font-bold text-rose-600 mt-1">0</p>
+                                <p id="kpi-aio-repuestos-total" class="text-2xl font-bold text-slate-900 mt-1">0</p>
                                 <p class="text-[10px] text-slate-400 mt-0.5">Componentes que requieren recambio</p>
                             </div>
                         </div>
@@ -2037,50 +2037,50 @@
                                         <th class="py-2.5 px-2 text-center audit-sticky-col-1 w-[55px] bg-slate-100">Acción</th>
                                         <th class="py-2.5 px-2 text-center audit-sticky-col-2 w-[55px] bg-slate-100">N°</th>
                                         
-                                        <!-- GRUPO VERDE: Identificación, Monitor, Observaciones y Cantidades -->
-                                        <th class="p-2 min-w-[160px] bg-emerald-50 text-emerald-800 border-b-2 border-emerald-400">Marca y Modelo</th>
-                                        <th class="p-2 min-w-[140px] bg-emerald-50 text-emerald-800 border-b-2 border-emerald-400">Serie</th>
-                                        <th class="p-2 min-w-[140px] bg-emerald-50 text-emerald-800 border-b-2 border-emerald-400">Serie Revisada</th>
-                                        <th class="p-2 min-w-[150px] bg-emerald-50 text-emerald-800 border-b-2 border-emerald-400">Monitor</th>
-                                        <th class="p-2 min-w-[200px] bg-emerald-50 text-emerald-800 border-b-2 border-emerald-400">Observaciones</th>
-                                        <th class="p-2 min-w-[130px] bg-emerald-50 text-emerald-800 border-b-2 border-emerald-400">Cantidad entregada</th>
-                                        <th class="p-2 min-w-[130px] bg-emerald-50 text-emerald-800 border-b-2 border-emerald-400">Cantidad Operativa</th>
+                                        <!-- GRUPO 1: Identificación, Monitor, Observaciones y Cantidades -->
+                                        <th class="p-2 min-w-[160px] bg-slate-100 text-slate-800 border-b-2 border-slate-700">Marca y Modelo</th>
+                                        <th class="p-2 min-w-[140px] bg-slate-100 text-slate-800 border-b-2 border-slate-700">Serie</th>
+                                        <th class="p-2 min-w-[140px] bg-slate-100 text-slate-800 border-b-2 border-slate-700">Serie Revisada</th>
+                                        <th class="p-2 min-w-[150px] bg-slate-100 text-slate-800 border-b-2 border-slate-700">Monitor</th>
+                                        <th class="p-2 min-w-[200px] bg-slate-100 text-slate-800 border-b-2 border-slate-700">Observaciones</th>
+                                        <th class="p-2 min-w-[130px] bg-slate-100 text-slate-800 border-b-2 border-slate-700">Cantidad entregada</th>
+                                        <th class="p-2 min-w-[130px] bg-slate-100 text-slate-800 border-b-2 border-slate-700">Cantidad Operativa</th>
 
-                                        <!-- GRUPO AMARILLO: Modelo y Fecha -->
-                                        <th class="p-2 min-w-[160px] bg-amber-50 text-amber-800 border-b-2 border-amber-400">MODELO ENCONTRADO</th>
-                                        <th class="p-2 min-w-[130px] bg-amber-50 text-amber-800 border-b-2 border-amber-400">FECHA AUDTING</th>
+                                        <!-- GRUPO 2: Modelo y Fecha -->
+                                        <th class="p-2 min-w-[160px] bg-slate-50 text-slate-700 border-b-2 border-slate-400">MODELO ENCONTRADO</th>
+                                        <th class="p-2 min-w-[130px] bg-slate-50 text-slate-700 border-b-2 border-slate-400">FECHA AUDTING</th>
 
-                                        <!-- GRUPO AZUL: Estado, Condición, Técnico, Hardware Base -->
-                                        <th class="p-2 min-w-[130px] bg-blue-50 text-blue-800 border-b-2 border-blue-400">ESTADO</th>
-                                        <th class="p-2 min-w-[170px] bg-blue-50 text-blue-800 border-b-2 border-blue-400">CONDICION</th>
-                                        <th class="p-2 min-w-[150px] bg-blue-50 text-blue-800 border-b-2 border-blue-400">TECNICO</th>
-                                        <th class="p-2 min-w-[240px] bg-blue-50 text-blue-800 border-b-2 border-blue-400">MAINBOARD</th>
-                                        <th class="p-2 min-w-[170px] bg-blue-50 text-blue-800 border-b-2 border-blue-400">PROCESADOR</th>
-                                        <th class="p-2 min-w-[180px] bg-blue-50 text-blue-800 border-b-2 border-blue-400">CRITERIO DEL PROCESADOR</th>
-                                        <th class="p-2 min-w-[180px] bg-blue-50 text-blue-800 border-b-2 border-blue-400">TARJETA WIFI/BT</th>
+                                        <!-- GRUPO 3: Estado, Condición, Técnico, Hardware Base -->
+                                        <th class="p-2 min-w-[130px] bg-slate-100 text-slate-800 border-b-2 border-slate-600">ESTADO</th>
+                                        <th class="p-2 min-w-[170px] bg-slate-100 text-slate-800 border-b-2 border-slate-600">CONDICION</th>
+                                        <th class="p-2 min-w-[150px] bg-slate-100 text-slate-800 border-b-2 border-slate-600">TECNICO</th>
+                                        <th class="p-2 min-w-[240px] bg-slate-100 text-slate-800 border-b-2 border-slate-600">MAINBOARD</th>
+                                        <th class="p-2 min-w-[170px] bg-slate-100 text-slate-800 border-b-2 border-slate-600">PROCESADOR</th>
+                                        <th class="p-2 min-w-[180px] bg-slate-100 text-slate-800 border-b-2 border-slate-600">CRITERIO DEL PROCESADOR</th>
+                                        <th class="p-2 min-w-[180px] bg-slate-100 text-slate-800 border-b-2 border-slate-600">TARJETA WIFI/BT</th>
 
-                                        <!-- GRUPO NARANJA: Almacenamiento -->
-                                        <th class="p-2 min-w-[170px] bg-orange-50 text-orange-800 border-b-2 border-orange-400">DISCO DURO/SOLIDO CAPACIDAD</th>
-                                        <th class="p-2 min-w-[180px] bg-orange-50 text-orange-800 border-b-2 border-orange-400">CONDICION DEL HDD/SDD</th>
+                                        <!-- GRUPO 4: Almacenamiento -->
+                                        <th class="p-2 min-w-[170px] bg-slate-50 text-slate-700 border-b-2 border-slate-400">DISCO DURO/SOLIDO CAPACIDAD</th>
+                                        <th class="p-2 min-w-[180px] bg-slate-50 text-slate-700 border-b-2 border-slate-400">CONDICION DEL HDD/SDD</th>
 
-                                        <!-- GRUPO CELESTE: Memorias RAM -->
-                                        <th class="p-2 min-w-[180px] bg-cyan-50 text-cyan-800 border-b-2 border-cyan-400">CRITERIO MEMORIA BANCO 01</th>
-                                        <th class="p-2 min-w-[180px] bg-cyan-50 text-cyan-800 border-b-2 border-cyan-400">CRITERIO MEMORIA BANCO 02</th>
-                                        <th class="p-2 min-w-[180px] bg-cyan-50 text-cyan-800 border-b-2 border-cyan-400">CRITERIO MEMORIA INTEGRADA</th>
-                                        <th class="p-2 min-w-[140px] bg-cyan-50 text-cyan-800 border-b-2 border-cyan-400">CAPACIDAD DE MEMORIA TOTAL</th>
-                                        <th class="p-2 min-w-[180px] bg-cyan-50 text-cyan-800 border-b-2 border-cyan-400">MEMORIA BANCO 01 CAPACIDAD Y BUSS</th>
-                                        <th class="p-2 min-w-[180px] bg-cyan-50 text-cyan-800 border-b-2 border-cyan-400">MEMORIA BANCO 02 CAPACIDAD Y BUS</th>
-                                        <th class="p-2 min-w-[140px] bg-cyan-50 text-cyan-800 border-b-2 border-cyan-400">MEMORIA INTEGRADA CAPACIDAD</th>
+                                        <!-- GRUPO 5: Memorias RAM -->
+                                        <th class="p-2 min-w-[180px] bg-slate-100 text-slate-800 border-b-2 border-slate-500">CRITERIO MEMORIA BANCO 01</th>
+                                        <th class="p-2 min-w-[180px] bg-slate-100 text-slate-800 border-b-2 border-slate-500">CRITERIO MEMORIA BANCO 02</th>
+                                        <th class="p-2 min-w-[180px] bg-slate-100 text-slate-800 border-b-2 border-slate-500">CRITERIO MEMORIA INTEGRADA</th>
+                                        <th class="p-2 min-w-[140px] bg-slate-100 text-slate-800 border-b-2 border-slate-500">CAPACIDAD DE MEMORIA TOTAL</th>
+                                        <th class="p-2 min-w-[180px] bg-slate-100 text-slate-800 border-b-2 border-slate-500">MEMORIA BANCO 01 CAPACIDAD Y BUSS</th>
+                                        <th class="p-2 min-w-[180px] bg-slate-100 text-slate-800 border-b-2 border-slate-500">MEMORIA BANCO 02 CAPACIDAD Y BUS</th>
+                                        <th class="p-2 min-w-[140px] bg-slate-100 text-slate-800 border-b-2 border-slate-500">MEMORIA INTEGRADA CAPACIDAD</th>
 
-                                        <!-- GRUPO AZUL MARINO: Chasis, Pantalla, Teclado, Base y Multimedia AIO -->
-                                        <th class="p-2 min-w-[200px] bg-indigo-50 text-indigo-800 border-b-2 border-indigo-400">BACK COVER</th>
-                                        <th class="p-2 min-w-[200px] bg-indigo-50 text-indigo-800 border-b-2 border-indigo-400">FRONT COVER</th>
-                                        <th class="p-2 min-w-[220px] bg-indigo-50 text-indigo-800 border-b-2 border-indigo-400">PANTALLA</th>
-                                        <th class="p-2 min-w-[200px] bg-indigo-50 text-indigo-800 border-b-2 border-indigo-400">TECLADO</th>
-                                        <th class="p-2 min-w-[190px] bg-indigo-50 text-indigo-800 border-b-2 border-indigo-400">BASE</th>
-                                        <th class="p-2 min-w-[170px] bg-indigo-50 text-indigo-800 border-b-2 border-indigo-400">CAMARA</th>
-                                        <th class="p-2 min-w-[170px] bg-indigo-50 text-indigo-800 border-b-2 border-indigo-400">MICROFONO</th>
-                                        <th class="p-2 min-w-[170px] bg-indigo-50 text-indigo-800 border-b-2 border-indigo-400">PARLANTE</th>
+                                        <!-- GRUPO 6: Chasis, Pantalla, Teclado, Base y Multimedia AIO -->
+                                        <th class="p-2 min-w-[200px] bg-slate-50 text-slate-800 border-b-2 border-slate-700">BACK COVER</th>
+                                        <th class="p-2 min-w-[200px] bg-slate-50 text-slate-800 border-b-2 border-slate-700">FRONT COVER</th>
+                                        <th class="p-2 min-w-[220px] bg-slate-50 text-slate-800 border-b-2 border-slate-700">PANTALLA</th>
+                                        <th class="p-2 min-w-[200px] bg-slate-50 text-slate-800 border-b-2 border-slate-700">TECLADO</th>
+                                        <th class="p-2 min-w-[190px] bg-slate-50 text-slate-800 border-b-2 border-slate-700">BASE</th>
+                                        <th class="p-2 min-w-[170px] bg-slate-50 text-slate-800 border-b-2 border-slate-700">CAMARA</th>
+                                        <th class="p-2 min-w-[170px] bg-slate-50 text-slate-800 border-b-2 border-slate-700">MICROFONO</th>
+                                        <th class="p-2 min-w-[170px] bg-slate-50 text-slate-800 border-b-2 border-slate-700">PARLANTE</th>
                                     </tr>
                                 </thead>
                                 <tbody id="audit-aio-table-body" class="divide-y divide-slate-200">
@@ -2256,12 +2256,12 @@
                     </div>
                     <div>
                         <label class="block text-slate-700 font-medium mb-1 text-sm">Foto de Perfil</label>
-                        <input id="tecFoto" type="file" accept="image/*" class="w-full rounded-xl border border-slate-200 px-4 py-2 bg-white text-sm file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 transition" />
+                        <input id="tecFoto" type="file" accept="image/*" class="w-full rounded-xl border border-slate-200 px-4 py-2 bg-white text-sm file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 transition" />
                     </div>
-                    <div id="modalTecnicoError" class="text-sm text-red-600 hidden bg-red-50 p-3 rounded-xl"></div>
+                    <div id="modalTecnicoError" class="text-sm text-red-700 hidden bg-red-50 p-3 rounded-xl border border-red-200/70"></div>
                     <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
                         <button id="modalTecnicoCancel" type="button" class="rounded-xl border border-slate-200 text-slate-700 px-5 py-2.5 font-semibold hover:bg-slate-50 transition text-sm">Cancelar</button>
-                        <button id="modalTecnicoSubmit" type="submit" class="rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Guardar Técnico</button>
+                        <button id="modalTecnicoSubmit" type="submit" class="rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Guardar Técnico</button>
                     </div>
                 </form>
             </div>
@@ -2464,21 +2464,21 @@
 
                 <!-- KPIs -->
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                    <div class="bg-blue-50 p-4 rounded-2xl text-center border border-blue-100/50">
-                        <span class="text-xs font-medium text-blue-600 uppercase tracking-wider">Total de Cursos</span>
-                        <p id="perfilKpiRegistrados" class="text-2xl font-bold text-blue-800">0</p>
+                    <div class="bg-slate-50 p-4 rounded-2xl text-center border border-slate-200/80">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total de Cursos</span>
+                        <p id="perfilKpiRegistrados" class="text-2xl font-bold text-slate-900 mt-1">0</p>
                     </div>
-                    <div class="bg-green-50 p-4 rounded-2xl text-center border border-green-100/50">
-                        <span class="text-xs font-medium text-green-600 uppercase tracking-wider">Completados</span>
-                        <p id="perfilKpiCompletados" class="text-2xl font-bold text-green-800">0</p>
+                    <div class="bg-slate-50 p-4 rounded-2xl text-center border border-slate-200/80">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Completados</span>
+                        <p id="perfilKpiCompletados" class="text-2xl font-bold text-slate-900 mt-1">0</p>
                     </div>
-                    <div class="bg-indigo-50 p-4 rounded-2xl text-center border border-indigo-100/50">
-                        <span class="text-xs font-medium text-indigo-600 uppercase tracking-wider">Avance Catálogo</span>
-                        <p id="perfilKpiAvance" class="text-2xl font-bold text-indigo-800">0%</p>
+                    <div class="bg-slate-50 p-4 rounded-2xl text-center border border-slate-200/80">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Avance Catálogo</span>
+                        <p id="perfilKpiAvance" class="text-2xl font-bold text-slate-800 mt-1">0%</p>
                     </div>
-                    <div class="bg-amber-50 p-4 rounded-2xl text-center border border-amber-100/50">
-                        <span class="text-xs font-medium text-amber-600 uppercase tracking-wider">Promedio</span>
-                        <p id="perfilKpiPromedio" class="text-2xl font-bold text-amber-800">0%</p>
+                    <div class="bg-slate-50 p-4 rounded-2xl text-center border border-slate-200/80">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Promedio</span>
+                        <p id="perfilKpiPromedio" class="text-2xl font-bold text-slate-900 mt-1">0%</p>
                     </div>
                 </div>
 
@@ -2512,9 +2512,9 @@
                 </div>
 
                 <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
-                    <button id="btnEliminarPerfilTecnico" type="button" class="hidden rounded-xl bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Eliminar</button>
-                    <button id="btnToggleEstadoTecnico" type="button" class="hidden rounded-xl bg-orange-500 hover:bg-orange-600 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Habilitar</button>
-                    <button id="btnEditarPerfilTecnico" type="button" class="hidden rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Editar</button>
+                    <button id="btnEliminarPerfilTecnico" type="button" class="hidden rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-red-800 px-5 py-2.5 font-semibold transition text-sm">Eliminar</button>
+                    <button id="btnToggleEstadoTecnico" type="button" class="hidden rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-5 py-2.5 font-semibold transition text-sm">Habilitar</button>
+                    <button id="btnEditarPerfilTecnico" type="button" class="hidden rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm">Editar</button>
                     <button id="modalPerfilCloseBtn" type="button" class="rounded-xl border border-slate-200 text-slate-700 px-5 py-2.5 font-semibold hover:bg-slate-50 transition text-sm">Cerrar</button>
                 </div>
             </div>
@@ -3161,7 +3161,7 @@
                 btn.type = 'button';
                 btn.dataset.proyectoId = String(id);
                 btn.className = isActive
-                    ? 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-150 bg-blue-600 text-white shadow-sm cursor-pointer'
+                    ? 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-150 bg-slate-900 text-white shadow-sm cursor-pointer'
                     : 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-150 bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
 
                 const textSpan = document.createElement('span');
@@ -3253,23 +3253,28 @@
                 chartKPIGlobalInstancia.destroy();
             }
 
+            const kpiGlobalPalette = [
+                '#0f172a', '#1e3a5f', '#334155', '#3b5c7d',
+                '#64748b', '#4f6d8a', '#94a3b8', '#27374d',
+                '#5c7690', '#7b8fa3', '#b0bec5', '#cbd5e1'
+            ];
+
             chartKPIGlobalInstancia = new Chart(ctx, {
                 type: 'doughnut',
                 data: {
                     labels: labels,
                     datasets: [{
                         data: data,
-                        backgroundColor: [
-                            '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'
-                        ],
-                        borderWidth: 1
+                        backgroundColor: data.map((_, i) => kpiGlobalPalette[i % kpiGlobalPalette.length]),
+                        borderColor: '#ffffff',
+                        borderWidth: 2
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: { position: 'right' }
+                        legend: { position: 'right', labels: { color: '#334155', boxWidth: 12 } }
                     }
                 }
             });
@@ -3504,7 +3509,7 @@
                 let t_tipos = t.tipo_trabajo;
                 if (typeof t_tipos === 'string') { try { t_tipos = JSON.parse(t_tipos); } catch(e){} }
                 if (Array.isArray(t_tipos)) {
-                    tiposStr = t_tipos.map(x => `<span class="bg-blue-50 text-blue-700 text-xs px-2 py-1 rounded-md font-medium border border-blue-100">${x}</span>`).join(' ');
+                    tiposStr = t_tipos.map(x => `<span class="bg-slate-100 text-slate-700 text-xs px-2 py-1 rounded-md font-medium border border-slate-200">${x}</span>`).join(' ');
                 } else {
                     tiposStr = t.tipo_trabajo;
                 }
@@ -3528,11 +3533,11 @@
                     </td>`;
                 }
 
-                let estadoClass = 'bg-indigo-50 text-indigo-700 border-indigo-100';
-                if (t.estado === 'Finalizado') estadoClass = 'bg-emerald-50 text-emerald-700 border-emerald-100';
-                else if (t.estado === 'En proceso') estadoClass = 'bg-sky-50 text-sky-700 border-sky-100';
-                else if (t.estado === 'En revisión') estadoClass = 'bg-amber-50 text-amber-700 border-amber-100';
-                else if (t.estado === 'Diagnóstico') estadoClass = 'bg-purple-50 text-purple-700 border-purple-100';
+                let estadoClass = 'bg-slate-100 text-slate-700 border-slate-200';
+                if (t.estado === 'Finalizado') estadoClass = 'bg-emerald-950/5 text-emerald-900 border-emerald-200/80';
+                else if (t.estado === 'En proceso') estadoClass = 'bg-slate-100 text-slate-800 border-slate-300';
+                else if (t.estado === 'En revisión') estadoClass = 'bg-amber-950/5 text-amber-900 border-amber-200/80';
+                else if (t.estado === 'Diagnóstico') estadoClass = 'bg-slate-50 text-slate-700 border-slate-200';
 
                 tr.innerHTML = `
                     <td class="p-4 font-medium">${t.fecha_trabajo ? t.fecha_trabajo.substring(0, 10) : ''}</td>
@@ -3587,8 +3592,8 @@
                     datasets: [{
                         label: 'Equipos Intervenidos',
                         data: data,
-                        backgroundColor: 'rgba(59, 130, 246, 0.7)',
-                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(30, 58, 95, 0.88)',
+                        borderColor: '#1e3a5f',
                         borderWidth: 1,
                         borderRadius: 4
                     }]
@@ -3850,7 +3855,7 @@
             }
             const name = nombreCompleto || username || '?';
             const initial = name.trim().charAt(0).toUpperCase();
-            return `<div class="${classes} rounded-full bg-gradient-to-tr from-blue-500 to-indigo-600 text-white font-bold flex items-center justify-center uppercase shadow-inner">${initial}</div>`;
+            return `<div class="${classes} rounded-full bg-gradient-to-tr from-slate-800 to-slate-700 text-slate-100 border border-slate-700 font-bold flex items-center justify-center uppercase shadow-inner">${initial}</div>`;
         }
 
         // Authentication & Session
@@ -4046,9 +4051,9 @@
             buttons.forEach(btn => {
                 if (btn.getAttribute('data-target') === targetId) {
                     btn.classList.remove('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200');
-                    btn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+                    btn.classList.add('bg-slate-900', 'text-white', 'shadow-sm');
                 } else {
-                    btn.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+                    btn.classList.remove('bg-slate-900', 'text-white', 'shadow-sm');
                     btn.classList.add('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200');
                 }
             });
@@ -4160,8 +4165,8 @@
                 tablaHistorial.innerHTML = '';
                 history.forEach(row => {
                     const statusClass = row.estado && row.estado.toUpperCase() === 'COMPLETADO' 
-                        ? 'bg-green-100 text-green-800' 
-                        : 'bg-blue-100 text-blue-800';
+                        ? 'bg-emerald-950/5 text-emerald-900 border border-emerald-200/80' 
+                        : 'bg-slate-100 text-slate-700 border border-slate-200';
                     const score = row.puntaje !== null ? `${row.puntaje}%` : '-';
                     const duration = row.tiempo_total || '-';
                     const dateStr = row.fecha_finalizacion ? new Date(row.fecha_finalizacion).toLocaleDateString('es-ES') : '-';
@@ -4186,7 +4191,13 @@
             }
         }
 
-        // Charts
+        // Charts (Paleta Corporativa Sobria)
+        const CORPORATE_CHART_PALETTE = [
+            '#0f172a', '#1e3a5f', '#334155', '#3b5c7d',
+            '#64748b', '#4f6d8a', '#94a3b8', '#27374d',
+            '#5c7690', '#7b8fa3', '#b0bec5', '#cbd5e1'
+        ];
+
         function renderChartTecnicos(data) {
             if (chartTecnicosInstance) {
                 chartTecnicosInstance.destroy();
@@ -4199,10 +4210,10 @@
                     datasets: [{
                         label: 'Cursos Completados',
                         data: data.map(d => d.cursos_completados),
-                        backgroundColor: 'rgba(59, 130, 246, 0.7)',
-                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(30, 41, 59, 0.88)',
+                        borderColor: '#0f172a',
                         borderWidth: 1,
-                        borderRadius: 8
+                        borderRadius: 6
                     }]
                 },
                 options: {
@@ -4221,11 +4232,7 @@
             const canvas = document.getElementById('chartMarcas');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
-            const palette = [
-                'rgba(59,130,246,0.82)','rgba(16,185,129,0.82)','rgba(245,158,11,0.82)',
-                'rgba(139,92,246,0.82)','rgba(236,72,153,0.82)','rgba(20,184,166,0.82)',
-                'rgba(251,146,60,0.82)','rgba(99,102,241,0.82)','rgba(34,197,94,0.82)'
-            ];
+            const palette = CORPORATE_CHART_PALETTE;
             chartMarcasInstance = new Chart(ctx, {
                 type: 'doughnut',
                 data: {
@@ -4235,7 +4242,7 @@
                         backgroundColor: data.map((_, i) => palette[i % palette.length]),
                         borderWidth: 2,
                         borderColor: '#fff',
-                        hoverOffset: 8
+                        hoverOffset: 6
                     }]
                 },
                 options: {
@@ -4247,7 +4254,7 @@
                             labels: {
                                 boxWidth: 12,
                                 font: { family: "'Inter', sans-serif" },
-                                color: '#475569'
+                                color: '#334155'
                             }
                         },
                         tooltip: {
@@ -4265,17 +4272,7 @@
                 chartAnosInstance.destroy();
             }
             const ctx = document.getElementById('chartAnos').getContext('2d');
-            const palette = [
-                'rgba(59,130,246,0.82)','rgba(16,185,129,0.82)','rgba(245,158,11,0.82)',
-                'rgba(139,92,246,0.82)','rgba(236,72,153,0.82)','rgba(20,184,166,0.82)',
-                'rgba(251,146,60,0.82)','rgba(99,102,241,0.82)','rgba(34,197,94,0.82)',
-                'rgba(239,68,68,0.82)','rgba(234,179,8,0.82)','rgba(168,85,247,0.82)',
-                'rgba(14,165,233,0.82)','rgba(244,63,94,0.82)','rgba(6,182,212,0.82)',
-                'rgba(132,204,22,0.82)','rgba(249,115,22,0.82)','rgba(79,70,229,0.82)',
-                'rgba(52,211,153,0.82)','rgba(248,113,113,0.82)','rgba(167,243,208,0.82)',
-                'rgba(196,181,253,0.82)','rgba(253,186,116,0.82)','rgba(147,197,253,0.82)',
-                'rgba(110,231,183,0.82)','rgba(253,164,175,0.82)'
-            ];
+            const palette = CORPORATE_CHART_PALETTE;
             chartAnosInstance = new Chart(ctx, {
                 type: 'doughnut',
                 data: {
@@ -4285,7 +4282,7 @@
                         backgroundColor: data.map((_, i) => palette[i % palette.length]),
                         borderWidth: 2,
                         borderColor: '#fff',
-                        hoverOffset: 8
+                        hoverOffset: 6
                     }]
                 },
                 options: {
@@ -4297,7 +4294,8 @@
                             labels: {
                                 boxWidth: 12,
                                 padding: 10,
-                                font: { size: 11 }
+                                font: { size: 11 },
+                                color: '#334155'
                             }
                         },
                         tooltip: {
@@ -4315,10 +4313,7 @@
                 chartTiposRealInstance.destroy();
             }
             const ctx = document.getElementById('chartTiposReal').getContext('2d');
-            const palette = [
-                'rgba(168,85,247,0.82)','rgba(236,72,153,0.82)','rgba(234,179,8,0.82)',
-                'rgba(14,165,233,0.82)','rgba(16,185,129,0.82)','rgba(245,158,11,0.82)'
-            ];
+            const palette = CORPORATE_CHART_PALETTE;
             chartTiposRealInstance = new Chart(ctx, {
                 type: 'doughnut',
                 data: {
@@ -4328,7 +4323,7 @@
                         backgroundColor: data.map((_, i) => palette[i % palette.length]),
                         borderWidth: 2,
                         borderColor: '#fff',
-                        hoverOffset: 8
+                        hoverOffset: 6
                     }]
                 },
                 options: {
@@ -4340,7 +4335,7 @@
                             labels: {
                                 boxWidth: 12,
                                 font: { family: "'Inter', sans-serif" },
-                                color: '#475569'
+                                color: '#334155'
                             }
                         }
                     }
@@ -4359,29 +4354,33 @@
                     return;
                 }
                 techs.forEach(tech => {
-                    const statusClass = tech.estado === 'Activo' 
-                        ? 'bg-green-100 text-green-700' 
-                        : 'bg-gray-100 text-gray-700';
+                    const isActivo = tech.estado === 'Activo';
+                    const statusClass = isActivo
+                        ? 'bg-slate-100 text-slate-800 border border-slate-200'
+                        : 'bg-slate-100/70 text-slate-500 border border-slate-200/70';
+                    const statusDot = isActivo
+                        ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-700 inline-block"></span>'
+                        : '<span class="w-1.5 h-1.5 rounded-full bg-slate-400 inline-block"></span>';
                     
                     const card = document.createElement('div');
-                    card.className = 'bg-white p-6 rounded-2xl shadow-sm border border-slate-100 cursor-pointer hover:shadow-md hover:border-slate-200 transition-all flex flex-col sm:flex-row items-center sm:items-start gap-6';
+                    card.className = 'bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 cursor-pointer hover:shadow-md hover:border-slate-300 transition-all flex flex-col sm:flex-row items-center sm:items-start gap-6';
                     card.onclick = () => verPerfilTecnico(tech.usuario);
                     
                     const avatarHtml = renderAvatar(tech.foto_url, tech.usuario, tech.nombre_completo, 'w-20 h-20 text-2xl mx-auto');
                     
                     card.innerHTML = `
                         <!-- Left Side: Photo & Status -->
-                        <div class="bg-slate-50/70 p-4 rounded-2xl flex flex-col items-center justify-center shrink-0 w-full sm:w-36 border border-slate-100">
+                        <div class="bg-slate-50 p-4 rounded-2xl flex flex-col items-center justify-center shrink-0 w-full sm:w-36 border border-slate-200/70">
                             ${avatarHtml}
-                            <span class="text-blue-600 font-bold text-sm mt-4 truncate w-full text-center">@${tech.usuario}</span>
-                            <span class="mt-2 px-3 py-1 rounded-full text-xs font-semibold ${statusClass}">${tech.estado}</span>
+                            <span class="text-slate-700 font-semibold text-sm mt-4 truncate w-full text-center">@${tech.usuario}</span>
+                            <span class="mt-2 px-3 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 ${statusClass}">${statusDot}${tech.estado}</span>
                         </div>
                         
                         <!-- Right Side: Details -->
                         <div class="flex-1 py-2 space-y-4 w-full overflow-hidden text-center sm:text-left">
                             <div>
                                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Nombre Completo</span>
-                                <p class="text-lg font-bold text-slate-800 truncate">${tech.nombre_completo || '-'}</p>
+                                <p class="text-lg font-bold text-slate-900 truncate">${tech.nombre_completo || '-'}</p>
                             </div>
                             <div>
                                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Especialidad / Área</span>
@@ -4906,13 +4905,13 @@
             const btnClose = document.getElementById('modalPerfilCloseBtn');
             if (btnEditar) {
                 btnEditar.innerText = 'Editar';
-                btnEditar.className = 'hidden rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm';
+                btnEditar.className = 'hidden rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm';
             }
             if (btnEliminar) {
-                btnEliminar.className = 'hidden rounded-xl bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm';
+                btnEliminar.className = 'hidden rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-red-800 px-5 py-2.5 font-semibold transition text-sm';
             }
             if (btnToggleEstado) {
-                btnToggleEstado.className = 'hidden rounded-xl bg-orange-500 hover:bg-orange-600 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm';
+                btnToggleEstado.className = 'hidden rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-5 py-2.5 font-semibold transition text-sm';
             }
             if (btnClose) {
                 btnClose.innerText = 'Cerrar';
@@ -4974,8 +4973,8 @@
                 document.getElementById('perfilEmail').innerText = info.email || '-';
 
                 const statusBadge = info.estado === 'Activo' 
-                    ? '<span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Activo</span>' 
-                    : '<span class="px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">Inactivo</span>';
+                    ? '<span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-slate-100 text-slate-800 border border-slate-200 inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-700 inline-block"></span>Activo</span>' 
+                    : '<span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-slate-100 text-slate-500 border border-slate-200 inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-slate-400 inline-block"></span>Inactivo</span>';
                 document.getElementById('perfilEstado').innerHTML = statusBadge;
                 
                 if (btnToggleEstado) {
@@ -5018,8 +5017,8 @@
                     tbody.innerHTML = '';
                     historial.forEach(h => {
                         const badge = h.estado && h.estado.toUpperCase() === 'COMPLETADO'
-                            ? '<span class="px-2 py-0.5 bg-green-100 text-green-700 text-xs font-bold rounded-full">Completado</span>'
-                            : '<span class="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs font-bold rounded-full">En Curso</span>';
+                            ? '<span class="px-2.5 py-0.5 bg-slate-100 text-slate-800 border border-slate-200 text-xs font-semibold rounded-full">Completado</span>'
+                            : '<span class="px-2.5 py-0.5 bg-slate-50 text-slate-600 border border-slate-200 text-xs font-semibold rounded-full">En Curso</span>';
                         const score = h.puntaje !== null ? `${h.puntaje}%` : '-';
                         const duration = h.tiempo_total || '-';
                         const dateStr = h.fecha_finalizacion ? new Date(h.fecha_finalizacion).toLocaleDateString('es-ES') : '-';
@@ -5063,8 +5062,8 @@
                             datasets: [{
                                 label: 'Cursos Completados',
                                 data: chartData,
-                                backgroundColor: 'rgba(99, 102, 241, 0.7)',
-                                borderColor: 'rgb(99, 102, 241)',
+                                backgroundColor: 'rgba(30, 41, 59, 0.85)',
+                                borderColor: '#0f172a',
                                 borderWidth: 1,
                                 borderRadius: 6
                             }]
@@ -5102,7 +5101,7 @@
                 
                 if (btnEditar) {
                     btnEditar.innerText = 'Editar';
-                    btnEditar.className = 'rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm';
+                    btnEditar.className = 'rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm';
                 }
                 if (btnEliminar) {
                     btnEliminar.classList.remove('hidden');
@@ -5160,7 +5159,7 @@
                 // Switch to edit mode
                 isEditingPerfilTecnico = true;
                 btnEditar.innerText = 'Guardar';
-                btnEditar.className = 'rounded-xl bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm';
+                btnEditar.className = 'rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 font-semibold transition text-sm shadow-sm';
                 if (btnEliminar) btnEliminar.classList.add('hidden');
                 if (btnToggleEstado) btnToggleEstado.classList.add('hidden');
                 btnClose.innerText = 'Cancelar';
@@ -5378,10 +5377,10 @@
             const pills = document.querySelectorAll('#invNavPills button');
             pills.forEach(btn => {
                 if (btn.getAttribute('data-target') === targetId) {
-                    btn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+                    btn.classList.add('bg-slate-900', 'text-white', 'shadow-sm');
                     btn.classList.remove('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200');
                 } else {
-                    btn.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+                    btn.classList.remove('bg-slate-900', 'text-white', 'shadow-sm');
                     btn.classList.add('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200');
                 }
             });
@@ -5456,11 +5455,11 @@
             const counts = data.map(d => parseInt(d.count, 10));
             const backgroundColors = data.map(d => {
                 const st = String(d.status).toLowerCase();
-                if (st === 'disponible') return 'rgba(34, 197, 94, 0.75)'; // green
-                if (st === 'alquilado' || st === 'asignado') return 'rgba(59, 130, 246, 0.75)'; // blue
-                if (st === 'mantenimiento') return 'rgba(249, 115, 22, 0.75)'; // orange
-                if (st === 'baja' || st === 'de baja') return 'rgba(239, 68, 68, 0.75)'; // red
-                return 'rgba(148, 163, 184, 0.75)'; // slate
+                if (st === 'disponible') return '#2f6858'; // muted deep pine
+                if (st === 'alquilado' || st === 'asignado') return '#1e3a5f'; // executive navy
+                if (st === 'mantenimiento') return '#9a7b4f'; // muted bronze
+                if (st === 'baja' || st === 'de baja') return '#8c3b3b'; // muted burgundy
+                return '#64748b'; // slate
             });
 
             invChartStatusInstance = new Chart(ctx, {
@@ -5470,7 +5469,8 @@
                     datasets: [{
                         data: counts,
                         backgroundColor: backgroundColors,
-                        borderWidth: 1
+                        borderColor: '#ffffff',
+                        borderWidth: 2
                     }]
                 },
                 options: {
@@ -5479,7 +5479,7 @@
                     plugins: {
                         legend: {
                             position: 'bottom',
-                            labels: { boxWidth: 12, font: { size: 11 } }
+                            labels: { boxWidth: 12, font: { size: 11 }, color: '#334155' }
                         }
                     }
                 }
@@ -5487,13 +5487,13 @@
         }
 
         function getStatusBadgeHTML(status) {
-            let badgeColor = 'bg-slate-100 text-slate-700';
+            let badgeColor = 'bg-slate-100 text-slate-700 border border-slate-200';
             const st = String(status).toLowerCase();
-            if (st === 'disponible') badgeColor = 'bg-green-100 text-green-700';
-            else if (st === 'alquilado' || st === 'asignado') badgeColor = 'bg-blue-100 text-blue-700';
-            else if (st === 'mantenimiento') badgeColor = 'bg-orange-100 text-orange-700';
-            else if (st === 'baja' || st === 'de baja') badgeColor = 'bg-red-100 text-red-700';
-            return `<span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeColor}">${status}</span>`;
+            if (st === 'disponible') badgeColor = 'bg-emerald-950/5 text-emerald-900 border border-emerald-200/80';
+            else if (st === 'alquilado' || st === 'asignado') badgeColor = 'bg-slate-100 text-slate-800 border border-slate-300';
+            else if (st === 'mantenimiento') badgeColor = 'bg-amber-950/5 text-amber-900 border border-amber-200/80';
+            else if (st === 'baja' || st === 'de baja') badgeColor = 'bg-red-950/5 text-red-900 border border-red-200/80';
+            return `<span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badgeColor}">${status}</span>`;
         }
 
         // --- 2.5 ASIGNACIONES DE EQUIPOS ---
@@ -7347,8 +7347,9 @@
 
             const isHidden = panel.classList.contains('hidden');
             panel.classList.toggle('hidden', !isHidden);
-            btn.classList.toggle('bg-indigo-600', isHidden);
+            btn.classList.toggle('bg-slate-900', isHidden);
             btn.classList.toggle('text-white', isHidden);
+            btn.classList.toggle('border-slate-900', isHidden);
 
             if (isHidden) updateAuditingDashboardData();
         }
@@ -7474,11 +7475,11 @@
             const condLabels = Object.keys(condCounts);
             const condColors = condLabels.map(label => {
                 const u = String(label).toUpperCase();
-                if (u.includes('INOPERATIV') || u.includes('AVERIAD')) return '#ef4444'; // ROJO VIBRANTE
-                if (u === 'OPERATIVO') return '#10b981'; // VERDE ESMERALDA
-                if (u.includes('OBSERV')) return '#0284c7'; // AZUL CELESTE
-                if (u === 'REQUERIMIENTO') return '#f59e0b'; // AMBAR
-                return '#94a3b8'; // GRIS SLATE
+                if (u.includes('INOPERATIV') || u.includes('AVERIAD')) return '#991b1b'; // Carmesí sobrio
+                if (u === 'OPERATIVO') return '#2f6858'; // Verde pino apagado
+                if (u.includes('OBSERV')) return '#3b5c7d'; // Azul acero
+                if (u === 'REQUERIMIENTO') return '#9a7b4f'; // Bronce sobrio
+                return '#64748b'; // Gris pizarra
             });
 
             const canvasCond = document.getElementById('chartAuditCondicion');
@@ -7498,7 +7499,7 @@
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: {
-                            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } }
+                            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 }, color: '#334155' } }
                         }
                     }
                 });
@@ -7513,7 +7514,7 @@
                         labels: ['TERMINADO', 'PENDIENTE'],
                         datasets: [{
                             data: [terminados, pendientes],
-                            backgroundColor: ['#10b981', '#f59e0b'],
+                            backgroundColor: ['#1e3a5f', '#94a3b8'],
                             borderWidth: 2,
                             borderColor: '#ffffff'
                         }]
@@ -7522,7 +7523,7 @@
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: {
-                            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } } }
+                            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, weight: 'bold' }, color: '#334155' } }
                         }
                     }
                 });
@@ -7820,7 +7821,7 @@
                 if (isInop) {
                     tr.className = "divide-x divide-slate-200 bg-rose-50/40 hover:bg-rose-100/50 border-l-4 border-l-rose-500 transition-colors";
                 } else {
-                    tr.className = "divide-x divide-slate-200 hover:bg-indigo-50/40 transition-colors";
+                    tr.className = "divide-x divide-slate-200 hover:bg-slate-50 transition-colors";
                 }
                 tr.dataset.id = row._id;
 
@@ -8057,8 +8058,9 @@
 
             const isHidden = panel.classList.contains('hidden');
             panel.classList.toggle('hidden', !isHidden);
-            btn.classList.toggle('bg-indigo-600', isHidden);
+            btn.classList.toggle('bg-slate-900', isHidden);
             btn.classList.toggle('text-white', isHidden);
+            btn.classList.toggle('border-slate-900', isHidden);
 
             if (isHidden) updateAuditingAioDashboardData();
         }
@@ -8144,11 +8146,11 @@
             const condLabels = Object.keys(condCounts);
             const condColors = condLabels.map(label => {
                 const u = String(label).toUpperCase();
-                if (u.includes('INOPERATIV') || u.includes('AVERIAD')) return '#ef4444';
-                if (u === 'OPERATIVO') return '#10b981';
-                if (u.includes('OBSERV')) return '#0284c7';
-                if (u === 'REQUERIMIENTO') return '#f59e0b';
-                return '#94a3b8';
+                if (u.includes('INOPERATIV') || u.includes('AVERIAD')) return '#991b1b';
+                if (u === 'OPERATIVO') return '#2f6858';
+                if (u.includes('OBSERV')) return '#3b5c7d';
+                if (u === 'REQUERIMIENTO') return '#9a7b4f';
+                return '#64748b';
             });
 
             const canvasCond = document.getElementById('chartAuditAioCondicion');
@@ -8167,7 +8169,7 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } }
+                        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 }, color: '#334155' } } }
                     }
                 });
             }
@@ -8180,7 +8182,7 @@
                         labels: ['TERMINADO', 'PENDIENTE'],
                         datasets: [{
                             data: [terminados, pendientes],
-                            backgroundColor: ['#10b981', '#f59e0b'],
+                            backgroundColor: ['#1e3a5f', '#94a3b8'],
                             borderWidth: 2,
                             borderColor: '#ffffff'
                         }]
@@ -8188,7 +8190,7 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } } } }
+                        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, weight: 'bold' }, color: '#334155' } } }
                     }
                 });
             }
